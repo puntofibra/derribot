@@ -312,8 +312,8 @@ function adminTodo_() {
     if (p[9] === 'movil') movil++; else if (p[9]) pc++;
     if (p[10] === 'sí') cam++;
     segTot += Number(p[8]) || 0;
-    if (p[2] !== 'sí') { const a = anon[p[1]] ||= { id: p[1], partidas: 0, ganadas: 0, nivel: 0, ultimoT: 0 }; a.partidas++; if (g) a.ganadas++; if (typeof p[3] === 'number') a.nivel = Math.max(a.nivel, p[3]); a.ultimoT = Math.max(a.ultimoT, t); }
-    const k = String(p[3]); const n = niveles[k] ||= { nivel: p[3], intentos: 0, victorias: 0, est: 0, jug: {} };
+    if (p[2] !== 'sí') { const a = anon[p[1]] = anon[p[1]] || { id: p[1], partidas: 0, ganadas: 0, nivel: 0, ultimoT: 0 }; a.partidas++; if (g) a.ganadas++; if (typeof p[3] === 'number') a.nivel = Math.max(a.nivel, p[3]); a.ultimoT = Math.max(a.ultimoT, t); }
+    const k = String(p[3]); const n = niveles[k] = niveles[k] || { nivel: p[3], intentos: 0, victorias: 0, est: 0, jug: {} };
     n.intentos++; if (g) { n.victorias++; n.est += Number(p[5]) || 0; } n.jug[p[1]] = 1;
   });
   const listaNiv = Object.values(niveles).map(n => ({ nivel: n.nivel, intentos: n.intentos, victorias: n.victorias, jugadores: Object.keys(n.jug).length,

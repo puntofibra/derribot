@@ -274,6 +274,7 @@ import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
 import { Manos } from './manos.js?v=22';
 import { Fisica } from './fisica.js?v=22';
 import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=22';
+import * as cuenta from './cuenta.js?v=22';
 const VERSION = '22';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
@@ -561,6 +562,7 @@ function sumar(p, x, y, color, grande) {
 
 /* ================= FLUJO DE NIVEL ================= */
 let nivelAleatorio = null;   // en modo ALEATORIO, el nivel generado
+let tInicio = 0, tirosTotal = 0;
 const progreso = () => cargar('progreso', {});
 const desbloqueado = i => i === 0 || !!progreso()[i - 1];
 const siguientePendiente = () => { const p = progreso(); for (let i = 0; i < NIVELES.length; i++) if (!p[i]) return i; return NIVELES.length - 1; };
@@ -575,6 +577,7 @@ function empezarNivel(i = nivelIdx) {
   escena = escenaDe(i);
   fis = new Fisica(pl, N, eventoFisica);
   cola = [...N.tiros];
+  tInicio = performance.now(); tirosTotal = N.tiros.length;
   puntos = 0; $('hudPuntos').textContent = '0';
   $('hudNum').textContent = i < 0 ? '🎲' : i + 1; $('hudNombre').textContent = N.nombre;
   particulas = []; rastroPrevio = []; tFinPend = -1; resultado = null; actual = null;
@@ -645,6 +648,7 @@ function terminar(gana) {
   const nuevoRecord = gana && puntos > prev.record;
   if (gana) { prog[clave] = { record: Math.max(prev.record, puntos), estrellas: Math.max(prev.estrellas, estrellas) }; guardar('progreso', prog); }
   resultado = { gana, estrellas, nuevoRecord, sobran };
+  cuenta.partida({ nivel: nivelIdx, gana, estrellas, puntos, tiros: tirosTotal - sobran, segundos: (performance.now() - tInicio) / 1000, camara: !!manos.camara });
   setTimeout(() => pantallaFin(resultado), gana ? 600 : 900);
 }
 
@@ -1177,6 +1181,7 @@ function bucle(ahora) {
 /* ================= PANTALLAS Y BOTONES ================= */
 function mostrar(id) {
   for (const p of ['menu', 'ayuda', 'fin', 'cargando', 'niveles']) $(p).classList.toggle('ver', p === id);
+  cuenta.mostrarChip(id === 'menu');
   if (id && id !== 'cargando') $('hud').classList.remove('ver');
 }
 function aviso(txt) { const a = $('aviso'); a.textContent = txt; a.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('ver'), 3800); }
@@ -1313,6 +1318,7 @@ fis = new Fisica(pl, NIVELES[0], () => {}); // escena de fondo del menú
 refrescarMenu();
 requestAnimationFrame(bucle);
 cargaImagenes.then(() => { imgsListas = true; if (estado === 'menu') mostrar('menu'); });
+cuenta.iniciar({ alCambiar: () => { if (estado !== 'jugando') refrescarMenu(); } });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; r.update().catch(() => {}); }).catch(() => {});
 
 /* ===== actualización automática: si hay versión nueva, recarga (nunca en mitad de una partida) ===== */
