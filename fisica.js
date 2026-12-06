@@ -2,6 +2,8 @@
 import { MAT, TIROS, construir } from './niveles.js';
 
 const PASO = 1 / 60;
+// la pantalla va de x = 1 a x = 38: lo que sale de ahí se da por muerto (antes un malo podía quedarse vivo fuera de la vista)
+const FUERA_DER = 39.5, FUERA_IZQ = -1;
 
 export class Fisica {
   constructor(pl, nivel, alEvento = () => {}) {
@@ -176,7 +178,7 @@ export class Fisica {
       // caídas fuera del mapa
       for (let b = this.mundo.getBodyList(); b; b = b.getNext()) {
         const p = b.getPosition();
-        if (b.isDynamic() && (p.y < -6 || p.x > 70 || p.x < -20)) {
+        if (b.isDynamic() && (p.y < -6 || p.x > FUERA_DER || p.x < FUERA_IZQ)) {
           const u = b.getUserData();
           if (u.k === 'tiro') { b.__fuera = true; this.borrar.add(b); }
           else { if (u.vida != null) u.vida = 0; this.borrar.add(b); }
