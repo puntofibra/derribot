@@ -194,10 +194,10 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=9';
-import { Fisica } from './fisica.js?v=9';
-import { NIVELES, TIROS, MAT } from './niveles.js?v=9';
-const VERSION = '9';
+import { Manos } from './manos.js?v=10';
+import { Fisica } from './fisica.js?v=10';
+import { NIVELES, TIROS, MAT } from './niveles.js?v=10';
+const VERSION = '10';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -638,7 +638,21 @@ function dibujarFondo() {
   ctx.restore();
 }
 
-const destellos = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random() * 0.62, f: Math.random() * 10, v: 0.6 + Math.random() * 1.4, t: 2 + Math.random() * 4 }));
+const destellos = Array.from({ length: 22 }, () => ({ x: Math.random(), y: Math.random() * 0.62, f: Math.random() * 10, v: 0.5 + Math.random() * 1.1, t: 1 + Math.random() * 3, c: ['200,250,255', '255,235,180', '230,190,255', '170,255,215'][Math.floor(Math.random() * 4)] }));
+function destello(x, y, r, k, giro, col) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(giro * 0.2);
+  const h = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.4);
+  h.addColorStop(0, `rgba(${col},${0.55 * k})`); h.addColorStop(1, `rgba(${col},0)`);
+  ctx.fillStyle = h; ctx.beginPath(); ctx.arc(0, 0, r * 1.4, 0, 7); ctx.fill();
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.2);
+  g.addColorStop(0, `rgba(255,255,255,${k})`); g.addColorStop(0.25, `rgba(${col},${0.9 * k})`); g.addColorStop(1, `rgba(${col},0)`);
+  ctx.fillStyle = g;
+  const punta = (largo, ancho, ang) => { ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(0, -largo); ctx.quadraticCurveTo(ancho * 0.25, -ancho * 0.25, ancho, 0); ctx.quadraticCurveTo(ancho * 0.25, ancho * 0.25, 0, largo); ctx.quadraticCurveTo(-ancho * 0.25, ancho * 0.25, -ancho, 0); ctx.quadraticCurveTo(-ancho * 0.25, -ancho * 0.25, 0, -largo); ctx.fill(); ctx.rotate(-ang); };
+  punta(r * 2.2, r * 0.32, 0); punta(r * 2.2, r * 0.32, Math.PI / 2);
+  punta(r * 0.9, r * 0.22, Math.PI / 4); punta(r * 0.9, r * 0.22, -Math.PI / 4);
+  ctx.fillStyle = `rgba(255,255,255,${k})`; ctx.beginPath(); ctx.arc(0, 0, Math.max(1, r * 0.18), 0, 7); ctx.fill();
+  ctx.restore();
+}
 let fugaces = [], tFugaz = 2;
 function dibujarEspacio(camVisible) {
   const F = IMG.fondo, esc = W / F.width, hF = F.height * esc;
@@ -662,13 +676,10 @@ function dibujarEspacio(camVisible) {
     ctx.save(); ctx.translate(px, py); ctx.rotate(Math.sin(tiempo * 0.2) * 0.05); const sc = 1 + Math.sin(tiempo * 0.5) * 0.012; ctx.scale(sc, sc);
     ctx.drawImage(IMG.planeta, -d * ar / 2, -d / 2, d * ar, d); ctx.restore();
   }
-  // destellos de estrellas
+  // destellos de estrellas: halo suave + 4 puntas afiladas + 4 puntas cortas en diagonal, que crecen y se apagan
   for (const e of destellos) {
-    const k = Math.max(0, Math.sin(tiempo * e.v + e.f)); if (k < 0.3) continue;
-    const x = e.x * W, y = e.y * H, l = 3 + k * 9;
-    ctx.strokeStyle = `rgba(220,250,255,${k * 0.9})`; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(x - l, y); ctx.lineTo(x + l, y); ctx.moveTo(x, y - l); ctx.lineTo(x, y + l); ctx.stroke();
-    ctx.fillStyle = `rgba(255,255,255,${k})`; ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill();
+    const k = Math.pow(Math.max(0, Math.sin(tiempo * e.v + e.f)), 3); if (k < 0.05) continue;
+    destello(e.x * W, e.y * H, (6 + e.t * 3) * k, k, e.f * 0.3 + tiempo * 0.15, e.c);
   }
   // estrellas fugaces
   tFugaz -= 1 / 60;
