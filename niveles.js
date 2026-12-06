@@ -10,10 +10,10 @@ export const MAT = {
 };
 
 export const TIROS = {
-  n: { nombre: 'LUCAS',  color: '#39d0ff', radio: 0.45, dens: 3,   poder: 'Golpe fuerte' },
+  n: { nombre: 'LUCAS',  color: '#3cf08a', radio: 0.45, dens: 3,   poder: 'Golpe fuerte' },
   t: { nombre: 'TRIPLE', color: '#ffe04a', radio: 0.38, dens: 3,   poder: 'Se divide en 3' },
   b: { nombre: 'BOMBA',  color: '#ff4d6d', radio: 0.5,  dens: 3.5, poder: 'Explota' },
-  v: { nombre: 'TURBO',  color: '#4dff9a', radio: 0.4,  dens: 3.4, poder: 'Acelerón' },
+  v: { nombre: 'TURBO',  color: '#a4ff3d', radio: 0.4,   dens: 3.4, poder: 'Acelerón' },
 };
 
 export const NIVELES = [

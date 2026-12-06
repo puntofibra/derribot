@@ -38,6 +38,8 @@ export class Fisica {
       const a = c.getFixtureA().getBody(), b = c.getFixtureB().getBody();
       this._danar(a, I); this._danar(b, I);
       const ua = a.getUserData(), ub = b.getUserData();
+      if (ua.k === 'tiro') ua.chocado = true;
+      if (ub.k === 'tiro') ub.chocado = true;
       const pos = c.getWorldManifold(null)?.points[0];
       if (pos && I > 1.5) {
         const mat = (ua.k === 'bloque' && ua.m) || (ub.k === 'bloque' && ub.m) || (ua.k === 'malo' || ub.k === 'malo' ? 'malo' : 'otro');

@@ -15,7 +15,7 @@ Jugar: https://puntofibra.github.io/derribot/
 Robots: LUCAS (golpe), TRIPLE (se divide en 3), BOMBA (explota), TURBO (acelerón).
 
 ## Imágenes propias
-Pon PNG sin fondo en `img/` y añade su nombre a `IMAGENES` en `index.html`:
+Las imágenes están en `img/` (webp, separadas de las tiras de ChatGPT). Se cargan desde `IMAGENES` en `index.html`:
 `tiro_n`, `tiro_t`, `tiro_b`, `tiro_v`, `malo`, `jefe`, `nucleo`, `tirachinas`.
 
 ## Niveles

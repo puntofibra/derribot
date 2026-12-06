@@ -166,15 +166,18 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
 import { Manos } from 'https://puntofibra.github.io/holomanos/manos.js?v=3';
-import { Fisica } from './fisica.js?v=1';
-import { NIVELES, TIROS, MAT } from './niveles.js?v=1';
+import { Fisica } from './fisica.js?v=2';
+import { NIVELES, TIROS, MAT } from './niveles.js?v=2';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
    Si una imagen existe, se dibuja en lugar del dibujo neón. */
-const IMAGENES = []; // p. ej. ['tiro_n','tiro_t','tiro_b','tiro_v','malo','jefe','nucleo','tirachinas']
+const IMAGENES = ['fondo', 'planeta', 'luna', 'tirachinas', 'nucleo_0', 'nucleo_1'];
+for (const b of ['tiro_n', 'tiro_t', 'tiro_b', 'tiro_v', 'malo', 'jefe', 'cr_caja', 'cr_viga', 'en_caja', 'en_viga', 'me_caja', 'me_viga']) for (let i = 0; i < 3; i++) IMAGENES.push(`${b}_${i}`);
+for (let i = 0; i < 6; i++) IMAGENES.push(`explosion_${i}`);
 const IMG = {};
-for (const n of IMAGENES) { const i = new Image(); i.onload = () => IMG[n] = i; i.src = `img/${n}.png`; }
+for (const n of IMAGENES) { const i = new Image(); i.onload = () => IMG[n] = i; i.src = `img/${n}.webp?v=1`; }
+const etapa = dano => dano < 0.34 ? 0 : dano < 0.67 ? 1 : 2;
 
 /* ================= UTILIDADES ================= */
 const $ = id => document.getElementById(id);
@@ -337,12 +340,12 @@ const sonido = new Sonido();
 const cv = $('lienzo'), ctx = cv.getContext('2d');
 const cvM = $('capaManos'), ctxM = cvM.getContext('2d');
 let W = 0, H = 0, DPR = 1, S = 20, OX = 0, OY = 0;
-const ANCHO_MUNDO = 40;
+const ANCHO_MUNDO = 37, INICIO_X = 1;   // se ve de x=1 a x=38
 function ajustar() {
   W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
   for (const c of [cv, cvM]) { c.width = W * DPR; c.height = H * DPR; }
-  S = Math.min(W / ANCHO_MUNDO, H / 19);
-  OX = (W - ANCHO_MUNDO * S) / 2;
+  S = Math.min(W / ANCHO_MUNDO, H / 17);
+  OX = (W - ANCHO_MUNDO * S) / 2 - INICIO_X * S;
   OY = H - Math.max(36, H * 0.07);
   manos?.ajustarArea(W, H);
 }
@@ -350,7 +353,7 @@ const X = x => OX + x * S, Y = y => OY - y * S;
 const aMundo = (px, py) => [(px - OX) / S, (OY - py) / S];
 
 /* ================= ESTADO ================= */
-const HONDA = { x: 6, y: 3.25 };      // punto de reposo del proyectil
+const HONDA = { x: 6, y: 3.35 };      // punto de reposo del proyectil
 const MAX_TIRON = 3;                  // metros
 const VMAX = 19;                      // m/s con el tirón máximo
 let estado = 'menu';                  // menu | jugando | fin
@@ -358,7 +361,7 @@ let fase = 'listo';                   // listo | apuntando | volando
 let nivelIdx = 0, fis = null, cola = [], tipoActual = null, actual = null;
 let puntos = 0, apunta = null, tiron = { x: 0, y: 0 }, histTiron = [];
 let tVuelo = 0, tQuieto = 0, tFinPend = -1, rastroPrevio = [], resultado = null;
-let particulas = [], sacudida = 0, tiempo = 0, verCam = cargar('vercam', true);
+let particulas = [], sacudida = 0, tiempo = 0, verCam = cargar('vercam2', false);
 
 const manos = new Manos({ video: $('cam'), maxManos: 2, suavizado: 0.5 });
 
@@ -386,6 +389,7 @@ function eventoFisica(e) {
     particulas.push({ k: 'anillo', x: e.x, y: e.y, r: 0.3, rmax: e.R * 1.1, vida: 0.55, max: 0.55, color: '#ffb347' });
     particulas.push({ k: 'anillo', x: e.x, y: e.y, r: 0.2, rmax: e.R * 0.7, vida: 0.4, max: 0.4, color: '#ffffff' });
     particulas.push({ k: 'flash', x: e.x, y: e.y, r: e.R, vida: 0.25, max: 0.25 });
+    particulas.push({ k: 'explo', x: e.x, y: e.y, r: e.R * 0.75, vida: 0.7, max: 0.7 });
     chispas(e.x, e.y, 70, '#ffb347', 16); chispas(e.x, e.y, 30, '#ff4d6d', 10);
   } else if (e.tipo === 'poder') {
     sonido.poder(e.cual);
@@ -564,6 +568,7 @@ const estrellasFondo = Array.from({ length: 140 }, () => ({ x: Math.random(), y:
 function dibujarFondo() {
   ctx.clearRect(0, 0, W, H);
   const camVisible = manos.camara && verCam;
+  if (IMG.fondo) { dibujarEspacio(camVisible); return; }
   if (!camVisible) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#030716'); g.addColorStop(0.6, '#07122a'); g.addColorStop(1, '#0b0a24');
@@ -599,6 +604,54 @@ function dibujarFondo() {
   ctx.restore();
 }
 
+const destellos = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random() * 0.62, f: Math.random() * 10, v: 0.6 + Math.random() * 1.4, t: 2 + Math.random() * 4 }));
+let fugaces = [], tFugaz = 2;
+function dibujarEspacio(camVisible) {
+  const F = IMG.fondo, esc = W / F.width, hF = F.height * esc;
+  const top = OY - 0.88 * hF;           // el borde del suelo de la imagen coincide con el suelo del juego
+  ctx.fillStyle = '#05061a'; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = camVisible ? 0.35 : 1;
+  ctx.drawImage(F, 0, top, W, hF);
+  ctx.globalAlpha = 1;
+  // luna (órbita lenta) y planeta (flota y gira un poco), con atmósfera hecha por código
+  if (IMG.luna) {
+    const d = Math.min(W, H) * 0.13, lx = W * 0.2 + Math.cos(tiempo * 0.05) * W * 0.04, ly = H * 0.17 + Math.sin(tiempo * 0.05) * H * 0.02;
+    const g = ctx.createRadialGradient(lx, ly, d * 0.4, lx, ly, d * 0.85); g.addColorStop(0, 'rgba(255,140,170,.35)'); g.addColorStop(1, 'rgba(255,140,170,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, d * 0.85, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(lx, ly); ctx.rotate(tiempo * 0.03); ctx.drawImage(IMG.luna, -d / 2, -d / 2, d, d); ctx.restore();
+  }
+  if (IMG.planeta) {
+    const d = Math.min(W * 0.26, H * 0.42), px = W * 0.74, py = H * 0.3 + Math.sin(tiempo * 0.35) * H * 0.015;
+    const g = ctx.createRadialGradient(px, py, d * 0.3, px, py, d * 0.62); g.addColorStop(0, 'rgba(150,90,255,.35)'); g.addColorStop(0.7, 'rgba(60,230,255,.12)'); g.addColorStop(1, 'rgba(60,230,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, d * 0.62, 0, 7); ctx.fill();
+    const ar = IMG.planeta.width / IMG.planeta.height;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(Math.sin(tiempo * 0.2) * 0.05); const sc = 1 + Math.sin(tiempo * 0.5) * 0.012; ctx.scale(sc, sc);
+    ctx.drawImage(IMG.planeta, -d * ar / 2, -d / 2, d * ar, d); ctx.restore();
+  }
+  // destellos de estrellas
+  for (const e of destellos) {
+    const k = Math.max(0, Math.sin(tiempo * e.v + e.f)); if (k < 0.3) continue;
+    const x = e.x * W, y = e.y * H, l = 3 + k * 9;
+    ctx.strokeStyle = `rgba(220,250,255,${k * 0.9})`; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x - l, y); ctx.lineTo(x + l, y); ctx.moveTo(x, y - l); ctx.lineTo(x, y + l); ctx.stroke();
+    ctx.fillStyle = `rgba(255,255,255,${k})`; ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill();
+  }
+  // estrellas fugaces
+  tFugaz -= 1 / 60;
+  if (tFugaz <= 0) { tFugaz = 3 + Math.random() * 5; const a = 0.35 + Math.random() * 0.3; fugaces.push({ x: Math.random() * W * 0.8, y: Math.random() * H * 0.3, vx: Math.cos(a) * W * 0.9, vy: Math.sin(a) * W * 0.9, vida: 0.9 }); }
+  for (const f of fugaces) {
+    f.x += f.vx / 60; f.y += f.vy / 60; f.vida -= 1 / 60;
+    const g = ctx.createLinearGradient(f.x, f.y, f.x - f.vx * 0.12, f.y - f.vy * 0.12);
+    g.addColorStop(0, `rgba(255,255,255,${Math.max(0, f.vida)})`); g.addColorStop(1, 'rgba(120,220,255,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x - f.vx * 0.12, f.y - f.vy * 0.12); ctx.stroke();
+  }
+  fugaces = fugaces.filter(f => f.vida > 0);
+  if (camVisible) { ctx.fillStyle = 'rgba(2,4,14,.25)'; ctx.fillRect(0, 0, W, H); }
+  // línea de suelo neón sutil
+  ctx.save(); ctx.shadowColor = '#3cf08a'; ctx.shadowBlur = 12; ctx.strokeStyle = 'rgba(160,255,200,.55)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, OY); ctx.lineTo(W, OY); ctx.stroke(); ctx.restore();
+}
+
 function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 function dibujarBloque(b, u) {
@@ -615,6 +668,14 @@ function dibujarBloque(b, u) {
   }
   const w = u.w * S, h = u.h * S, dano = 1 - Math.max(0, u.vida) / u.vidaMax;
   const flash = u.golpe ? u.golpe : 0; if (u.golpe) u.golpe = Math.max(0, u.golpe - 0.1);
+  const larga = Math.max(u.w, u.h) / Math.min(u.w, u.h) >= 2;
+  const im = IMG[`${u.m}_${larga ? 'viga' : 'caja'}_${etapa(dano)}`];
+  if (im) {
+    if (larga) { if (u.h > u.w) ctx.rotate(Math.PI / 2); viga(im, Math.max(w, h), Math.min(w, h)); }
+    else ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    if (flash > 0.05) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = flash * 0.5; if (larga) viga(im, Math.max(w, h), Math.min(w, h)); else ctx.drawImage(im, -w / 2, -h / 2, w, h); }
+    ctx.restore(); return;
+  }
   ctx.shadowColor = col; ctx.shadowBlur = 10 + flash * 20;
   const alfa = u.m === 'cr' ? 0.16 : u.m === 'en' ? 0.28 : 0.4;
   const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
@@ -644,11 +705,24 @@ function dibujarBloque(b, u) {
   ctx.restore();
 }
 
+// viga en 3 trozos: los extremos no se deforman, el centro se estira
+function viga(im, L, G) {
+  const sh = im.height, cap = Math.min(im.width * 0.2, sh * 0.75), capD = Math.min(L * 0.3, G * cap / sh);
+  ctx.drawImage(im, 0, 0, cap, sh, -L / 2, -G / 2, capD, G);
+  ctx.drawImage(im, cap, 0, im.width - cap * 2, sh, -L / 2 + capD, -G / 2, L - capD * 2, G);
+  ctx.drawImage(im, im.width - cap, 0, cap, sh, L / 2 - capD, -G / 2, capD, G);
+}
+
 function dibujarNucleo(b, u) {
   const p = b.getPosition(), a = b.getAngle(), w = u.w * S, h = u.h * S;
   ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.rotate(-a);
-  if (IMG.nucleo) { ctx.drawImage(IMG.nucleo, -w / 2, -h / 2, w, h); ctx.restore(); return; }
   const pul = 0.5 + 0.5 * Math.sin(tiempo * 6 + p.x);
+  if (IMG.nucleo_0) {
+    const sobre = u.vida < u.vidaMax || pul > 0.8;
+    ctx.shadowColor = '#ff5a2a'; ctx.shadowBlur = 10 + pul * 16;
+    ctx.drawImage(IMG[sobre ? 'nucleo_1' : 'nucleo_0'], -w / 2, -h / 2, w, h);
+    ctx.restore(); return;
+  }
   ctx.shadowColor = '#ff6a3d'; ctx.shadowBlur = 14 + pul * 12;
   ctx.fillStyle = `rgba(255,90,40,${0.35 + pul * 0.25})`; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 2.5;
   rrect(ctx, -w / 2, -h / 2, w, h, 4); ctx.fill(); ctx.stroke();
@@ -660,10 +734,16 @@ function dibujarNucleo(b, u) {
 function dibujarMalo(b, u) {
   const p = b.getPosition(), a = b.getAngle(), r = u.r * S;
   ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.rotate(-a);
-  const img = u.jefe ? IMG.jefe : IMG.malo;
-  if (img) { ctx.drawImage(img, -r * 1.25, -r * 1.25, r * 2.5, r * 2.5); ctx.restore(); return; }
   const dano = 1 - Math.max(0, u.vida) / u.vidaMax;
   const flash = u.golpe || 0; if (u.golpe) u.golpe = Math.max(0, u.golpe - 0.08);
+  const img = IMG[`${u.jefe ? 'jefe' : 'malo'}_${etapa(dano)}`];
+  if (img) {
+    const respira = 1 + Math.sin(tiempo * 3 + p.x * 2) * 0.035, d = r * 2.75;
+    ctx.scale(1 / respira, respira);
+    ctx.drawImage(img, -d / 2, -d * 0.56, d, d * img.height / img.width);
+    if (flash > 0.05) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = flash * 0.6; ctx.drawImage(img, -d / 2, -d * 0.56, d, d * img.height / img.width); }
+    ctx.restore(); return;
+  }
   const respira = 1 + Math.sin(tiempo * 3 + p.x * 2) * 0.03;
   ctx.scale(respira, 1 / respira);
   // antenas / cuernos
@@ -695,10 +775,11 @@ function dibujarMalo(b, u) {
   ctx.restore();
 }
 
-function dibujarRobot(x, y, tipo, ang = 0, escala = 1, mirar = null) {
+function dibujarRobot(x, y, tipo, ang = 0, escala = 1, mirar = null, pose = 0) {
   const T = TIROS[tipo], r = T.radio * S * escala;
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  if (IMG['tiro_' + tipo]) { ctx.drawImage(IMG['tiro_' + tipo], -r * 1.25, -r * 1.25, r * 2.5, r * 2.5); ctx.restore(); return; }
+  const im = IMG[`tiro_${tipo}_${pose}`];
+  if (im) { const d = r * 2.7; ctx.drawImage(im, -d / 2, -d * 0.53, d, d * im.height / im.width); ctx.restore(); return; }
   ctx.shadowColor = T.color; ctx.shadowBlur = 18;
   const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
   g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, T.color); g.addColorStop(1, hexA(T.color, 0.35));
@@ -724,9 +805,9 @@ function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >
 
 function dibujarHonda(pos) {
   const bx = X(HONDA.x), by = Y(0), top = Y(3.1);
-  const izq = [X(HONDA.x - 0.6), Y(3.5)], der = [X(HONDA.x + 0.6), Y(3.5)];
+  const izq = [X(HONDA.x - 0.7), Y(3.45)], der = [X(HONDA.x + 0.7), Y(3.45)];
   ctx.save(); ctx.lineCap = 'round';
-  if (IMG.tirachinas) { const w = 1.6 * S, h = 3.6 * S; ctx.drawImage(IMG.tirachinas, bx - w / 2, by - h, w, h); }
+  if (IMG.tirachinas) { const h = 3.85 * S, w = h * IMG.tirachinas.width / IMG.tirachinas.height; ctx.drawImage(IMG.tirachinas, bx - w / 2, by - h, w, h); }
   // goma trasera
   if (pos) { ctx.strokeStyle = 'rgba(255,61,240,.9)'; ctx.shadowColor = '#ff3df0'; ctx.shadowBlur = 12; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(...der); ctx.lineTo(pos[0], pos[1]); ctx.stroke(); }
   if (!IMG.tirachinas) {
@@ -772,7 +853,8 @@ function dibujarJuego() {
     }
     ctx.restore();
     const v = b.getLinearVelocity();
-    dibujarRobot(X(p.x), Y(p.y), u.tipo, -b.getAngle(), 1, [Math.sign(v.x), -Math.sign(v.y)]);
+    const pose = u.chocado ? 2 : 1;
+    dibujarRobot(X(p.x), Y(p.y), u.tipo, u.chocado ? -b.getAngle() : 0, 1, [Math.sign(v.x), -Math.sign(v.y)], pose);
   }
 
   // honda + proyectil cargado
@@ -789,8 +871,8 @@ function dibujarJuego() {
   delante();
 
   // cola de tiros
-  let qx = HONDA.x - 1.5;
-  for (const t of cola) { const r = TIROS[t].radio; dibujarRobot(X(qx), Y(r * 0.8), t, 0, 0.8); qx -= r * 2 + 0.25; }
+  let qx = HONDA.x - 1.7;
+  for (const t of cola) { const r = TIROS[t].radio; dibujarRobot(X(qx), Y(r * 0.8), t, 0, 0.8); qx -= r * 2 + 0.15; }
 
   // partículas
   for (const q of particulas) {
@@ -799,6 +881,7 @@ function dibujarJuego() {
     else if (q.k === 'trozo') { ctx.save(); ctx.translate(X(q.x), Y(q.y)); ctx.rotate(q.rot); ctx.fillStyle = hexA(q.color, k * 0.6); ctx.strokeStyle = hexA(q.color, k); ctx.lineWidth = 1; ctx.fillRect(-q.w * S / 2, -q.h * S / 2, q.w * S, q.h * S); ctx.strokeRect(-q.w * S / 2, -q.h * S / 2, q.w * S, q.h * S); ctx.restore(); }
     else if (q.k === 'anillo') { const r = q.r + (q.rmax - q.r) * (1 - k); ctx.strokeStyle = hexA(q.color, k); ctx.lineWidth = 4 * k + 1; ctx.beginPath(); ctx.arc(X(q.x), Y(q.y), r * S, 0, 7); ctx.stroke(); }
     else if (q.k === 'flash') { const g = ctx.createRadialGradient(X(q.x), Y(q.y), 0, X(q.x), Y(q.y), q.r * S); g.addColorStop(0, `rgba(255,240,200,${k})`); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X(q.x), Y(q.y), q.r * S, 0, 7); ctx.fill(); }
+    else if (q.k === 'explo') { const f = Math.min(5, Math.floor((1 - k) * 6)), im = IMG['explosion_' + f]; if (im) { const d = q.r * 2 * S; ctx.drawImage(im, X(q.x) - d / 2, Y(q.y) - d / 2, d, d); } }
     else if (q.k === 'texto') { ctx.save(); ctx.globalAlpha = Math.min(1, k * 2); ctx.font = `900 ${q.grande ? 26 : 16}px Orbitron, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = q.color; ctx.shadowBlur = 12; ctx.fillText(q.texto, X(q.x), Y(q.y)); ctx.restore(); }
   }
   ctx.restore();
@@ -913,7 +996,7 @@ $('bSonido').onclick = () => { sonido.iniciar(); sonido.ponerSfx(!sonido.sfxOn);
 $('bCamara').onclick = async () => {
   sonido.click();
   if (!manos.camara) return jugar(true);
-  verCam = !verCam; guardar('vercam', verCam); $('cam').classList.toggle('ver', verCam); refrescarMenu();
+  verCam = !verCam; guardar('vercam2', verCam); $('cam').classList.toggle('ver', verCam); refrescarMenu();
 };
 // doble toque en el botón de cámara: cambiar de cámara
 $('bCamara').ondblclick = async () => { const n = await manos.cambiarCamara(); if (n) aviso('Cámara: ' + n); };
