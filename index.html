@@ -271,10 +271,10 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=19';
-import { Fisica } from './fisica.js?v=19';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=19';
-const VERSION = '19';
+import { Manos } from './manos.js?v=20';
+import { Fisica } from './fisica.js?v=20';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=20';
+const VERSION = '20';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -288,11 +288,20 @@ for (let i = 0; i < 6; i++) IMAGENES.push(`explosion_${i}`);
 const IMG = {};
 // Escenas: cada sector usa una (fondo, planeta, luna y altura del suelo de la imagen). Si falta una imagen, se usa la de la escena 0.
 const ESCENAS = [
-  { fondo: 'fondo', planeta: 'planeta', luna: 'luna', suelo: 0.88 },
+  { fondo: 'fondo', planeta: 'planeta', luna: 'luna', suelo: 0.88 },          // 1 cristal
+  { fondo: 'fondo_2', planeta: 'planeta_a0', luna: 'luna_2', suelo: 0.887 },  // 2 energía: desierto
+  { fondo: 'fondo_3', planeta: null, luna: null, suelo: 0.813 },              // 3 metal: hangar (tiene techo)
+  { fondo: 'fondo_4', planeta: 'planeta_a1', luna: 'luna_1', suelo: 0.882 },  // 4 hielo
+  { fondo: 'fondo_5', planeta: 'planeta_a2', luna: 'luna_0', suelo: 0.87 },   // 5 volcánico
+  { fondo: 'fondo_6', planeta: 'planeta_b1', luna: 'luna_2', suelo: 0.886 },  // 6 islas flotantes
+  { fondo: 'fondo_7', planeta: 'planeta_b0', luna: 'luna_0', suelo: 0.887 },  // 7 base lunar
+  { fondo: 'fondo_8', planeta: 'planeta_a0', luna: 'luna_3', suelo: 0.888 },  // 8 asteroides
+  { fondo: 'fondo_9', planeta: 'planeta', luna: 'luna_1', suelo: 0.877 },     // 9 ciudad de neón
+  { fondo: 'fondo_10', planeta: 'planeta_b2', luna: 'luna_3', suelo: 0.87 },  // 10 guarida del virus
 ];
 let escena = ESCENAS[0];
 const escenaDe = i => ESCENAS[(i < 0 ? Math.floor(Math.random() * 1000) : Math.floor(i / 10)) % ESCENAS.length];
-for (const e of ESCENAS) for (const k of ['fondo', 'planeta', 'luna']) if (!IMAGENES.includes(e[k])) IMAGENES.push(e[k]);
+for (const e of ESCENAS) for (const k of ['fondo', 'planeta', 'luna']) if (e[k] && !IMAGENES.includes(e[k])) IMAGENES.push(e[k]);
 // no se enseña nada hasta tener TODAS las imágenes: así nunca se ven gráficos antiguos
 let imgsListas = false, imgsCargadas = 0;
 const cargaImagenes = Promise.all(IMAGENES.map(n => new Promise(ok => {
@@ -768,14 +777,16 @@ function destello(x, y, r, k, giro, col) {
 }
 let fugaces = [], tFugaz = 2;
 function dibujarEspacio(camVisible) {
-  const F = IMG[escena.fondo] || IMG.fondo, esc = W / F.width, hF = F.height * esc;
-  const top = OY - (IMG[escena.fondo] ? escena.suelo : 0.88) * hF;           // el borde del suelo de la imagen coincide con el suelo del juego
+  const F = IMG[escena.fondo] || IMG.fondo, suelo = IMG[escena.fondo] ? escena.suelo : 0.88;
+  // tamaño "cubrir": tapa todo el ancho y que no quede hueco arriba; el suelo de la imagen coincide con el del juego
+  const esc = Math.max(W / F.width, OY / (suelo * F.height)), hF = F.height * esc, wF = F.width * esc;
+  const top = OY - suelo * hF, izq = (W - wF) / 2;           // el borde del suelo de la imagen coincide con el suelo del juego
   ctx.fillStyle = '#05061a'; ctx.fillRect(0, 0, W, H);
   ctx.globalAlpha = camVisible ? 0.35 : 1;
-  ctx.drawImage(F, 0, top, W, hF);
+  ctx.drawImage(F, izq, top, wF, hF);
   ctx.globalAlpha = 1;
   // luna (órbita lenta) y planeta (flota y gira un poco), con atmósfera hecha por código
-  const LUNA = IMG[escena.luna] || IMG.luna, PLANETA = IMG[escena.planeta] || IMG.planeta;
+  const LUNA = escena.luna === null ? null : IMG[escena.luna] || IMG.luna, PLANETA = escena.planeta === null ? null : IMG[escena.planeta] || IMG.planeta;
   if (LUNA) {
     const d = Math.min(W, H) * 0.13, lx = W * 0.2 + Math.cos(tiempo * 0.05) * W * 0.04, ly = H * 0.17 + Math.sin(tiempo * 0.05) * H * 0.02;
     const g = ctx.createRadialGradient(lx, ly, d * 0.4, lx, ly, d * 0.85); g.addColorStop(0, 'rgba(255,140,170,.35)'); g.addColorStop(1, 'rgba(255,140,170,0)');
