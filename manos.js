@@ -81,10 +81,8 @@ export class Manos {
       runningMode: 'VIDEO', numHands: this.op.maxManos,
       minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5
     });
-    // en algunos móviles la GPU da error o se cuelga: probamos con límite de tiempo y si no, CPU
-    const conLimite = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), ms))]);
     this.delegado = this.op.gpu ? 'GPU' : 'CPU';
-    try { this.detector = await conLimite(crear(this.delegado), 15000); }
+    try { this.detector = await crear(this.delegado); }
     catch (e) { onEstado('GPU no disponible, usando CPU…'); this.delegado = 'CPU'; this.detector = await crear('CPU'); }
     this._errores = 0;
     this.listo = true;

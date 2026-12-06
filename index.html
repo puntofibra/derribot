@@ -21,7 +21,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:var(--fondo);color:#e9fbff;font-family:Rajdhani,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .8s;filter:saturate(.35) brightness(.75) contrast(1.1)}
-#cam.ver{opacity:.32}
+#cam,#cam.ver,#cam.mini{opacity:0 !important;pointer-events:none}
 #cam.mini{inset:auto;right:14px;bottom:max(14px,env(safe-area-inset-bottom));width:clamp(110px,16vw,200px);height:auto;aspect-ratio:16/9;opacity:.9;border-radius:14px;border:1px solid rgba(60,240,138,.6);box-shadow:0 0 18px rgba(60,240,138,.35);z-index:15}
 #estadoManos{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:16;font:700 12px Rajdhani,sans-serif;letter-spacing:.08em;color:#c9ffe0;background:rgba(4,16,30,.75);border:1px solid rgba(60,240,138,.5);border-radius:10px;padding:3px 9px;display:none;pointer-events:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -165,7 +165,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="puntos"><small>PUNTOS</small><span id="hudPuntos">0</span></div>
     <div class="botones">
       <button class="ico" id="bReiniciar" title="Reiniciar nivel"><img src="img/ico_reiniciar.webp?v=1" alt=""></button>
-      <button class="ico" id="bCamara" title="Ver/ocultar cámara"><img src="img/ico_camara.webp?v=1" alt=""></button>
+      <button class="ico" id="bCamara" title="Cambiar de cámara"><img src="img/ico_camara.webp?v=1" alt=""></button>
       <button class="ico" id="bSonido" title="Sonido"><img id="icoSonido" src="img/ico_sonido.webp?v=1" alt=""></button>
       <button class="ico" id="bMenu" title="Menú"><img src="img/ico_menu.webp?v=1" alt=""></button>
     </div>
@@ -245,10 +245,10 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=14';
-import { Fisica } from './fisica.js?v=14';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=14';
-const VERSION = '14';
+import { Manos } from './manos.js?v=15';
+import { Fisica } from './fisica.js?v=15';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=15';
+const VERSION = '15';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -460,6 +460,7 @@ let tVuelo = 0, tQuieto = 0, tFinPend = -1, rastroPrevio = [], resultado = null;
 let particulas = [], sacudida = 0, tiempo = 0, verCam = cargar('vercam2', false);
 
 const manos = new Manos({ video: $('cam'), maxManos: 2, suavizado: 0.5 });
+window.__manos = manos;
 
 function eventoFisica(e) {
   if (e.tipo === 'golpe') {
@@ -678,7 +679,7 @@ const estrellasFondo = Array.from({ length: 140 }, () => ({ x: Math.random(), y:
 
 function dibujarFondo() {
   ctx.clearRect(0, 0, W, H);
-  const camVisible = manos.camara && verCam;
+  const camVisible = false; // la imagen de la cámara no se enseña nunca
   if (IMG.fondo) { dibujarEspacio(camVisible); return; }
   if (!camVisible) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -1109,21 +1110,20 @@ function refrescarMenu() {
   $('bMusica').textContent = 'MÚSICA: ' + (sonido.musOn ? 'SÍ' : 'NO');
   $('bSonido').classList.toggle('off', !sonido.sfxOn);
   $('icoSonido').src = `img/ico_${sonido.sfxOn ? 'sonido' : 'silencio'}.webp?v=1`;
-  $('bCamara').classList.toggle('off', !verCam);
+
   $('tirosInfo').innerHTML = Object.entries(TIROS).map(([k, t]) => `<div style="border-color:${t.color};color:${t.color}">${t.nombre} · <span style="color:#e9fbff">${t.poder}</span></div>`).join('');
 }
 
 // cámara: de fondo (botón cámara) o en una ventanita abajo a la derecha para ver que te detecta
 function ponerVistaCam() {
   const c = $('cam');
-  c.classList.toggle('ver', manos.camara && verCam);
-  c.classList.remove('mini');   // nunca se enseña la imagen de la cámara en pequeño
-  $('estadoManos').style.display = manos.camara && !verCam ? 'block' : 'none';
+  c.classList.remove('ver', 'mini');   // la imagen de la cámara no se enseña nunca
+  $('estadoManos').style.display = manos.camara ? 'block' : 'none';
 }
 setInterval(() => {
   if (!manos.camara) return;
   const n = manos.manos.filter(m => !m.raton).length;
-  $('estadoManos').textContent = !manos.listo ? 'CARGANDO IA…' : n ? (n === 2 ? '✋✋ 2 MANOS' : '✋ MANO DETECTADA') : 'BUSCANDO MANOS…';
+  $('estadoManos').textContent = (!manos.listo ? 'CARGANDO IA…' : n ? (n === 2 ? '✋✋ 2 MANOS' : '✋ MANO DETECTADA') : 'BUSCANDO MANOS…') + (manos.delegado ? ' · ' + manos.delegado : '');
 }, 250);
 
 async function jugar(conCamara) {
@@ -1185,7 +1185,7 @@ $('bSonido').onclick = () => { sonido.iniciar(); sonido.ponerSfx(!sonido.sfxOn);
 $('bCamara').onclick = async () => {
   sonido.click();
   if (!manos.camara) return jugar(true);
-  verCam = !verCam; guardar('vercam2', verCam); ponerVistaCam(); refrescarMenu();
+  const n = await manos.cambiarCamara(); aviso(n ? 'Cámara: ' + n : 'Solo hay una cámara');
 };
 // doble toque en el botón de cámara: cambiar de cámara
 $('bCamara').ondblclick = async () => { const n = await manos.cambiarCamara(); if (n) aviso('Cámara: ' + n); };
