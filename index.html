@@ -11,7 +11,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:title" content="DERRIBOT">
 <meta property="og:description" content="Derriba las torres con tus manos holográficas.">
-<meta property="og:image" content="https://puntofibra.github.io/derribot/icon.png">
+<meta property="og:image" content="https://puntofibra.github.io/derribot/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="628">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -21,7 +23,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--fondo);color:#
 #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .8s;filter:saturate(.35) brightness(.75) contrast(1.1)}
 #cam.ver{opacity:.32}
 #cam.mini{inset:auto;right:14px;bottom:max(14px,env(safe-area-inset-bottom));width:clamp(110px,16vw,200px);height:auto;aspect-ratio:16/9;opacity:.9;border-radius:14px;border:1px solid rgba(60,240,138,.6);box-shadow:0 0 18px rgba(60,240,138,.35);z-index:15}
-#estadoManos{position:fixed;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + clamp(62px,9vw,113px));z-index:16;font:700 12px Rajdhani,sans-serif;letter-spacing:.08em;color:#c9ffe0;background:rgba(4,16,30,.75);border:1px solid rgba(60,240,138,.5);border-radius:10px;padding:3px 9px;display:none;pointer-events:none}
+#estadoManos{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:16;font:700 12px Rajdhani,sans-serif;letter-spacing:.08em;color:#c9ffe0;background:rgba(4,16,30,.75);border:1px solid rgba(60,240,138,.5);border-radius:10px;padding:3px 9px;display:none;pointer-events:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #capaManos{pointer-events:none;z-index:50}
 /* HUD */
@@ -98,11 +100,36 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 #finPuntos{font-family:Orbitron;font-weight:900;font-size:clamp(30px,5vw,48px);text-shadow:0 0 18px rgba(57,230,255,.7)}
 #finRecord{color:var(--oro);font-weight:700;letter-spacing:.1em;min-height:24px;margin-top:4px}
 #finNota{color:#9fdcea;margin-top:6px}
+/* ===== interfaz con imágenes ===== */
+.logoImg{width:min(78vw,760px);height:auto;display:block;margin:0 auto;animation:flota 4s ease-in-out infinite;filter:drop-shadow(0 0 24px rgba(60,240,138,.45))}
+#finCartel{width:min(80vw,640px);height:auto;display:block;margin:0 auto;animation:entra .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes entra{from{transform:scale(.3) rotate(-6deg);opacity:0}}
+.ico img{width:26px;height:26px;object-fit:contain}
+.btn,.btn.sec{border:0;background:none;box-shadow:none}
+.btn{color:#03240f;text-shadow:0 1px 0 rgba(255,255,255,.4);border-style:solid;border-width:0 54px;border-image:url(img/ui_boton.webp?v=1) 0 190 fill / 0 54px stretch;padding:22px 10px;min-width:300px;filter:drop-shadow(0 8px 22px rgba(60,240,138,.35))}
+.btn:hover,.btn.mano-hover{border-image-source:url(img/ui_boton_on.webp?v=1);transform:translateY(-3px) scale(1.03);box-shadow:none}
+.btn.sec{color:#cfffe1;text-shadow:none;border-width:0 26px;border-image:url(img/ui_boton2.webp?v=1) 0 75 fill / 0 26px stretch;padding:12px 16px;min-width:0;filter:none}
+.btn.sec:hover,.btn.sec.mano-hover{background:none;filter:brightness(1.25) drop-shadow(0 0 10px rgba(60,240,138,.5))}
+.ico{border:0;background:url(img/ui_ico.webp?v=1) center/100% 100% no-repeat;box-shadow:none;backdrop-filter:none}
+.ico:hover,.ico.mano-hover{background:url(img/ui_ico.webp?v=1) center/100% 100% no-repeat;filter:brightness(1.25) drop-shadow(0 0 10px rgba(60,240,138,.6));box-shadow:none}
+.estrellas img{width:24px;height:24px}
+.grandes img{width:clamp(64px,10vw,104px);height:auto;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.8,.5,1)}
+.grandes img.sale{transform:scale(1)}
+.grandes img:nth-child(2){margin-top:-18px}
+.nv .es img{width:14px;height:14px}
+#fin .caja,#ayuda .caja{border-style:solid;border-width:46px;border-image:url(img/panel.webp?v=1) 130 fill / 46px stretch;padding:6px 20px}
 /* pantallas bajas (móvil en horizontal) */
 .pantalla{overflow-y:auto}
 .pantalla .caja{margin:auto}
 @media (max-height:560px){
   .caja{padding:10px 16px}
+  .logoImg{width:min(60vw,46vh*3.2)}
+  #finCartel{width:min(60vw,420px)}
+  .grandes img{width:min(10vw,15vh)}
+  .btn{padding:12px 6px;min-width:220px;border-width:0 34px;border-image-width:0 34px}
+  .btn.sec{padding:8px 4px}
+  #fin .caja,#ayuda .caja{border-width:26px;border-image-width:26px}
+  .ico img{width:20px;height:20px}
   .logo{font-size:min(11vw,19vh)}
   .lema{font-size:min(2.4vw,4vh);margin:6px 0 12px;letter-spacing:.25em}
   .tarjetaNivel{margin-bottom:10px;padding:8px 16px;gap:12px}
@@ -113,7 +140,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
   h2{font-size:22px}
   .gestos{margin:10px auto;gap:8px}.gesto{padding:10px}.gesto .e{font-size:24px}.gesto span{font-size:14px}
   #finTitulo{font-size:min(7vw,12vh)}
-  .grandes{margin:8px 0 4px}.grandes svg{width:min(10vw,16vh);height:min(10vw,16vh)}
+  .grandes{margin:8px 0 4px}
   #finPuntos{font-size:min(5vw,9vh)}
   .ico{width:38px;height:38px;border-radius:11px}.ico svg{width:18px;height:18px}
   .nivelTxt{font-size:10px}.nivelTxt b{font-size:15px}
@@ -137,25 +164,25 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="nivelTxt">NIVEL <span id="hudNum">1</span><b id="hudNombre">—</b></div>
     <div class="puntos"><small>PUNTOS</small><span id="hudPuntos">0</span></div>
     <div class="botones">
-      <button class="ico" id="bReiniciar" title="Reiniciar nivel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
-      <button class="ico" id="bCamara" title="Ver/ocultar cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
-      <button class="ico" id="bSonido" title="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
-      <button class="ico" id="bMenu" title="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="ico" id="bReiniciar" title="Reiniciar nivel"><img src="img/ico_reiniciar.webp?v=1" alt=""></button>
+      <button class="ico" id="bCamara" title="Ver/ocultar cámara"><img src="img/ico_camara.webp?v=1" alt=""></button>
+      <button class="ico" id="bSonido" title="Sonido"><img id="icoSonido" src="img/ico_sonido.webp?v=1" alt=""></button>
+      <button class="ico" id="bMenu" title="Menú"><img src="img/ico_menu.webp?v=1" alt=""></button>
     </div>
   </div>
   <div id="pista">🤏 <b>Pellizca</b> en el aire y tira hacia atrás</div>
 </div>
 
-<div id="menu" class="pantalla ver">
+<div id="menu" class="pantalla">
   <div class="caja">
-    <div class="logo">DERRIBOT</div>
+    <img class="logoImg" src="img/logo.webp?v=1" alt="DERRIBOT">
     <div class="lema">Derriba las torres con tus manos</div>
     <div class="tarjetaNivel">
       <div class="num" id="menuNum">01</div>
       <div><div class="nom" id="menuNivel">Primer contacto</div><div class="rec" id="menuRecord">Sin récord todavía</div></div>
       <div class="estrellas" id="menuEstrellas"></div>
     </div>
-    <div><button class="btn" id="bJugar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>JUGAR</button></div>
+    <div><button class="btn" id="bJugar"><img src="img/ico_play.webp?v=1" alt="" style="height:1.5em">JUGAR</button></div>
     <div class="fila">
       <button class="btn sec" id="bNiveles">▦ NIVELES</button>
       <button class="btn sec rosa2" id="bAleatorio">🎲 ALEATORIO</button>
@@ -166,8 +193,8 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <button class="btn sec" id="bMusica">MÚSICA: SÍ</button>
     </div>
     <div class="fila">
-      <button class="btn sec" id="bInstalar" style="display:none">⬇ INSTALAR</button>
-      <button class="btn sec" id="bCompartir">↗ COMPARTIR</button>
+      <button class="btn sec" id="bInstalar" style="display:none"><img src="img/ico_instalar.webp?v=1" alt="" style="height:1.4em">INSTALAR</button>
+      <button class="btn sec" id="bCompartir"><img src="img/ico_compartir.webp?v=1" alt="" style="height:1.4em">COMPARTIR</button>
     </div>
   </div>
 </div>
@@ -189,7 +216,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <div id="fin" class="pantalla">
   <div class="caja">
-    <div id="finTitulo" class="gana">¡NIVEL SUPERADO!</div>
+    <img id="finCartel" src="img/cartel_gana.webp?v=1" alt="">
     <div class="grandes" id="finEstrellas"></div>
     <div id="finPuntos">0</div>
     <div id="finRecord"></div>
@@ -210,7 +237,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="fila"><button class="btn sec" id="bNivelesVolver">VOLVER</button></div>
   </div>
 </div>
-<div id="cargando" class="pantalla"><div class="caja"><div class="anillo"></div><div id="cargaTxt">Preparando…</div></div></div>
+<div id="cargando" class="pantalla ver"><div class="caja"><div class="anillo"></div><div id="cargaTxt">Cargando gráficos…</div></div></div>
 <div id="girar" class="pantalla"><div class="tel">📱</div><div>Gira el móvil para jugar en horizontal</div></div>
 <div id="aviso"></div>
 <div id="estadoManos"></div>
@@ -218,19 +245,29 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=11';
-import { Fisica } from './fisica.js?v=11';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=11';
-const VERSION = '11';
+import { Manos } from './manos.js?v=13';
+import { Fisica } from './fisica.js?v=13';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=13';
+const VERSION = '13';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
    Si una imagen existe, se dibuja en lugar del dibujo neón. */
-const IMAGENES = ['fondo', 'planeta', 'luna', 'tirachinas', 'nucleo_0', 'nucleo_1'];
+const IMAGENES = ['fondo', 'planeta', 'luna', 'tirachinas', 'nucleo_0', 'nucleo_1', 'base_bloque', 'base_plataforma', 'base_pilar',
+  'logo', 'panel', 'ui_boton', 'ui_boton_on', 'ui_boton2', 'ui_ico', 'estrella_0', 'estrella_1', 'cartel_gana', 'cartel_pierde',
+  'ico_reiniciar', 'ico_camara', 'ico_sonido', 'ico_silencio', 'ico_menu', 'ico_compartir', 'ico_instalar', 'ico_play'];
+for (const m of ['cr', 'en', 'me']) for (let i = 0; i < 4; i++) IMAGENES.push(`trozo_${m}_${i}`);
 for (const b of ['tiro_n', 'tiro_t', 'tiro_b', 'tiro_v', 'malo', 'jefe', 'cr_caja', 'cr_viga', 'en_caja', 'en_viga', 'me_caja', 'me_viga']) for (let i = 0; i < 3; i++) IMAGENES.push(`${b}_${i}`);
 for (let i = 0; i < 6; i++) IMAGENES.push(`explosion_${i}`);
 const IMG = {};
-for (const n of IMAGENES) { const i = new Image(); i.onload = () => IMG[n] = i; i.src = `img/${n}.webp?v=1`; }
+// no se enseña nada hasta tener TODAS las imágenes: así nunca se ven gráficos antiguos
+let imgsListas = false, imgsCargadas = 0;
+const cargaImagenes = Promise.all(IMAGENES.map(n => new Promise(ok => {
+  const i = new Image();
+  i.onload = () => { IMG[n] = i; ok(); };
+  i.onerror = () => ok();
+  i.src = `img/${n}.webp?v=1`;
+}).then(() => { imgsCargadas++; const t = document.getElementById('cargaTxt'); if (t) t.textContent = `Cargando gráficos… ${Math.round(imgsCargadas / IMAGENES.length * 100)}%`; })));
 const etapa = dano => dano < 0.34 ? 0 : dano < 0.67 ? 1 : 2;
 
 /* ================= UTILIDADES ================= */
@@ -239,7 +276,8 @@ const guardar = (k, v) => { try { localStorage.setItem('derribot_' + k, JSON.str
 const cargar = (k, d) => { try { const v = localStorage.getItem('derribot_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const azar = (a, b) => a + Math.random() * (b - a);
 const fmt = n => Math.round(n).toLocaleString('es-ES');
-const ESTRELLA = (llena, tam = 22) => `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="${llena ? '#ffd84a' : 'rgba(255,255,255,.08)'}" stroke="${llena ? '#fff3b0' : 'rgba(255,255,255,.3)'}" stroke-width="1" ${llena ? 'style="filter:drop-shadow(0 0 8px rgba(255,216,74,.9))"' : ''}/></svg>`;
+const ESTRELLA = (llena, tam = 22) => `<img src="img/estrella_${llena ? 1 : 0}.webp?v=1" width="${tam}" height="${tam}" alt="">`;
+const ESTRELLA_SVG = (llena, tam = 22) => `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="${llena ? '#ffd84a' : 'rgba(255,255,255,.08)'}" stroke="${llena ? '#fff3b0' : 'rgba(255,255,255,.3)'}" stroke-width="1" ${llena ? 'style="filter:drop-shadow(0 0 8px rgba(255,216,74,.9))"' : ''}/></svg>`;
 
 /* ================= SONIDO (todo sintetizado) ================= */
 class Sonido {
@@ -430,7 +468,7 @@ function eventoFisica(e) {
   } else if (e.tipo === 'rompe') {
     const u = e.ud;
     const col = u.k === 'nucleo' ? '#ff6a3d' : MAT[u.m]?.color || '#fff';
-    trozos(e.x, e.y, u.w || u.r * 2 || 1, u.h || u.r * 2 || 1, e.ang, col);
+    trozos(e.x, e.y, u.w || u.r * 2 || 1, u.h || u.r * 2 || 1, e.ang, col, u.k === 'nucleo' ? 'en' : u.m);
     if (u.k !== 'nucleo') sonido.rompe(u.m);
     sumar(u.pts, e.x, e.y, col);
   } else if (e.tipo === 'malo') {
@@ -462,11 +500,11 @@ function chispas(x, y, n, color, fuerza) {
     particulas.push({ k: 'chispa', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: azar(0.3, 0.8), max: 0.8, color, tam: azar(1.5, 3.5) });
   }
 }
-function trozos(x, y, w, h, ang, color) {
+function trozos(x, y, w, h, ang, color, m) {
   const n = Math.max(4, Math.min(14, Math.round(w * h * 5)));
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, v = azar(1, 6);
-    particulas.push({ k: 'trozo', x: x + azar(-w, w) / 2, y: y + azar(-h, h) / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 3, rot: ang, vr: azar(-8, 8), vida: azar(0.8, 1.4), max: 1.4, color, w: azar(0.12, 0.35), h: azar(0.08, 0.25) });
+    particulas.push({ k: 'trozo', x: x + azar(-w, w) / 2, y: y + azar(-h, h) / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 3, rot: ang, vr: azar(-8, 8), vida: azar(0.8, 1.4), max: 1.4, color, w: azar(0.12, 0.35), h: azar(0.08, 0.25), im: m && IMG[`trozo_${m}_${Math.floor(Math.random() * 4)}`], tam: azar(0.25, 0.5) });
   }
 }
 function sumar(p, x, y, color, grande) {
@@ -550,9 +588,9 @@ function terminar(gana) {
 }
 
 function pantallaFin(r) {
-  const t = $('finTitulo');
-  t.textContent = r.gana ? '¡NIVEL SUPERADO!' : '¡LOS VIRUS RESISTEN!';
-  t.className = r.gana ? 'gana' : 'pierde';
+  const cartel = $('finCartel');
+  cartel.src = `img/cartel_${r.gana ? 'gana' : 'pierde'}.webp?v=1`;
+  cartel.style.animation = 'none'; void cartel.offsetWidth; cartel.style.animation = '';
   const cont = $('finEstrellas');
   cont.innerHTML = [0, 1, 2].map(i => ESTRELLA(i < r.estrellas, 96)).join('');
   cont.style.display = r.gana ? 'flex' : 'none';
@@ -797,6 +835,20 @@ function viga(im, L, G) {
   ctx.drawImage(im, im.width - cap, 0, cap, sh, L / 2 - capD, -G / 2, capD, G);
 }
 
+// piezas fijas: pilar (alto), plataforma (ancha) o bloque
+function dibujarBase(b, u) {
+  const p = b.getPosition(), w = u.w * S, h = u.h * S;
+  ctx.save(); ctx.translate(X(p.x), Y(p.y));
+  if (u.h / u.w >= 1.8) { // pilar: estira el centro en vertical
+    const im = IMG.base_pilar, cap = im.width * 0.55, capD = Math.min(h * 0.3, w * cap / im.width);
+    ctx.drawImage(im, 0, 0, im.width, cap, -w / 2, -h / 2, w, capD);
+    ctx.drawImage(im, 0, cap, im.width, im.height - cap * 2, -w / 2, -h / 2 + capD, w, h - capD * 2);
+    ctx.drawImage(im, 0, im.height - cap, im.width, cap, -w / 2, h / 2 - capD, w, capD);
+  } else if (u.w / u.h >= 1.8) viga(IMG.base_plataforma, w, h);
+  else ctx.drawImage(IMG.base_bloque, -w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+
 function dibujarNucleo(b, u) {
   const p = b.getPosition(), a = b.getAngle(), w = u.w * S, h = u.h * S;
   ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.rotate(-a);
@@ -923,6 +975,7 @@ function dibujarJuego() {
     if (u.k === 'bloque') dibujarBloque(b, u);
     else if (u.k === 'malo') dibujarMalo(b, u);
     else if (u.k === 'nucleo') dibujarNucleo(b, u);
+    else if (u.k === 'base' && IMG.base_bloque) dibujarBase(b, u);
     else if (u.k === 'base') { const p = b.getPosition(); ctx.save(); ctx.fillStyle = 'rgba(40,80,140,.5)'; ctx.strokeStyle = '#39e6ff'; ctx.lineWidth = 2; ctx.shadowColor = '#39e6ff'; ctx.shadowBlur = 10; rrect(ctx, X(p.x - u.w / 2), Y(p.y + u.h / 2), u.w * S, u.h * S, 4); ctx.fill(); ctx.stroke(); ctx.restore(); }
   });
 
@@ -964,6 +1017,7 @@ function dibujarJuego() {
   for (const q of particulas) {
     const k = q.vida / q.max;
     if (q.k === 'chispa') { ctx.fillStyle = hexA(q.color, k); ctx.fillRect(X(q.x) - q.tam / 2, Y(q.y) - q.tam / 2, q.tam, q.tam); }
+    else if (q.k === 'trozo' && q.im) { ctx.save(); ctx.translate(X(q.x), Y(q.y)); ctx.rotate(q.rot); ctx.globalAlpha = Math.min(1, k * 1.6); const d = q.tam * S; ctx.drawImage(q.im, -d / 2, -d / 2, d, d * q.im.height / q.im.width); ctx.restore(); }
     else if (q.k === 'trozo') { ctx.save(); ctx.translate(X(q.x), Y(q.y)); ctx.rotate(q.rot); ctx.fillStyle = hexA(q.color, k * 0.6); ctx.strokeStyle = hexA(q.color, k); ctx.lineWidth = 1; ctx.fillRect(-q.w * S / 2, -q.h * S / 2, q.w * S, q.h * S); ctx.strokeRect(-q.w * S / 2, -q.h * S / 2, q.w * S, q.h * S); ctx.restore(); }
     else if (q.k === 'anillo') { const r = q.r + (q.rmax - q.r) * (1 - k); ctx.strokeStyle = hexA(q.color, k); ctx.lineWidth = 4 * k + 1; ctx.beginPath(); ctx.arc(X(q.x), Y(q.y), r * S, 0, 7); ctx.stroke(); }
     else if (q.k === 'flash') { const g = ctx.createRadialGradient(X(q.x), Y(q.y), 0, X(q.x), Y(q.y), q.r * S); g.addColorStop(0, `rgba(255,240,200,${k})`); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X(q.x), Y(q.y), q.r * S, 0, 7); ctx.fill(); }
@@ -1031,6 +1085,7 @@ function bucle(ahora) {
   else if (estado === 'fin' && fis) fis.paso(dt);
   actualizarParticulas(dt);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (!imgsListas) { ctx.fillStyle = '#02040c'; ctx.fillRect(0, 0, W, H); requestAnimationFrame(bucle); return; }
   dibujarFondo();
   dibujarJuego();
   dibujarManos();
@@ -1053,6 +1108,7 @@ function refrescarMenu() {
   $('menuEstrellas').innerHTML = [0, 1, 2].map(i => ESTRELLA(p && i < p.estrellas)).join('');
   $('bMusica').textContent = 'MÚSICA: ' + (sonido.musOn ? 'SÍ' : 'NO');
   $('bSonido').classList.toggle('off', !sonido.sfxOn);
+  $('icoSonido').src = `img/ico_${sonido.sfxOn ? 'sonido' : 'silencio'}.webp?v=1`;
   $('bCamara').classList.toggle('off', !verCam);
   $('tirosInfo').innerHTML = Object.entries(TIROS).map(([k, t]) => `<div style="border-color:${t.color};color:${t.color}">${t.nombre} · <span style="color:#e9fbff">${t.poder}</span></div>`).join('');
 }
@@ -1061,7 +1117,7 @@ function refrescarMenu() {
 function ponerVistaCam() {
   const c = $('cam');
   c.classList.toggle('ver', manos.camara && verCam);
-  c.classList.toggle('mini', manos.camara && !verCam);
+  c.classList.remove('mini');   // nunca se enseña la imagen de la cámara en pequeño
   $('estadoManos').style.display = manos.camara && !verCam ? 'block' : 'none';
 }
 setInterval(() => {
@@ -1161,6 +1217,7 @@ ajustar();
 fis = new Fisica(pl, NIVELES[0], () => {}); // escena de fondo del menú
 refrescarMenu();
 requestAnimationFrame(bucle);
+cargaImagenes.then(() => { imgsListas = true; if (estado === 'menu') mostrar('menu'); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; r.update().catch(() => {}); }).catch(() => {});
 
 /* ===== actualización automática: si hay versión nueva, recarga (nunca en mitad de una partida) ===== */
