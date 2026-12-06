@@ -438,10 +438,10 @@ function siguienteTiro(primero) {
 
 function disparar() {
   const k = Math.hypot(tiron.x, tiron.y) / MAX_TIRON;
-  // usamos el tirón de hace ~70 ms (al abrir los dedos la mano se mueve un poco)
+  // usamos el tirón de hace ~60 ms (al abrir los dedos la mano se mueve un poco)
   const ahora = performance.now();
   let t = tiron;
-  for (let i = histTiron.length - 1; i >= 0; i--) if (ahora - histTiron[i].t >= 70) { t = histTiron[i]; break; }
+  for (let i = histTiron.length - 1; i >= 0; i--) if (ahora - histTiron[i].t >= 60) { t = histTiron[i]; break; }
   const L = Math.hypot(t.x, t.y);
   if (L < 0.45) { fase = 'listo'; apunta = null; pista(); return; }
   const f = VMAX / MAX_TIRON;
@@ -509,6 +509,11 @@ function actualizarJuego(dt) {
       if (HONDA.y + dy < 0.5) dy = 0.5 - HONDA.y;
       tiron = { x: dx, y: dy };
       histTiron.push({ x: dx, y: dy, t: performance.now() }); if (histTiron.length > 30) histTiron.shift();
+      // suelta rápida: en cuanto los dedos empiezan a separarse (sin esperar a abrir del todo)
+      if (!m.raton) {
+        apunta.minD = Math.min(apunta.minD ?? m.distPinza, m.distPinza);
+        if (m.distPinza > Math.max(0.3, apunta.minD + 0.09)) { disparar(); return; }
+      }
       const nivelT = Math.floor(Math.hypot(dx, dy) / MAX_TIRON * 8);
       if (nivelT !== apunta.ultNivel) { if (nivelT > (apunta.ultNivel ?? -1)) sonido.tension(nivelT / 8); apunta.ultNivel = nivelT; }
     }
