@@ -216,6 +216,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <button class="btn sec" id="bAyuda">CÓMO SE JUEGA</button>
       <button class="btn sec" id="bSinCam">JUGAR SIN CÁMARA</button>
       <button class="btn sec" id="bMusica">MÚSICA: SÍ</button>
+      <button class="btn sec" id="bEspejo">ESPEJO: NO</button>
     </div>
     <div class="fila">
       <button class="btn sec" id="bInstalar" style="display:none"><img src="img/ico_instalar.webp?v=1" alt="" style="height:1.4em">INSTALAR</button>
@@ -270,10 +271,10 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=18';
-import { Fisica } from './fisica.js?v=18';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=18';
-const VERSION = '18';
+import { Manos } from './manos.js?v=19';
+import { Fisica } from './fisica.js?v=19';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=19';
+const VERSION = '19';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -285,6 +286,13 @@ for (const m of ['cr', 'en', 'me']) for (let i = 0; i < 4; i++) IMAGENES.push(`t
 for (const b of ['tiro_n', 'tiro_t', 'tiro_b', 'tiro_v', 'malo', 'jefe', 'cr_caja', 'cr_viga', 'en_caja', 'en_viga', 'me_caja', 'me_viga']) for (let i = 0; i < 3; i++) IMAGENES.push(`${b}_${i}`);
 for (let i = 0; i < 6; i++) IMAGENES.push(`explosion_${i}`);
 const IMG = {};
+// Escenas: cada sector usa una (fondo, planeta, luna y altura del suelo de la imagen). Si falta una imagen, se usa la de la escena 0.
+const ESCENAS = [
+  { fondo: 'fondo', planeta: 'planeta', luna: 'luna', suelo: 0.88 },
+];
+let escena = ESCENAS[0];
+const escenaDe = i => ESCENAS[(i < 0 ? Math.floor(Math.random() * 1000) : Math.floor(i / 10)) % ESCENAS.length];
+for (const e of ESCENAS) for (const k of ['fondo', 'planeta', 'luna']) if (!IMAGENES.includes(e[k])) IMAGENES.push(e[k]);
 // no se enseña nada hasta tener TODAS las imágenes: así nunca se ven gráficos antiguos
 let imgsListas = false, imgsCargadas = 0;
 const cargaImagenes = Promise.all(IMAGENES.map(n => new Promise(ok => {
@@ -552,6 +560,7 @@ function nuevoAleatorio() {
 function empezarNivel(i = nivelIdx) {
   nivelIdx = i;
   const N = i < 0 ? nivelAleatorio : NIVELES[i];
+  escena = escenaDe(i);
   fis = new Fisica(pl, N, eventoFisica);
   cola = [...N.tiros];
   puntos = 0; $('hudPuntos').textContent = '0';
@@ -643,7 +652,7 @@ function actualizarJuego(dt) {
     const m = manos.manos.find(h => h.id === apunta.id);
     if (m) {
       const k = m.raton ? 1 : 1.35;
-      let dx = (m.pinzaPx[0] - apunta.px) / S * k, dy = -(m.pinzaPx[1] - apunta.py) / S * k;
+      let dx = (m.pinzaPx[0] - apunta.px) / S * k * (espejo ? -1 : 1), dy = -(m.pinzaPx[1] - apunta.py) / S * k;
       const L = Math.hypot(dx, dy);
       if (L > MAX_TIRON) { dx *= MAX_TIRON / L; dy *= MAX_TIRON / L; }
       // que no se meta en el suelo
@@ -759,26 +768,27 @@ function destello(x, y, r, k, giro, col) {
 }
 let fugaces = [], tFugaz = 2;
 function dibujarEspacio(camVisible) {
-  const F = IMG.fondo, esc = W / F.width, hF = F.height * esc;
-  const top = OY - 0.88 * hF;           // el borde del suelo de la imagen coincide con el suelo del juego
+  const F = IMG[escena.fondo] || IMG.fondo, esc = W / F.width, hF = F.height * esc;
+  const top = OY - (IMG[escena.fondo] ? escena.suelo : 0.88) * hF;           // el borde del suelo de la imagen coincide con el suelo del juego
   ctx.fillStyle = '#05061a'; ctx.fillRect(0, 0, W, H);
   ctx.globalAlpha = camVisible ? 0.35 : 1;
   ctx.drawImage(F, 0, top, W, hF);
   ctx.globalAlpha = 1;
   // luna (órbita lenta) y planeta (flota y gira un poco), con atmósfera hecha por código
-  if (IMG.luna) {
+  const LUNA = IMG[escena.luna] || IMG.luna, PLANETA = IMG[escena.planeta] || IMG.planeta;
+  if (LUNA) {
     const d = Math.min(W, H) * 0.13, lx = W * 0.2 + Math.cos(tiempo * 0.05) * W * 0.04, ly = H * 0.17 + Math.sin(tiempo * 0.05) * H * 0.02;
     const g = ctx.createRadialGradient(lx, ly, d * 0.4, lx, ly, d * 0.85); g.addColorStop(0, 'rgba(255,140,170,.35)'); g.addColorStop(1, 'rgba(255,140,170,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, d * 0.85, 0, 7); ctx.fill();
-    ctx.save(); ctx.translate(lx, ly); ctx.rotate(tiempo * 0.03); ctx.drawImage(IMG.luna, -d / 2, -d / 2, d, d); ctx.restore();
+    ctx.save(); ctx.translate(lx, ly); ctx.rotate(tiempo * 0.03); ctx.drawImage(LUNA, -d / 2, -d / 2, d, d * LUNA.height / LUNA.width); ctx.restore();
   }
-  if (IMG.planeta) {
+  if (PLANETA) {
     const d = Math.min(W * 0.26, H * 0.42), px = W * 0.74, py = H * 0.3 + Math.sin(tiempo * 0.35) * H * 0.015;
     const g = ctx.createRadialGradient(px, py, d * 0.3, px, py, d * 0.62); g.addColorStop(0, 'rgba(150,90,255,.35)'); g.addColorStop(0.7, 'rgba(60,230,255,.12)'); g.addColorStop(1, 'rgba(60,230,255,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, d * 0.62, 0, 7); ctx.fill();
-    const ar = IMG.planeta.width / IMG.planeta.height;
+    const ar = PLANETA.width / PLANETA.height;
     ctx.save(); ctx.translate(px, py); ctx.rotate(Math.sin(tiempo * 0.2) * 0.05); const sc = 1 + Math.sin(tiempo * 0.5) * 0.012; ctx.scale(sc, sc);
-    ctx.drawImage(IMG.planeta, -d * ar / 2, -d / 2, d * ar, d); ctx.restore();
+    ctx.drawImage(PLANETA, -d * ar / 2, -d / 2, d * ar, d); ctx.restore();
   }
   // destellos de estrellas: halo suave + 4 puntas afiladas + 4 puntas cortas en diagonal, que crecen y se apagan
   for (const e of destellos) {
@@ -1005,8 +1015,10 @@ function dibujarHonda(pos) {
   };
 }
 
+let espejo = cargar('espejo', false);   // modo espejo: se lanza de derecha a izquierda
 function dibujarJuego() {
   ctx.save();
+  if (espejo) { ctx.translate(W, 0); ctx.scale(-1, 1); }
   if (sacudida > 0.3) { ctx.translate(azar(-1, 1) * sacudida, azar(-1, 1) * sacudida); sacudida *= 0.88; } else sacudida = 0;
   // rastro del tiro anterior
   ctx.fillStyle = 'rgba(255,255,255,.25)';
@@ -1064,7 +1076,7 @@ function dibujarJuego() {
     else if (q.k === 'anillo') { const r = q.r + (q.rmax - q.r) * (1 - k); ctx.strokeStyle = hexA(q.color, k); ctx.lineWidth = 4 * k + 1; ctx.beginPath(); ctx.arc(X(q.x), Y(q.y), r * S, 0, 7); ctx.stroke(); }
     else if (q.k === 'flash') { const g = ctx.createRadialGradient(X(q.x), Y(q.y), 0, X(q.x), Y(q.y), q.r * S); g.addColorStop(0, `rgba(255,240,200,${k})`); g.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X(q.x), Y(q.y), q.r * S, 0, 7); ctx.fill(); }
     else if (q.k === 'explo') { const f = Math.min(5, Math.floor((1 - k) * 6)), im = IMG['explosion_' + f]; if (im) { const d = q.r * 2 * S; ctx.drawImage(im, X(q.x) - d / 2, Y(q.y) - d / 2, d, d); } }
-    else if (q.k === 'texto') { ctx.save(); ctx.globalAlpha = Math.min(1, k * 2); ctx.font = `900 ${q.grande ? 26 : 16}px Orbitron, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = q.color; ctx.shadowBlur = 12; ctx.fillText(q.texto, X(q.x), Y(q.y)); ctx.restore(); }
+    else if (q.k === 'texto') { ctx.save(); ctx.globalAlpha = Math.min(1, k * 2); ctx.font = `900 ${q.grande ? 26 : 16}px Orbitron, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = q.color; ctx.shadowBlur = 12; ctx.translate(X(q.x), Y(q.y)); if (espejo) ctx.scale(-1, 1); ctx.fillText(q.texto, 0, 0); ctx.restore(); }
   }
   ctx.restore();
 }
@@ -1149,6 +1161,7 @@ function refrescarMenu() {
   $('menuRecord').textContent = p ? `Récord: ${fmt(p.record)}` : 'Sin récord todavía';
   $('menuEstrellas').innerHTML = [0, 1, 2].map(i => ESTRELLA(p && i < p.estrellas)).join('');
   $('bMusica').textContent = 'MÚSICA: ' + (sonido.musOn ? 'SÍ' : 'NO');
+  $('bEspejo').textContent = 'ESPEJO: ' + (espejo ? 'SÍ ⇠' : 'NO ⇢');
   $('bSonido').classList.toggle('off', !sonido.sfxOn);
   $('icoSonido').src = `img/ico_${sonido.sfxOn ? 'sonido' : 'silencio'}.webp?v=1`;
 
@@ -1222,6 +1235,7 @@ let sinCamara = false;
 
 $('bJugar').onclick = () => { sinCamara = false; jugar(true); };
 $('bSinCam').onclick = () => { sinCamara = true; jugar(false); };
+$('bEspejo').onclick = () => { sonido.iniciar(); sonido.click(); espejo = !espejo; guardar('espejo', espejo); refrescarMenu(); aviso(espejo ? 'Modo espejo: lanzas de derecha a izquierda' : 'Modo normal: lanzas de izquierda a derecha'); };
 $('bNiveles').onclick = () => { sonido.iniciar(); sonido.click(); pintarNiveles(); mostrar('niveles'); };
 $('bNivelesVolver').onclick = () => { sonido.click(); refrescarMenu(); mostrar('menu'); };
 $('bAleatorio').onclick = () => { nuevoAleatorio(); jugar.nivel = -1; jugar(!sinCamara); };
