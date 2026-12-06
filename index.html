@@ -190,7 +190,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="puntos"><small>PUNTOS</small><span id="hudPuntos">0</span></div>
     <div class="botones">
       <button class="ico" id="bReiniciar" title="Reiniciar nivel"><img src="img/ico_reiniciar.webp?v=1" alt=""></button>
-      <button class="ico" id="bCamara" title="Cambiar de cámara"><img src="img/ico_camara.webp?v=1" alt=""></button>
+      <button class="ico off" id="bCamara" title="Jugar con las manos (cámara) — doble toque: cambiar de cámara"><img src="img/ico_camara.webp?v=1" alt=""></button>
       <button class="ico" id="bSonido" title="Sonido"><img id="icoSonido" src="img/ico_sonido.webp?v=1" alt=""></button>
       <button class="ico" id="bMenu" title="Menú"><img src="img/ico_menu.webp?v=1" alt=""></button>
     </div>
@@ -214,7 +214,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     </div>
     <div class="fila">
       <button class="btn sec" id="bAyuda">CÓMO SE JUEGA</button>
-      <button class="btn sec" id="bSinCam">JUGAR SIN CÁMARA</button>
+      <button class="btn sec" id="bManos">✋ MANOS: NO</button>
       <button class="btn sec" id="bMusica">MÚSICA: SÍ</button>
       <button class="btn sec" id="bEspejo">ESPEJO: NO</button>
     </div>
@@ -250,6 +250,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="fila">
       <button class="btn" id="bSiguiente">SIGUIENTE ▶</button>
       <button class="btn sec" id="bRepetir">REPETIR</button>
+      <button class="btn sec" id="bFinRanking">🏆 RANKING</button>
       <button class="btn sec" id="bFinMenu">MENÚ</button>
     </div>
   </div>
@@ -271,11 +272,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=22';
-import { Fisica } from './fisica.js?v=22';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=22';
-import * as cuenta from './cuenta.js?v=22';
-const VERSION = '22';
+import { Manos } from './manos.js?v=23';
+import { Fisica } from './fisica.js?v=23';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=23';
+import * as cuenta from './cuenta.js?v=23';
+const VERSION = '23';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1198,6 +1199,7 @@ function refrescarMenu() {
   $('bSonido').classList.toggle('off', !sonido.sfxOn);
   $('icoSonido').src = `img/ico_${sonido.sfxOn ? 'sonido' : 'silencio'}.webp?v=1`;
 
+  pintarManos();
   $('tirosInfo').innerHTML = Object.entries(TIROS).map(([k, t]) => `<div style="border-color:${t.color};color:${t.color}">${t.nombre} · <span style="color:#e9fbff">${t.poder}</span></div>`).join('');
 }
 
@@ -1222,23 +1224,9 @@ function pantallaCompleta() {
 }
 document.addEventListener('fullscreenchange', () => setTimeout(ajustar, 150));
 
-async function jugar(conCamara) {
+async function jugar() {
   pantallaCompleta();
   sonido.iniciar(); sonido.click();
-  if (conCamara && !manos.camara) {
-    mostrar('cargando');
-    try {
-      await manos.iniciar(txt => $('cargaTxt').textContent = txt);
-      ponerVistaCam();
-    } catch (e) {
-      console.warn(e);
-      const n = e && e.name;
-      aviso(n === 'NotAllowedError' ? 'Permiso de cámara denegado: actívalo en el candado de la barra de direcciones y vuelve a pulsar JUGAR'
-        : n === 'NotFoundError' ? 'No se encontró ninguna cámara: juega con el dedo'
-        : n === 'NotReadableError' ? 'La cámara la está usando otra app: ciérrala y vuelve a probar'
-        : 'No se pudo usar la cámara (' + (n || e) + '): juega con el dedo');
-    }
-  }
   if (jugar.nivel !== undefined) { const n = jugar.nivel; jugar.nivel = undefined; empezarNivel(n); }
   else empezarNivel(siguientePendiente());
 }
@@ -1261,17 +1249,43 @@ function pintarNiveles() {
   $('listaNiveles').querySelectorAll('.nv').forEach(b => b.onclick = () => {
     const n = +b.dataset.n;
     if (!desbloqueado(n)) { sonido.iniciar(); sonido.tono(160, 0.15, { tipo: 'square', vol: 0.06 }); aviso('Supera el nivel ' + n + ' para desbloquearlo'); return; }
-    jugar.nivel = n; jugar(!sinCamara);
+    jugar.nivel = n; jugar();
   });
 }
-let sinCamara = false;
+/* ===== manos (cámara): empieza apagada; se enciende o se apaga en cualquier momento sin recargar ===== */
+let manosCargando = false;
+function pintarManos() {
+  const on = !!manos.camara;
+  $('bManos').textContent = manosCargando ? '✋ MANOS: CARGANDO…' : '✋ MANOS: ' + (on ? 'SÍ' : 'NO');
+  $('bCamara').classList.toggle('off', !on && !manosCargando);
+  ponerVistaCam();
+  if (estado === 'jugando') pista();
+}
+async function ponerManos(on) {
+  if (manosCargando || on === !!manos.camara) return;
+  if (!on) { manos.detener(); pintarManos(); aviso('Manos desactivadas: juega con el ratón o el dedo'); return; }
+  manosCargando = true; pintarManos();
+  try {
+    await manos.iniciar(txt => { if (txt) aviso(txt); });
+    aviso('¡Manos activadas! Pellizca en el aire para lanzar');
+  } catch (e) {
+    console.warn(e); manos.detener();
+    const n = e && e.name;
+    aviso(n === 'NotAllowedError' ? 'Permiso de cámara denegado: actívalo en el candado de la barra de direcciones y vuelve a probar'
+      : n === 'NotFoundError' ? 'No se encontró ninguna cámara: juega con el ratón o el dedo'
+      : n === 'NotReadableError' ? 'La cámara la está usando otra app: ciérrala y vuelve a probar'
+      : 'No se pudo usar la cámara (' + (n || e) + ')');
+  }
+  manosCargando = false; pintarManos();
+}
 
-$('bJugar').onclick = () => { sinCamara = false; jugar(true); };
-$('bSinCam').onclick = () => { sinCamara = true; jugar(false); };
+$('bJugar').onclick = () => jugar();
+$('bFinRanking').onclick = () => { sonido.click(); cuenta.verRanking(); };
+$('bManos').onclick = () => { sonido.iniciar(); sonido.click(); ponerManos(!manos.camara); };
 $('bEspejo').onclick = () => { sonido.iniciar(); sonido.click(); espejo = !espejo; guardar('espejo', espejo); refrescarMenu(); aviso(espejo ? 'Modo espejo: lanzas de derecha a izquierda' : 'Modo normal: lanzas de izquierda a derecha'); };
 $('bNiveles').onclick = () => { sonido.iniciar(); sonido.click(); pintarNiveles(); mostrar('niveles'); };
 $('bNivelesVolver').onclick = () => { sonido.click(); refrescarMenu(); mostrar('menu'); };
-$('bAleatorio').onclick = () => { nuevoAleatorio(); jugar.nivel = -1; jugar(!sinCamara); };
+$('bAleatorio').onclick = () => { nuevoAleatorio(); jugar.nivel = -1; jugar(); };
 $('bSiguiente').onclick = () => { sonido.click(); if (nivelIdx < 0) { nuevoAleatorio(); empezarNivel(-1); } else empezarNivel(nivelIdx + 1); };
 $('bAyuda').onclick = () => { sonido.iniciar(); sonido.click(); mostrar('ayuda'); };
 $('bAyudaOk').onclick = () => { sonido.click(); mostrar(estado === 'jugando' ? null : 'menu'); if (estado === 'jugando') $('hud').classList.add('ver'); };
@@ -1280,13 +1294,13 @@ $('bReiniciar').onclick = () => { sonido.click(); empezarNivel(); };
 $('bRepetir').onclick = () => { sonido.click(); empezarNivel(); };
 $('bFinMenu').onclick = $('bMenu').onclick = () => { sonido.click(); estado = 'menu'; fase = 'listo'; tipoActual = null; refrescarMenu(); mostrar('menu'); };
 $('bSonido').onclick = () => { sonido.iniciar(); sonido.ponerSfx(!sonido.sfxOn); sonido.click(); refrescarMenu(); };
-$('bCamara').onclick = async () => {
+// un toque: encender/apagar las manos · doble toque (con las manos encendidas): cambiar de cámara
+let toqueCam = 0;
+$('bCamara').onclick = () => {
   sonido.click();
-  if (!manos.camara) return jugar(true);
-  const n = await manos.cambiarCamara(); aviso(n ? 'Cámara: ' + n : 'Solo hay una cámara');
+  if (toqueCam) { clearTimeout(toqueCam); toqueCam = 0; if (manos.camara) manos.cambiarCamara().then(n => aviso(n ? 'Cámara: ' + n : 'Solo hay una cámara')); return; }
+  toqueCam = setTimeout(() => { toqueCam = 0; ponerManos(!manos.camara); }, 300);
 };
-// doble toque en el botón de cámara: cambiar de cámara
-$('bCamara').ondblclick = async () => { const n = await manos.cambiarCamara(); if (n) aviso('Cámara: ' + n); };
 
 /* instalar como app y compartir */
 let promptInstalar = window.__bip;

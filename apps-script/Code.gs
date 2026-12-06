@@ -35,7 +35,8 @@ function accion_(d) {
     case 'nombre': return cambiarNombre_(d);
     case 'guardar': return guardar_(d);
     case 'partida': return partida_(d);
-    case 'ranking': return ranking_();
+    case 'ranking': return ranking_(d);
+    case 'nombreRanking': return nombreRanking_(d);
     case 'admin': return admin_(d);
     default: return { ok: false, error: 'Acción desconocida' };
   }
@@ -48,7 +49,7 @@ function responder_(out, cb) {
 
 /* ---------------- preparar ---------------- */
 function preparar() {
-  ss_(); hUsuarios_(); hPartidas_();
+  ss_(); hUsuarios_(); hPartidas_(); hRankLibre_();
   MailApp.getRemainingDailyQuota();
   UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=x', { muteHttpExceptions: true });
   return 'Listo: ' + ss_().getUrl();
@@ -79,9 +80,21 @@ function hoja_(nombre, cab) {
   }
   return h;
 }
-const CAB_USU = ['email', 'nombre', 'hash', 'sal', 'google', 'alta', 'ultimo', 'tokens', 'codigo', 'codigoCad', 'progreso', 'partidas', 'ganadas', 'nivelMax', 'estrellas', 'puntos', 'dispositivo', 'segundos'];
+const CAB_USU = ['email', 'nombre', 'hash', 'sal', 'google', 'alta', 'ultimo', 'tokens', 'codigo', 'codigoCad', 'progreso', 'partidas', 'ganadas', 'nivelMax', 'estrellas', 'puntos', 'dispositivo', 'segundos', 'nombreRanking'];
 const U = {}; CAB_USU.forEach((k, i) => U[k] = i);
-const hUsuarios_ = () => hoja_('Usuarios', CAB_USU);
+function hUsuarios_() {
+  const h = hoja_('Usuarios', CAB_USU);
+  if (h.getLastColumn() < CAB_USU.length) h.getRange(1, 1, 1, CAB_USU.length).setValues([CAB_USU]).setFontWeight('bold').setBackground('#04101e').setFontColor('#3cf08a');
+  return h;
+}
+// jugadores SIN cuenta que han elegido un nombre para salir en el ranking
+const CAB_RL = ['id', 'nombre', 'nivelMax', 'estrellas', 'puntos', 'actualizado'];
+const hRankLibre_ = () => hoja_('RankingLibre', CAB_RL);
+function buscaLibre_(id) {
+  const h = hRankLibre_(), v = h.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) if (String(v[i][0]) === id) return { fila: i + 1, v: v[i], h };
+  return null;
+}
 const CAB_PAR = ['fecha', 'jugador', 'registrado', 'nivel', 'gana', 'estrellas', 'puntos', 'tirosUsados', 'segundos', 'dispositivo', 'camara'];
 const hPartidas_ = () => hoja_('Partidas', CAB_PAR);
 
@@ -143,7 +156,7 @@ function sesion_(u, token, progLocal) {
   const email = String(u.v[0]).toLowerCase();
   let prog = leerProg_(u);
   if (progLocal) { prog = unir_(prog, progLocal); escribirProg_(u, prog); }
-  return { ok: true, token, email, nombre: u.v[U.nombre] || email.split('@')[0], admin: email === ADMIN, progreso: prog };
+  return { ok: true, token, email, nombre: u.v[U.nombre] || email.split('@')[0], nombreRanking: u.v[U.nombreRanking] || '', admin: email === ADMIN, progreso: prog };
 }
 
 /* ---------------- cuentas ---------------- */
@@ -249,18 +262,46 @@ function partida_(d) {
     u.h.getRange(u.fila, U.ultimo + 1).setValue(new Date());
     if (p.disp) u.h.getRange(u.fila, U.dispositivo + 1).setValue(p.disp);
     if (d.progreso) escribirProg_(u, unir_(leerProg_(u), d.progreso));
+  } else if (d.anon && d.progreso) {
+    const l = buscaLibre_(String(d.anon));
+    if (l) { const r = resumenProg_(unir_({}, d.progreso)); l.h.getRange(l.fila, 3, 1, 4).setValues([[r.nivelMax, r.estrellas, r.puntos, new Date()]]); }
   }
   return { ok: true };
 }
-function ranking_() {
-  const C = CacheService.getScriptCache(), c = C.get('ranking');
-  if (c) return JSON.parse(c);
-  const us = hUsuarios_().getDataRange().getValues().slice(1);
-  const lista = us.filter(u => Number(u[U.estrellas]) > 0).map(u => ({ n: String(u[U.nombre] || String(u[0]).split('@')[0]).slice(0, 18), nivel: Number(u[U.nivelMax]) || 0, est: Number(u[U.estrellas]) || 0, pts: Number(u[U.puntos]) || 0 }))
-    .sort((a, b) => b.est - a.est || b.pts - a.pts).slice(0, 30);
-  const out = { ok: true, lista };
-  C.put('ranking', JSON.stringify(out), 120);
-  return out;
+const limpiaNombre_ = n => String(n || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+function nombreRanking_(d) {
+  const n = limpiaNombre_(d.nombre);
+  if (n.length < 2) return { ok: false, error: 'Escribe un nombre de al menos 2 letras' };
+  if (d.token) {
+    const u = porToken_(d.token); if (!u) return { ok: false, error: 'Sesión caducada', caducada: true };
+    u.h.getRange(u.fila, U.nombreRanking + 1).setValue(n);
+    if (d.anon) { const l = buscaLibre_(String(d.anon)); if (l) l.h.deleteRow(l.fila); }   // ya tiene cuenta: fuera la entrada sin cuenta
+  } else {
+    const id = String(d.anon || '').slice(0, 40); if (!id) return { ok: false, error: 'Falta el dispositivo' };
+    const r = resumenProg_(unir_({}, d.progreso)), l = buscaLibre_(id);
+    if (l) l.h.getRange(l.fila, 2, 1, 5).setValues([[n, r.nivelMax, r.estrellas, r.puntos, new Date()]]);
+    else hRankLibre_().appendRow([id, n, r.nivelMax, r.estrellas, r.puntos, new Date()]);
+  }
+  return { ok: true, nombre: n };
+}
+function ranking_(d) {
+  d = d || {};
+  let yo = null;
+  if (d.token) { const u = porToken_(d.token); if (u) yo = 'u:' + String(u.v[0]).toLowerCase(); }
+  if (!yo && d.anon) yo = 'a:' + String(d.anon);
+  const lista = [];
+  hUsuarios_().getDataRange().getValues().slice(1).forEach(u => {
+    if (!(Number(u[U.estrellas]) > 0)) return;
+    lista.push({ id: 'u:' + String(u[0]).toLowerCase(), n: String(u[U.nombreRanking] || u[U.nombre] || String(u[0]).split('@')[0]).slice(0, 16), nivel: Number(u[U.nivelMax]) || 0, est: Number(u[U.estrellas]) || 0, pts: Number(u[U.puntos]) || 0 });
+  });
+  hRankLibre_().getDataRange().getValues().slice(1).forEach(r => {
+    if (!(Number(r[3]) > 0)) return;
+    lista.push({ id: 'a:' + r[0], n: String(r[1]).slice(0, 16), nivel: Number(r[2]) || 0, est: Number(r[3]) || 0, pts: Number(r[4]) || 0 });
+  });
+  lista.sort((a, b) => b.est - a.est || b.pts - a.pts || b.nivel - a.nivel);
+  const pos = lista.findIndex(x => x.id === yo);
+  const limpia = (x, i) => ({ puesto: i + 1, n: x.n, nivel: x.nivel, est: x.est, pts: x.pts, yo: x.id === yo });
+  return { ok: true, lista: lista.slice(0, 10).map(limpia), mio: pos >= 10 ? limpia(lista[pos], pos) : null, total: lista.length };
 }
 
 /* ---------------- admin ---------------- */

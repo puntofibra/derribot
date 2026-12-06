@@ -73,6 +73,7 @@ export class Manos {
     await v.play();
     if (!v.videoWidth) await new Promise(r => v.addEventListener('loadedmetadata', r, { once: true }));
     this.camara = true;
+    if (this.detector) { this._errores = 0; this.listo = true; onEstado(''); this._emit('listo', this); return this; }   // ya cargado antes: no se vuelve a cargar
     onEstado('Cargando visión artificial…');
     const vision = await import(MP_URL);
     const fileset = await vision.FilesetResolver.forVisionTasks(MP_WASM);
@@ -143,7 +144,7 @@ export class Manos {
   }
 
   detener() {
-    if (this.video?.srcObject) this.video.srcObject.getTracks().forEach(t => t.stop());
+    if (this.video?.srcObject) { this.video.srcObject.getTracks().forEach(t => t.stop()); this.video.srcObject = null; }
     this.camara = false; this.listo = false;
   }
 

@@ -44,6 +44,8 @@ function entrar(r) {
   if (!r.ok) return false;
   if (!ses) ls.set('progresoLibre', ls.get('progreso', {}));   // para devolverlo al cerrar sesión
   ses = { token: r.token, email: r.email, nombre: r.nombre, admin: !!r.admin };
+  if (r.nombreRanking) { if (ls.get('nombreRanking')) api('nombreRanking', { token: r.token, nombre: r.nombreRanking, anon: anonId() }); ls.set('nombreRanking', r.nombreRanking); }
+  else if (ls.get('nombreRanking')) api('nombreRanking', { token: r.token, nombre: ls.get('nombreRanking'), anon: anonId() });
   ls.set('sesion', ses);
   ponerProgreso(unir(ls.get('progreso', {}), r.progreso));
   pintarChip();
@@ -71,8 +73,8 @@ export async function iniciar(opc = {}) {
 }
 // se llama al acabar cada partida (el progreso local ya está guardado por el juego)
 export function partida(p) {
-  const d = { p: Object.assign({ disp: disp() }, p), anon: anonId() };
-  if (ses) { d.token = ses.token; d.progreso = ls.get('progreso', {}); }
+  const d = { p: Object.assign({ disp: disp() }, p), anon: anonId(), progreso: ls.get('progreso', {}) };
+  if (ses) d.token = ses.token;
   api('partida', d).then(r => { if (!r.ok && r.red) { const c = ls.get('cola', []); c.push(d); ls.set('cola', c.slice(-40)); } if (r.caducada) salir(); });
 }
 async function enviarCola() {
@@ -139,7 +141,7 @@ function ponerCSS() {
 .cbusca{max-width:320px;margin:0 0 10px}
 .atasco{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.atasco div{padding:10px 14px;border-radius:12px;background:rgba(60,4,16,.5);border:1px solid rgba(255,77,109,.5);text-align:left}.atasco b{font-family:Orbitron;color:#ff9cb0}
 .rk{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;background:rgba(2,10,20,.6);margin:6px 0;text-align:left}
-.rk .p{font-family:Orbitron;font-weight:900;width:30px;color:#9fdcea}.rk:nth-child(1) .p{color:#ffd84a}.rk:nth-child(2) .p{color:#dfe7ef}.rk:nth-child(3) .p{color:#e6a26a}
+.rk .p{font-family:Orbitron;font-weight:900;width:30px;color:#9fdcea}.rkTop .rk:nth-child(1) .p{color:#ffd84a}.rkTop .rk:nth-child(2) .p{color:#dfe7ef}.rkTop .rk:nth-child(3) .p{color:#e6a26a}
 .rk .n{flex:1;font-weight:700;font-size:17px}.rk .e{color:#ffd84a;font-weight:700}.rk .s{color:#9fdcea;font-size:13px;min-width:90px;text-align:right}
 .rk.yo{border:1px solid rgba(60,240,138,.6)}
 .cconf{position:absolute;inset:0;background:rgba(2,6,14,.92);border-radius:22px;display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px;z-index:2}
@@ -273,18 +275,48 @@ function verPerfil() {
   abrir('vCuenta');
 }
 
-/* ---------- ranking ---------- */
-async function verRanking() {
+/* ---------- ranking (top 10) ---------- */
+export async function verRanking() {
   const p = $('pRanking');
-  p.innerHTML = `<button class="ccerrar" data-c>✕</button><h3>🏆 RANKING</h3><div class="sub">Los mejores jugadores con cuenta</div><div id="rkLista"><div class="sub">Cargando…</div></div>`;
+  p.innerHTML = `<button class="ccerrar" data-c>✕</button><h3>🏆 RANKING</h3><div class="sub">Top 10 de DERRIBOT · por estrellas y puntos</div><div id="rkCuerpo"></div>`;
   p.querySelector('[data-c]').onclick = () => cerrar('vRanking');
   abrir('vRanking');
-  const r = await api('ranking', {});
-  const l = $('rkLista'); if (!l) return;
-  if (!r.ok) { l.innerHTML = `<div class="cmsg err">${esc(r.error)}</div>`; return; }
-  l.innerHTML = r.lista.length ? r.lista.map((x, i) => `<div class="rk${ses && x.n === ses.nombre ? ' yo' : ''}"><span class="p">${i + 1}</span><span class="n">${esc(x.n)}</span><span class="e">★ ${x.est}</span><span class="s">Nivel ${x.nivel} · ${fmt(x.pts)}</span></div>`).join('')
-    : `<div class="sub">Todavía no hay nadie. ¡Sé el primero!</div>`;
-  if (!ses) l.insertAdjacentHTML('beforeend', `<button class="cbtn" id="rkEntrar" style="margin-top:12px">ENTRA PARA SALIR EN EL RANKING</button>`);
+  if (!ls.get('nombreRanking')) pedirNombreRanking(); else listaRanking();
+}
+function pedirNombreRanking(cambiar) {
+  const c = $('rkCuerpo'); if (!c) return;
+  const sug = ls.get('nombreRanking') || (ses && ses.nombre) || '';
+  c.innerHTML = `<div style="font-size:19px;font-weight:700;margin:6px 0 4px">${cambiar ? 'Cambia tu nombre del ranking' : '¿Con qué nombre quieres salir en el ranking?'}</div>
+    <input class="cin" id="rkNombre" maxlength="16" placeholder="Tu nombre de jugador" value="${esc(sug)}">
+    <button class="cbtn" id="rkOk">GUARDAR Y VER RANKING</button>
+    ${cambiar ? '<button class="cbtn sec" id="rkNo">CANCELAR</button>' : ''}<div class="cmsg" id="rkMsg"></div>`;
+  const ok = async () => {
+    const n = $('rkNombre').value.trim(); const m = $('rkMsg');
+    if (n.length < 2) { m.className = 'cmsg err'; m.textContent = 'Escribe al menos 2 letras'; return; }
+    $('rkOk').disabled = true; m.className = 'cmsg ok'; m.textContent = 'Guardando…';
+    const r = await api('nombreRanking', ses ? { token: ses.token, nombre: n, anon: anonId() } : { anon: anonId(), nombre: n, progreso: ls.get('progreso', {}) });
+    if (!r.ok) { $('rkOk').disabled = false; m.className = 'cmsg err'; m.textContent = r.error; return; }
+    ls.set('nombreRanking', r.nombre); listaRanking();
+  };
+  $('rkOk').onclick = ok;
+  $('rkNombre').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
+  if ($('rkNo')) $('rkNo').onclick = listaRanking;
+  if (!matchMedia('(pointer:coarse)').matches) setTimeout(() => $('rkNombre') && $('rkNombre').focus(), 80);
+}
+async function listaRanking() {
+  const c = $('rkCuerpo'); if (!c) return;
+  c.innerHTML = `<div class="sub">Cargando…</div>`;
+  const r = await api('ranking', ses ? { token: ses.token } : { anon: anonId() });
+  if (!$('rkCuerpo')) return;
+  if (!r.ok) { c.innerHTML = `<div class="cmsg err">${esc(r.error)}</div>`; return; }
+  const fila = x => `<div class="rk${x.yo ? ' yo' : ''}"><span class="p">${x.puesto}</span><span class="n">${esc(x.n)}${x.yo ? ' <small style="color:#8dffbf">(tú)</small>' : ''}</span><span class="e">★ ${x.est}</span><span class="s">Nivel ${x.nivel} · ${fmt(x.pts)}</span></div>`;
+  const algunoYo = r.lista.some(x => x.yo) || r.mio;
+  c.innerHTML = (r.lista.length ? `<div class="rkTop">${r.lista.map(fila).join('')}</div>` : `<div class="sub">Todavía no hay nadie. ¡Gana un nivel y sé el primero!</div>`) +
+    (r.mio ? `<div style="color:#6f9fb0;margin:2px 0">· · ·</div>${fila(r.mio)}` : '') +
+    (!algunoYo ? `<div class="sub" style="margin-top:8px">Gana algún nivel para aparecer en el ranking.</div>` : '') +
+    `<div class="sub" style="margin-top:10px">Sales como <b style="color:#ffd84a">${esc(ls.get('nombreRanking'))}</b> <button class="clink" id="rkCambiar">cambiar nombre</button></div>` +
+    (!ses ? `<div class="sub" style="font-size:13px">Sin cuenta, tu puesto va ligado a este dispositivo. <button class="clink" id="rkEntrar">Crea una cuenta</button> para no perderlo.</div>` : '');
+  $('rkCambiar').onclick = () => pedirNombreRanking(true);
   if ($('rkEntrar')) $('rkEntrar').onclick = () => { cerrar('vRanking'); verLogin('registro'); };
 }
 
