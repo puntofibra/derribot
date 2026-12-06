@@ -3,7 +3,7 @@
  * Con cuenta (correo o Google): se une con el de la nube (lo mejor de cada nivel) y se recupera en cualquier dispositivo.
  */
 export const CFG = {
-  API: '',   // URL /exec del Apps Script "derribot" (se rellena al publicar)
+  API: 'https://script.google.com/macros/s/AKfycbxWjjXcgUheZK3Wiw0jiywfb-Hsmse-_jJaaqAcULOOOEs7woi0zbg9ryDnceuDAewh/exec',   // URL /exec del Apps Script "derribot"
   GOOGLE: '454055120059-nuhaop4r62urc3u036cc3grpqo71ulg7.apps.googleusercontent.com',
 };
 
