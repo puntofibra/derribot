@@ -3,7 +3,7 @@ import { Fisica } from '../fisica.js';
 import { NIVELES, generarNivel } from '../niveles.js';
 import fs from 'fs';
 const HONDA = { x: 6.4, y: 4.0 }, VMAX = 19, MAXT = 3;
-const ANG = [5, 15, 25, 35, 45, 55, 65], LS = [0.55, 0.7, 0.85, 1.0];
+const ANG = [8, 16, 24, 32, 40, 48, 58], LS = [0.6, 0.8, 1.0];
 
 function estable(nivel) {
   let malo = false; const f = new Fisica(pl, nivel, e => { if (e.tipo === 'rompe' || e.tipo === 'malo') malo = true; });
@@ -36,21 +36,26 @@ function jugar(nivel, disparos) {
   }
   return f.malosVivos();
 }
-// voraz: en cada tiro, el disparo que deja menos virus
+// voraz "humano": cada tiro debe funcionar aunque falles ±3° o un poco de fuerza
 function resolver(nivel, maxTiros) {
-  const disp = [];
-  const tiros = nivel.tiros;
+  const disp = [], tiros = nivel.tiros;
   for (let i = 0; i < Math.min(maxTiros, tiros.length); i++) {
-    let mejor = null, mejorM = 1e9;
-    for (const ang of ANG) for (const L of LS) {
-      const d = { tipo: tiros[i], ang, L };
-      const m = jugar(nivel, [...disp, d]);
-      if (m < mejorM) { mejorM = m; mejor = d; if (m === 0) break; }
+    const cands = [];
+    for (const ang of ANG) for (const L of LS) { const d = { tipo: tiros[i], ang, L }; cands.push({ d, m: jugar(nivel, [...disp, d]) }); }
+    cands.sort((a, b) => a.m - b.m);
+    let mejor = null, mejorS = 1e9;
+    for (const c of cands.slice(0, 4)) {
+      const vars = [[3, 0], [-3, 0], [0, 0.07], [0, -0.07]];
+      let suma = c.m;
+      for (const [da, dl] of vars) suma += jugar(nivel, [...disp, { tipo: c.d.tipo, ang: c.d.ang + da, L: Math.min(1, c.d.L + dl) }]);
+      const sc = suma / 5;
+      if (sc < mejorS) { mejorS = sc; mejor = c; }
     }
-    disp.push(mejor);
-    if (mejorM === 0) return { ok: true, n: i + 1, disp };
+    disp.push(mejor.d);
+    if (mejor.m === 0 && mejorS < 0.6) return { ok: true, n: i + 1, disp };
   }
-  return { ok: false, n: disp.length };
+  const fin = jugar(nivel, disp);
+  return { ok: fin === 0, n: disp.length, disp };
 }
 
 const modo = process.argv[2];
@@ -59,8 +64,11 @@ const res = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out)) : {};
 if (modo === 'mano') {
   for (let i = 0; i < 30; i++) {
     if (res[i]) continue;
-    const N = NIVELES[i], est = estable(N); const r = est ? resolver(N, N.tiros.length) : { ok: false };
-    res[i] = { nombre: N.nombre, estable: est, ok: r.ok, n: r.n, tiros: N.tiros.length };
+    const N = NIVELES[i], est = estable(N);
+    const orig = N.tiros; N.tiros = (orig + orig + orig).slice(0, 7);
+    const r = est ? resolver(N, 7) : { ok: false };
+    N.tiros = orig;
+    res[i] = { nombre: N.nombre, estable: est, ok: r.ok, n: r.n, tiros: orig.length, sec: (orig + orig + orig).slice(0, 7) };
     fs.writeFileSync(out, JSON.stringify(res, null, 1)); console.log(i + 1, JSON.stringify(res[i]));
   }
 } else {
@@ -71,7 +79,7 @@ if (modo === 'mano') {
     const minN = num >= 70 ? 3 : num >= 40 ? 2 : 1;
     for (let k = 0; k < 40; k++) {
       const semilla = num * 1000 + k;
-      const N = generarNivel(semilla, tema, dif, 6);
+      const N = generarNivel(semilla, tema, dif, 7);
       if (!estable(N)) continue;
       const r = resolver(N, 5);
       if (!r.ok || r.n < minN) continue;
