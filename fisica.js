@@ -108,17 +108,27 @@ export class Fisica {
     const p = b.getPosition(), v = b.getLinearVelocity();
     if (u.tipo === 't') {
       const ang = Math.atan2(v.y, v.x), vel = Math.hypot(v.x, v.y);
-      for (const d of [-0.22, 0.22]) {
-        const nb = this.lanzar('t', p.x, p.y + d * 2, Math.cos(ang + d) * vel, Math.sin(ang + d) * vel);
+      const v2 = Math.max(vel, 9);
+      b.setLinearVelocity(this.pl.Vec2(Math.cos(ang) * v2, Math.sin(ang) * v2));
+      for (const d of [-0.32, 0.32]) {
+        const nb = this.lanzar('t', p.x + Math.cos(ang + d * 4) * 0.5, p.y + Math.sin(ang + d * 4) * 0.5, Math.cos(ang + d) * v2, Math.sin(ang + d) * v2);
         nb.getUserData().poderUsado = true; nb.getUserData().hijo = true;
       }
       this.ev({ tipo: 'poder', cual: 't', x: p.x, y: p.y });
     } else if (u.tipo === 'b') {
       this.explotar(p.x, p.y, 4.2, 38, 9);
       this.borrar.add(b);
+      this.ev({ tipo: 'poder', cual: 'b', x: p.x, y: p.y });
     } else if (u.tipo === 'v') {
       b.setLinearVelocity(this.pl.Vec2(v.x * 2.2, v.y * 2.2 - 2));
       this.ev({ tipo: 'poder', cual: 'v', x: p.x, y: p.y });
+    } else if (u.tipo === 'n') {
+      // golpe fuerte: se vuelve muy pesado y baja en picado hacia delante
+      const f = b.getFixtureList(); f.setDensity(TIROS.n.dens * 4); b.resetMassData();
+      const ang = Math.atan2(v.y, v.x), vel = Math.max(Math.hypot(v.x, v.y) * 1.6, 14);
+      const a2 = Math.min(ang, -0.35);
+      b.setLinearVelocity(this.pl.Vec2(Math.cos(a2) * vel, Math.sin(a2) * vel));
+      this.ev({ tipo: 'poder', cual: 'n', x: p.x, y: p.y });
     } else {
       return false;
     }
@@ -159,6 +169,7 @@ export class Fisica {
         const u = b.getUserData(), p = b.getPosition();
         u.rastro.push([p.x, p.y]); if (u.rastro.length > 400) u.rastro.shift();
         // tras chocar, el robot frena enseguida en vez de rodar sin fin
+        if (u.tipo === 'b' && u.chocado && !u.poderUsado && this.t - u.tChoque > 1.2) this.poder(b);
         if (u.chocado && this.t - u.tChoque > 0.8 && !u.frenado) { u.frenado = true; b.setLinearDamping(1.6); b.setAngularDamping(4); }
       }
       while (this.explosiones.length) this._hacerExplosion(this.explosiones.shift());

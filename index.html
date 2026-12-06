@@ -271,10 +271,10 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=21';
-import { Fisica } from './fisica.js?v=21';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=21';
-const VERSION = '21';
+import { Manos } from './manos.js?v=22';
+import { Fisica } from './fisica.js?v=22';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=22';
+const VERSION = '22';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -427,6 +427,7 @@ class Sonido {
   }
   poder(cual) {
     if (cual === 't') [0, 0.05, 0.1].forEach((e, i) => this.tono(1200 + i * 500, 0.25, { tipo: 'triangle', vol: 0.09, en: e, f2: 2400 + i * 500 }));
+    if (cual === 'n') { this.tono(160, 0.35, { tipo: 'sawtooth', f2: 60, vol: 0.14, filtro: 'lowpass', ff: 1200 }); this.ruidoF(0.3, { f: 600, f2: 200, q: 1.5, vol: 0.2 }); }
     if (cual === 'v') { this.tono(200, 0.5, { tipo: 'sawtooth', f2: 1600, vol: 0.12, filtro: 'lowpass', ff: 3000 }); this.ruidoF(0.5, { f: 800, f2: 5000, q: 2, vol: 0.18 }); }
   }
   estrella(i) { const n = [784, 988, 1319][i]; this.tono(n, 0.5, { tipo: 'triangle', vol: 0.15 }); this.tono(n * 2, 0.4, { vol: 0.06 }); this.ruidoF(0.3, { f: 8000, q: 3, vol: 0.05, filtro: 'highpass' }); }
@@ -533,6 +534,8 @@ function eventoFisica(e) {
     chispas(e.x, e.y, 70, '#ffb347', 16); chispas(e.x, e.y, 30, '#ff4d6d', 10);
   } else if (e.tipo === 'poder') {
     sonido.poder(e.cual);
+    particulas.push({ k: 'texto', x: e.x, y: e.y + 1.1, vy: 1.2, vida: 1, max: 1, texto: { n: '¡GOLPE!', t: '¡TRIPLE!', b: '¡BOOM!', v: '¡TURBO!' }[e.cual], color: TIROS[e.cual].color, grande: true });
+    if (e.cual === 'b') return;
     chispas(e.x, e.y, 24, TIROS[e.cual].color, 7);
     particulas.push({ k: 'anillo', x: e.x, y: e.y, r: 0.2, rmax: 2, vida: 0.35, max: 0.35, color: TIROS[e.cual].color });
   }
@@ -602,6 +605,7 @@ function disparar() {
   actual = fis.lanzar(tipoActual, HONDA.x + t.x, HONDA.y + t.y, -t.x * f, -t.y * f);
   sonido.lanzar(k);
   fase = 'volando'; apunta = null; tVuelo = 0; tQuieto = 0;
+  for (const k in gestoPoder) delete gestoPoder[k];
   tipoActual = null;
   pista();
 }
@@ -609,6 +613,18 @@ function disparar() {
 function usarPoder() {
   if (fase !== 'volando' || !actual) return;
   if (fis.poder(actual)) pista();
+}
+// gesto de poder con la cámara: volver a pellizcar o cerrar el puño mientras vuela.
+// No depende de que la mano haya "soltado" del todo el pellizco del lanzamiento.
+const gestoPoder = {};
+function vigilarGestoPoder() {
+  if (fase !== 'volando' || !actual || actual.getUserData().poderUsado) return;
+  for (const m of manos.manos) {
+    if (m.raton) continue;
+    const g = gestoPoder[m.id] ||= { abierto: false };
+    if (m.distPinza > 0.38 || m.abierta) g.abierto = true;          // ha separado los dedos
+    if ((g.abierto && m.distPinza < 0.27) || m.puno) { usarPoder(); return; }
+  }
 }
 
 function finTiro() {
@@ -679,6 +695,7 @@ function actualizarJuego(dt) {
   }
   if (fase === 'volando') {
     tVuelo += dt;
+    if (tVuelo > 0.12) vigilarGestoPoder();
     // listo para el siguiente cuando los robots ya han chocado (o van lentos) y la torre está quieta
     const vivos = fis.tiros.filter(b => !b.__muerto);
     const hechos = vivos.every(b => { const u = b.getUserData(), v = b.getLinearVelocity(); return (u.chocado && fis.t - u.tChoque > 1) || Math.hypot(v.x, v.y) < 0.6; });
@@ -696,7 +713,7 @@ function pista() {
   const p = $('pista');
   if (fase === 'listo' && tipoActual) p.innerHTML = manos.camara ? `🤏 <b>Pellizca</b> en el aire y tira hacia atrás para lanzar a <b style="color:${TIROS[tipoActual].color}">${TIROS[tipoActual].nombre}</b>` : `Arrastra hacia atrás y suelta para lanzar a <b style="color:${TIROS[tipoActual].color}">${TIROS[tipoActual].nombre}</b>`;
   else if (fase === 'apuntando') p.innerHTML = `🖐️ <b>Abre los dedos</b> para lanzar`;
-  else if (fase === 'volando' && actual && actual.getUserData().tipo !== 'n' && !actual.getUserData().poderUsado) p.innerHTML = `${manos.camara ? '✊ <b>Puño</b> o 🤏 pellizco' : '👆 <b>Toca</b>'} → ${TIROS[actual.getUserData().tipo].poder}`;
+  else if (fase === 'volando' && actual && !actual.getUserData().poderUsado) p.innerHTML = `${manos.camara ? '✊ <b>Puño</b> o 🤏 pellizco' : '👆 <b>Toca</b>'} → ${TIROS[actual.getUserData().tipo].poder}`;
   else p.innerHTML = `🙌 Junta las manos para reiniciar`;
 }
 

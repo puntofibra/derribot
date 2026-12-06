@@ -1,4 +1,4 @@
-const C = 'derribot-v21';
+const C = 'derribot-v22';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 // siempre pide la versión nueva a la red (sin caché del navegador); la copia guardada solo se usa sin conexión
