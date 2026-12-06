@@ -379,7 +379,8 @@ const X = x => OX + x * S, Y = y => OY - y * S;
 const aMundo = (px, py) => [(px - OX) / S, (OY - py) / S];
 
 /* ================= ESTADO ================= */
-const HONDA = { x: 6, y: 3.35 };      // punto de reposo del proyectil
+const HONDA = { x: 6, y: 3.35 };
+const TIRACHINAS_HUNDIDO = 0.27;     // parte de abajo de la imagen que queda bajo el suelo      // punto de reposo del proyectil
 const MAX_TIRON = 3;                  // metros
 const VMAX = 19;                      // m/s con el tirón máximo
 let estado = 'menu';                  // menu | jugando | fin
@@ -833,7 +834,11 @@ function dibujarHonda(pos) {
   const bx = X(HONDA.x), by = Y(0), top = Y(3.1);
   const izq = [X(HONDA.x - 0.7), Y(3.45)], der = [X(HONDA.x + 0.7), Y(3.45)];
   ctx.save(); ctx.lineCap = 'round';
-  if (IMG.tirachinas) { const h = 3.85 * S, w = h * IMG.tirachinas.width / IMG.tirachinas.height; ctx.drawImage(IMG.tirachinas, bx - w / 2, by - h, w, h); }
+  if (IMG.tirachinas) { // la base queda hundida bajo el suelo: el poste sale recto del suelo
+    const T = IMG.tirachinas, h = 4.8 * S, w = h * T.width / T.height, hund = TIRACHINAS_HUNDIDO * h;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx - w, 0, w * 2, by + 1); ctx.clip();
+    ctx.drawImage(T, bx - w / 2, by - h + hund, w, h); ctx.restore();
+  }
   // goma trasera
   if (pos) { ctx.strokeStyle = 'rgba(255,61,240,.9)'; ctx.shadowColor = '#ff3df0'; ctx.shadowBlur = 12; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(...der); ctx.lineTo(pos[0], pos[1]); ctx.stroke(); }
   if (!IMG.tirachinas) {
