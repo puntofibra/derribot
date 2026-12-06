@@ -106,6 +106,7 @@ function ponerCSS() {
 .ccerrar{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(57,230,255,.4);background:rgba(4,16,30,.7);color:#9ff4ff;font-size:18px;cursor:pointer}
 .cin{width:100%;box-sizing:border-box;margin:6px 0;padding:13px 14px;border-radius:12px;border:1px solid rgba(57,230,255,.35);background:rgba(2,10,20,.8);color:#fff;font:600 17px Rajdhani,sans-serif;outline:none;user-select:text;-webkit-user-select:text;touch-action:auto}
 .cin:focus{border-color:#3cf08a;box-shadow:0 0 0 3px rgba(60,240,138,.18)}
+.cin:-webkit-autofill,.cin:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 60px #020a14 inset;-webkit-text-fill-color:#fff;caret-color:#fff}
 .cbtn{width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;cursor:pointer;font:700 15px Orbitron,sans-serif;letter-spacing:.1em;color:#03240f;background:linear-gradient(180deg,#8dffbf,#3cf08a);box-shadow:0 8px 26px rgba(60,240,138,.35)}
 .cbtn.sec{background:rgba(4,16,30,.7);color:#9ff4ff;border:1px solid rgba(57,230,255,.4);box-shadow:none}
 .cbtn.peligro{background:rgba(60,4,16,.7);color:#ff9cb0;border:1px solid rgba(255,77,109,.6);box-shadow:none}
