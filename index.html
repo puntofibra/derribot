@@ -7,6 +7,8 @@
 <meta name="description" content="Lanza a Lucas con un tirachinas holográfico controlado con las manos y derriba las torres de los virus.">
 <meta name="theme-color" content="#02040c">
 <link rel="manifest" href="manifest.json">
+<script>/* captura el aviso de "se puede instalar" aunque llegue antes de que cargue el juego */
+window.__bip = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__bip = e; window.dispatchEvent(new Event('bip-listo')); });</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:title" content="DERRIBOT">
@@ -248,7 +250,7 @@ import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
 import { Manos } from './manos.js?v=16';
 import { Fisica } from './fisica.js?v=16';
 import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=16';
-const VERSION = '16';
+const VERSION = '17';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -781,6 +783,17 @@ function dibujarBloque(b, u) {
   const p = b.getPosition(), a = b.getAngle();
   const col = MAT[u.m].color;
   ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.rotate(-a);
+  if (u.r && IMG.me_caja_0) { // rueda: bola de metal con la textura del metal y aro de luz
+    const r = u.r * S, dano = 1 - Math.max(0, u.vida) / u.vidaMax, im = IMG[`me_caja_${etapa(dano)}`];
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(im, -r * 1.25, -r * 1.25, r * 2.5, r * 2.5);
+    const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
+    g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)');
+    ctx.fillStyle = g; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore();
+    ctx.lineWidth = Math.max(2, r * 0.12); ctx.strokeStyle = '#1b1f2a'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = Math.max(1.5, r * 0.06); ctx.strokeStyle = '#3cf08a'; ctx.shadowColor = '#3cf08a'; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore(); return;
+  }
   if (u.r) { // rueda
     const r = u.r * S;
     ctx.shadowColor = col; ctx.shadowBlur = 12;
@@ -846,7 +859,11 @@ function dibujarBase(b, u) {
     ctx.drawImage(im, 0, cap, im.width, im.height - cap * 2, -w / 2, -h / 2 + capD, w, h - capD * 2);
     ctx.drawImage(im, 0, im.height - cap, im.width, cap, -w / 2, h / 2 - capD, w, capD);
   } else if (u.w / u.h >= 1.8) viga(IMG.base_plataforma, w, h);
-  else ctx.drawImage(IMG.base_bloque, -w / 2, -h / 2, w, h);
+  else { // bloque: en vez de estirarlo, se apilan bloques cuadrados
+    const nx = Math.max(1, Math.round(u.w / Math.min(u.w, u.h, 1.6))), ny = Math.max(1, Math.round(u.h / (u.w / nx)));
+    const cw = w / nx, ch = h / ny;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) ctx.drawImage(IMG.base_bloque, -w / 2 + i * cw, -h / 2 + j * ch, cw + 0.5, ch + 0.5);
+  }
   ctx.restore();
 }
 
@@ -1191,17 +1208,19 @@ $('bCamara').onclick = async () => {
 $('bCamara').ondblclick = async () => { const n = await manos.cambiarCamara(); if (n) aviso('Cámara: ' + n); };
 
 /* instalar como app y compartir */
-let promptInstalar = null;
+let promptInstalar = window.__bip;
 const instalada = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
 const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-if (!instalada() && esIOS) $('bInstalar').style.display = '';
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; if (!instalada()) $('bInstalar').style.display = ''; });
+// el botón sale siempre que no estés ya dentro de la app instalada
+if (!instalada()) $('bInstalar').style.display = '';
+addEventListener('bip-listo', () => { promptInstalar = window.__bip; });
 addEventListener('appinstalled', () => { $('bInstalar').style.display = 'none'; aviso('¡DERRIBOT instalado!'); });
 $('bInstalar').onclick = async () => {
   sonido.iniciar(); sonido.click();
   if (promptInstalar) { promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar = null; $('bInstalar').style.display = 'none'; }
   else if (esIOS) aviso('En iPhone: pulsa Compartir y luego «Añadir a pantalla de inicio»');
-  else aviso('Abre el menú del navegador ⋮ y elige «Instalar aplicación»');
+  else if (/android/i.test(navigator.userAgent)) aviso('Pulsa el menú ⋮ de Chrome y elige «Instalar aplicación» o «Añadir a pantalla de inicio»');
+  else aviso('Si ya la tienes instalada, pulsa «Abrir en aplicación» arriba en la barra. Si no: menú ⋮ › Transmitir, guardar y compartir › Instalar página como aplicación');
 };
 $('bCompartir').onclick = async () => {
   sonido.iniciar(); sonido.click();
