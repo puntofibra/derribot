@@ -1,0 +1,15 @@
+{
+  "name": "DERRIBOT",
+  "short_name": "DERRIBOT",
+  "description": "Derriba las torres de los virus lanzando a Lucas con tus manos holográficas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#02040c",
+  "theme_color": "#02040c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

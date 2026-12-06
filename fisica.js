@@ -1,0 +1,203 @@
+/* DERRIBOT · física (Box2D vía planck.js). Sin DOM: se puede probar en Node. */
+import { MAT, TIROS, construir } from './niveles.js';
+
+const PASO = 1 / 60;
+
+export class Fisica {
+  constructor(pl, nivel, alEvento = () => {}) {
+    this.pl = pl;
+    this.ev = alEvento;
+    this.mundo = new pl.World({ gravity: pl.Vec2(0, -10) });
+    this.armado = false;          // el daño se activa tras asentarse
+    this.acum = 0;
+    this.borrar = new Set();
+    this.explosiones = [];
+    this.tiros = [];              // proyectiles en vuelo
+    this.t = 0;
+
+    const suelo = this.mundo.createBody();
+    suelo.createFixture(pl.Edge(pl.Vec2(-40, 0), pl.Vec2(120, 0)), { friction: 0.9 });
+    suelo.setUserData({ k: 'suelo' });
+
+    for (const p of construir(nivel)) this._crearPieza(p);
+
+    this.mundo.on('pre-solve', c => {
+      const wm = c.getWorldManifold(null);
+      if (!wm || !wm.pointCount) return;
+      const a = c.getFixtureA().getBody(), b = c.getFixtureB().getBody();
+      const p = wm.points[0], n = wm.normal;
+      const va = a.getLinearVelocityFromWorldPoint(p), vb = b.getLinearVelocityFromWorldPoint(p);
+      const vn = Math.abs((vb.x - va.x) * n.x + (vb.y - va.y) * n.y);
+      c.__vn = Math.max(c.__vn || 0, vn);
+    });
+    this.mundo.on('post-solve', (c, imp) => {
+      const vn = c.__vn || 0; c.__vn = 0;
+      if (!this.armado || vn < 1.2) return;
+      let I = 0; for (const x of imp.normalImpulses) I += x;
+      if (I < 0.4) return;
+      const a = c.getFixtureA().getBody(), b = c.getFixtureB().getBody();
+      this._danar(a, I); this._danar(b, I);
+      const ua = a.getUserData(), ub = b.getUserData();
+      const pos = c.getWorldManifold(null)?.points[0];
+      if (pos && I > 1.5) {
+        const mat = (ua.k === 'bloque' && ua.m) || (ub.k === 'bloque' && ub.m) || (ua.k === 'malo' || ub.k === 'malo' ? 'malo' : 'otro');
+        this.ev({ tipo: 'golpe', x: pos.x, y: pos.y, fuerza: I, mat, tiro: ua.k === 'tiro' || ub.k === 'tiro' });
+      }
+    });
+
+    // asentar sin daño
+    for (let i = 0; i < 150; i++) this.mundo.step(PASO, 10, 4);
+    this.armado = true;
+  }
+
+  _crearPieza(p) {
+    const pl = this.pl;
+    if (p.k === 'base') {
+      const b = this.mundo.createBody({ position: pl.Vec2(p.x, p.y) });
+      b.createFixture(pl.Box(p.w / 2, p.h / 2), { friction: 0.9 });
+      b.setUserData({ k: 'base', w: p.w, h: p.h });
+      return b;
+    }
+    const b = this.mundo.createBody({ type: 'dynamic', position: pl.Vec2(p.x, p.y), angularDamping: 0.2 });
+    let ud;
+    if (p.k === 'bloque') {
+      const M = MAT[p.m];
+      b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: M.dens, friction: M.fric, restitution: 0.05 });
+      ud = { k: 'bloque', m: p.m, w: p.w, h: p.h, vida: M.vida * Math.max(0.6, Math.sqrt(p.w * p.h / 1)), pts: M.pts };
+    } else if (p.k === 'rueda') {
+      const M = MAT[p.m];
+      b.createFixture(pl.Circle(p.r), { density: M.dens, friction: M.fric, restitution: 0.1 });
+      ud = { k: 'bloque', m: p.m, r: p.r, vida: M.vida, pts: M.pts };
+    } else if (p.k === 'malo') {
+      b.createFixture(pl.Circle(p.r), { density: 0.8, friction: 0.7, restitution: 0.2 });
+      ud = { k: 'malo', r: p.r, jefe: !!p.jefe, vida: p.jefe ? 9 : 2.2, pts: p.jefe ? 15000 : 5000 };
+    } else if (p.k === 'nucleo') {
+      b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 0.9, friction: 0.6 });
+      ud = { k: 'nucleo', w: p.w, h: p.h, vida: 1.6, pts: 1000 };
+    }
+    ud.vidaMax = ud.vida;
+    b.setUserData(ud);
+    return b;
+  }
+
+  _danar(body, I) {
+    const u = body.getUserData();
+    if (!u || u.vida == null || u.vida <= 0) return;
+    u.vida -= I * (u.k === 'malo' ? 0.9 : 0.6);
+    u.golpe = 1;
+    if (u.vida <= 0) this.borrar.add(body);
+  }
+
+  /* ---- tiros ---- */
+  lanzar(tipo, x, y, vx, vy) {
+    const pl = this.pl, T = TIROS[tipo];
+    const b = this.mundo.createBody({ type: 'dynamic', position: pl.Vec2(x, y), bullet: true, angularDamping: 0.6 });
+    b.createFixture(pl.Circle(T.radio), { density: T.dens, friction: 0.6, restitution: 0.25 });
+    b.setLinearVelocity(pl.Vec2(vx, vy));
+    b.setUserData({ k: 'tiro', tipo, r: T.radio, poderUsado: false, t0: this.t, rastro: [] });
+    this.tiros.push(b);
+    return b;
+  }
+
+  poder(b) {
+    const u = b.getUserData();
+    if (!u || u.poderUsado || !this.vivo(b)) return false;
+    u.poderUsado = true;
+    const p = b.getPosition(), v = b.getLinearVelocity();
+    if (u.tipo === 't') {
+      const ang = Math.atan2(v.y, v.x), vel = Math.hypot(v.x, v.y);
+      for (const d of [-0.22, 0.22]) {
+        const nb = this.lanzar('t', p.x, p.y + d * 2, Math.cos(ang + d) * vel, Math.sin(ang + d) * vel);
+        nb.getUserData().poderUsado = true; nb.getUserData().hijo = true;
+      }
+      this.ev({ tipo: 'poder', cual: 't', x: p.x, y: p.y });
+    } else if (u.tipo === 'b') {
+      this.explotar(p.x, p.y, 4.2, 38, 9);
+      this.borrar.add(b);
+    } else if (u.tipo === 'v') {
+      b.setLinearVelocity(this.pl.Vec2(v.x * 2.2, v.y * 2.2 - 2));
+      this.ev({ tipo: 'poder', cual: 'v', x: p.x, y: p.y });
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  explotar(x, y, R, F, dmg) {
+    this.explosiones.push({ x, y, R, F, dmg });
+  }
+
+  _hacerExplosion({ x, y, R, F, dmg }) {
+    this.ev({ tipo: 'explosion', x, y, R });
+    for (let b = this.mundo.getBodyList(); b; b = b.getNext()) {
+      if (!b.isDynamic()) continue;
+      const p = b.getPosition();
+      const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy);
+      if (d > R || d < 0.001) continue;
+      const k = 1 - d / R;
+      b.applyLinearImpulse(this.pl.Vec2(dx / d * F * k, dy / d * F * k + F * 0.2 * k), p, true);
+      const u = b.getUserData();
+      if (u && u.vida != null && u.vida > 0) {
+        u.vida -= dmg * k; u.golpe = 1;
+        if (u.vida <= 0) this.borrar.add(b);
+      }
+    }
+  }
+
+  vivo(b) { return b.getWorld && b.getWorld() === this.mundo && !b.__muerto; }
+
+  /* ---- bucle ---- */
+  paso(dt) {
+    this.acum += Math.min(dt, 0.1);
+    while (this.acum >= PASO) {
+      this.acum -= PASO; this.t += PASO;
+      this.mundo.step(PASO, 10, 4);
+      for (const b of this.tiros) {
+        if (b.__muerto) continue;
+        const u = b.getUserData(), p = b.getPosition();
+        if (!u.hijo || true) { u.rastro.push([p.x, p.y]); if (u.rastro.length > 400) u.rastro.shift(); }
+      }
+      while (this.explosiones.length) this._hacerExplosion(this.explosiones.shift());
+      // caídas fuera del mapa
+      for (let b = this.mundo.getBodyList(); b; b = b.getNext()) {
+        const p = b.getPosition();
+        if (b.isDynamic() && (p.y < -6 || p.x > 70 || p.x < -20)) {
+          const u = b.getUserData();
+          if (u.k === 'tiro') { b.__fuera = true; this.borrar.add(b); }
+          else { if (u.vida != null) u.vida = 0; this.borrar.add(b); }
+        }
+      }
+      this._limpiar();
+    }
+  }
+
+  _limpiar() {
+    for (const b of this.borrar) {
+      if (b.__muerto) continue;
+      const u = b.getUserData(), p = b.getPosition();
+      b.__muerto = true;
+      if (u.k === 'nucleo') this.explotar(p.x, p.y, 3.6, 30, 8);
+      if (u.k !== 'tiro') this.ev({ tipo: u.k === 'malo' ? 'malo' : 'rompe', ud: u, x: p.x, y: p.y, ang: b.getAngle() });
+      this.mundo.destroyBody(b);
+    }
+    this.borrar.clear();
+    this.tiros = this.tiros.filter(b => !b.__muerto || b.__guardarRastro);
+  }
+
+  malosVivos() {
+    let n = 0;
+    for (let b = this.mundo.getBodyList(); b; b = b.getNext()) if (b.getUserData()?.k === 'malo') n++;
+    return n;
+  }
+
+  quieto(umbral = 0.25) {
+    for (let b = this.mundo.getBodyList(); b; b = b.getNext()) {
+      if (!b.isDynamic() || !b.isAwake()) continue;
+      const v = b.getLinearVelocity();
+      if (Math.hypot(v.x, v.y) > umbral || Math.abs(b.getAngularVelocity()) > 0.5) return false;
+    }
+    return true;
+  }
+
+  cuerpos(fn) { for (let b = this.mundo.getBodyList(); b; b = b.getNext()) fn(b, b.getUserData()); }
+}
