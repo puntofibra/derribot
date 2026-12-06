@@ -85,6 +85,28 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 #finPuntos{font-family:Orbitron;font-weight:900;font-size:clamp(30px,5vw,48px);text-shadow:0 0 18px rgba(57,230,255,.7)}
 #finRecord{color:var(--oro);font-weight:700;letter-spacing:.1em;min-height:24px;margin-top:4px}
 #finNota{color:#9fdcea;margin-top:6px}
+/* pantallas bajas (móvil en horizontal) */
+.pantalla{overflow-y:auto}
+.pantalla .caja{margin:auto}
+@media (max-height:560px){
+  .caja{padding:10px 16px}
+  .logo{font-size:min(11vw,19vh)}
+  .lema{font-size:min(2.4vw,4vh);margin:6px 0 12px;letter-spacing:.25em}
+  .tarjetaNivel{margin-bottom:10px;padding:8px 16px;gap:12px}
+  .tarjetaNivel .num{font-size:24px}.tarjetaNivel .nom{font-size:16px}.tarjetaNivel .rec{font-size:12px}
+  .btn{padding:11px 30px;font-size:15px;min-width:200px}
+  .btn.sec{padding:8px 14px;font-size:11px}
+  .fila{margin-top:8px;gap:8px}
+  h2{font-size:22px}
+  .gestos{margin:10px auto;gap:8px}.gesto{padding:10px}.gesto .e{font-size:24px}.gesto span{font-size:14px}
+  #finTitulo{font-size:min(7vw,12vh)}
+  .grandes{margin:8px 0 4px}.grandes svg{width:min(10vw,16vh);height:min(10vw,16vh)}
+  #finPuntos{font-size:min(5vw,9vh)}
+  .ico{width:38px;height:38px;border-radius:11px}.ico svg{width:18px;height:18px}
+  .nivelTxt{font-size:10px}.nivelTxt b{font-size:15px}
+  .puntos{font-size:22px}
+  #pista{font-size:14px;padding:6px 14px}
+}
 #girar{z-index:60;background:var(--fondo);display:none;flex-direction:column;gap:14px;text-align:center;padding:30px;font-size:20px}
 @media (orientation:portrait) and (max-width:820px) and (pointer:coarse){#girar{display:flex;opacity:1;pointer-events:auto}}
 #girar .tel{font-size:64px;animation:rota 2s ease-in-out infinite}
@@ -125,6 +147,10 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <button class="btn sec" id="bAyuda">CÓMO SE JUEGA</button>
       <button class="btn sec" id="bSinCam">JUGAR SIN CÁMARA</button>
       <button class="btn sec" id="bMusica">MÚSICA: SÍ</button>
+    </div>
+    <div class="fila">
+      <button class="btn sec" id="bInstalar" style="display:none">⬇ INSTALAR</button>
+      <button class="btn sec" id="bCompartir">↗ COMPARTIR</button>
     </div>
   </div>
 </div>
@@ -1000,6 +1026,28 @@ $('bCamara').onclick = async () => {
 };
 // doble toque en el botón de cámara: cambiar de cámara
 $('bCamara').ondblclick = async () => { const n = await manos.cambiarCamara(); if (n) aviso('Cámara: ' + n); };
+
+/* instalar como app y compartir */
+let promptInstalar = null;
+const instalada = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if (!instalada() && esIOS) $('bInstalar').style.display = '';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; if (!instalada()) $('bInstalar').style.display = ''; });
+addEventListener('appinstalled', () => { $('bInstalar').style.display = 'none'; aviso('¡DERRIBOT instalado!'); });
+$('bInstalar').onclick = async () => {
+  sonido.iniciar(); sonido.click();
+  if (promptInstalar) { promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar = null; $('bInstalar').style.display = 'none'; }
+  else if (esIOS) aviso('En iPhone: pulsa Compartir y luego «Añadir a pantalla de inicio»');
+  else aviso('Abre el menú del navegador ⋮ y elige «Instalar aplicación»');
+};
+$('bCompartir').onclick = async () => {
+  sonido.iniciar(); sonido.click();
+  const datos = { title: 'DERRIBOT', text: '¡Derriba las torres de los virus con tus manos! 🤏🚀', url: 'https://puntofibra.github.io/derribot/' };
+  try {
+    if (navigator.share) await navigator.share(datos);
+    else { await navigator.clipboard.writeText(datos.url); aviso('Enlace copiado: ' + datos.url); }
+  } catch (e) { if (e.name !== 'AbortError') { try { await navigator.clipboard.writeText(datos.url); aviso('Enlace copiado'); } catch (_) { aviso(datos.url); } } }
+};
 
 addEventListener('resize', ajustar);
 ajustar();
