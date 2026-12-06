@@ -192,8 +192,9 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
 import { Manos } from 'https://puntofibra.github.io/holomanos/manos.js?v=3';
-import { Fisica } from './fisica.js?v=2';
-import { NIVELES, TIROS, MAT } from './niveles.js?v=2';
+import { Fisica } from './fisica.js?v=8';
+import { NIVELES, TIROS, MAT } from './niveles.js?v=8';
+const VERSION = '8';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1059,7 +1060,28 @@ ajustar();
 fis = new Fisica(pl, NIVELES[0], () => {}); // escena de fondo del menú
 refrescarMenu();
 requestAnimationFrame(bucle);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; r.update().catch(() => {}); }).catch(() => {});
+
+/* ===== actualización automática: si hay versión nueva, recarga (nunca en mitad de una partida) ===== */
+let swReg = null, versionNueva = null;
+async function comprobarVersion() {
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    const { v } = await r.json();
+    if (v && v !== VERSION) { versionNueva = v; intentarActualizar(); }
+  } catch (e) {}
+}
+function intentarActualizar() {
+  if (!versionNueva || estado === 'jugando') return;
+  if (intentarActualizar.hecho) return; intentarActualizar.hecho = true;
+  aviso('Actualizando DERRIBOT…');
+  const ir = () => location.replace(location.pathname + '?v=' + versionNueva);
+  if (swReg) swReg.update().then(() => setTimeout(ir, 600)).catch(ir); else setTimeout(ir, 600);
+}
+setInterval(comprobarVersion, 60000);
+addEventListener('visibilitychange', () => { if (!document.hidden) comprobarVersion(); });
+setTimeout(comprobarVersion, 3000);
+setInterval(intentarActualizar, 2000); // cuando termine la partida o vuelva al menú
 </script>
 </body>
 </html>
