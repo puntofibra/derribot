@@ -739,7 +739,7 @@ function dibujarMalo(b, u) {
   const img = IMG[`${u.jefe ? 'jefe' : 'malo'}_${etapa(dano)}`];
   if (img) {
     const respira = 1 + Math.sin(tiempo * 3 + p.x * 2) * 0.035, d = r * 2.75;
-    ctx.scale(1 / respira, respira);
+    ctx.scale(-1 / respira, respira); // en espejo: miran hacia el tirachinas
     ctx.drawImage(img, -d / 2, -d * 0.56, d, d * img.height / img.width);
     if (flash > 0.05) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = flash * 0.6; ctx.drawImage(img, -d / 2, -d * 0.56, d, d * img.height / img.width); }
     ctx.restore(); return;
