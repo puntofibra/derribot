@@ -61,6 +61,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .tarjetaNivel .rec{font-size:14px;color:#9fdcea;letter-spacing:.06em}
 .estrellas{display:flex;gap:4px}
 .estrellas svg{width:22px;height:22px}
+#niveles{background:rgba(2,4,14,.88);align-items:flex-start}
+.sector{margin:14px 0 6px;font-family:Orbitron;font-weight:700;letter-spacing:.14em;font-size:14px;text-align:left}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.nv{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid rgba(57,230,255,.35);background:rgba(4,16,30,.75);color:#fff;font-family:Orbitron;font-weight:900;font-size:22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:.15s}
+.nv:hover,.nv.mano-hover{transform:translateY(-2px);background:rgba(57,230,255,.18);box-shadow:0 0 16px rgba(57,230,255,.4)}
+.nv .es{display:flex;gap:1px}.nv .es svg{width:13px;height:13px}
+.nv.bloq{opacity:.35;cursor:not-allowed;font-size:18px}
+.nv.jefe{border-color:rgba(255,61,240,.7)}
+.nv.actual{border-color:#ffd84a;box-shadow:0 0 14px rgba(255,216,74,.5)}
+.btn.sec.rosa2{color:#ff9cf7;border-color:rgba(255,61,240,.6)}
+@media (max-height:560px){.rejilla{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}.nv{font-size:16px;border-radius:10px}.nv .es svg{width:10px;height:10px}}
 #cargando{z-index:30;background:rgba(2,4,12,.85)}
 .anillo{width:70px;height:70px;border-radius:50%;border:3px solid rgba(57,230,255,.15);border-top-color:var(--cian);animation:gira 1s linear infinite;margin:0 auto 20px;box-shadow:0 0 30px rgba(57,230,255,.3)}
 @keyframes gira{to{transform:rotate(360deg)}}
@@ -140,11 +151,15 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="logo">DERRIBOT</div>
     <div class="lema">Derriba las torres con tus manos</div>
     <div class="tarjetaNivel">
-      <div class="num">01</div>
+      <div class="num" id="menuNum">01</div>
       <div><div class="nom" id="menuNivel">Primer contacto</div><div class="rec" id="menuRecord">Sin récord todavía</div></div>
       <div class="estrellas" id="menuEstrellas"></div>
     </div>
     <div><button class="btn" id="bJugar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>JUGAR</button></div>
+    <div class="fila">
+      <button class="btn sec" id="bNiveles">▦ NIVELES</button>
+      <button class="btn sec rosa2" id="bAleatorio">🎲 ALEATORIO</button>
+    </div>
     <div class="fila">
       <button class="btn sec" id="bAyuda">CÓMO SE JUEGA</button>
       <button class="btn sec" id="bSinCam">JUGAR SIN CÁMARA</button>
@@ -180,12 +195,21 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div id="finRecord"></div>
     <div id="finNota">Más niveles muy pronto…</div>
     <div class="fila">
-      <button class="btn" id="bRepetir">REPETIR</button>
+      <button class="btn" id="bSiguiente">SIGUIENTE ▶</button>
+      <button class="btn sec" id="bRepetir">REPETIR</button>
       <button class="btn sec" id="bFinMenu">MENÚ</button>
     </div>
   </div>
 </div>
 
+<div id="niveles" class="pantalla">
+  <div class="caja" style="width:min(1100px,96vw)">
+    <h2>NIVELES</h2>
+    <div id="progresoTxt" style="color:#9fdcea;margin:4px 0 6px"></div>
+    <div id="listaNiveles"></div>
+    <div class="fila"><button class="btn sec" id="bNivelesVolver">VOLVER</button></div>
+  </div>
+</div>
 <div id="cargando" class="pantalla"><div class="caja"><div class="anillo"></div><div id="cargaTxt">Preparando…</div></div></div>
 <div id="girar" class="pantalla"><div class="tel">📱</div><div>Gira el móvil para jugar en horizontal</div></div>
 <div id="aviso"></div>
@@ -194,10 +218,10 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=10';
-import { Fisica } from './fisica.js?v=10';
-import { NIVELES, TIROS, MAT } from './niveles.js?v=10';
-const VERSION = '10';
+import { Manos } from './manos.js?v=11';
+import { Fisica } from './fisica.js?v=11';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=11';
+const VERSION = '11';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -451,13 +475,22 @@ function sumar(p, x, y, color, grande) {
 }
 
 /* ================= FLUJO DE NIVEL ================= */
+let nivelAleatorio = null;   // en modo ALEATORIO, el nivel generado
+const progreso = () => cargar('progreso', {});
+const desbloqueado = i => i === 0 || !!progreso()[i - 1];
+const siguientePendiente = () => { const p = progreso(); for (let i = 0; i < NIVELES.length; i++) if (!p[i]) return i; return NIVELES.length - 1; };
+function nuevoAleatorio() {
+  const tema = Math.floor(Math.random() * TEMAS.length);
+  nivelAleatorio = generarNivel(Math.floor(Math.random() * 1e9), tema, 0.4 + Math.random() * 0.5, 5);
+  nivelAleatorio.nombre = 'Aleatorio · ' + nivelAleatorio.nombre;
+}
 function empezarNivel(i = nivelIdx) {
   nivelIdx = i;
-  const N = NIVELES[i];
+  const N = i < 0 ? nivelAleatorio : NIVELES[i];
   fis = new Fisica(pl, N, eventoFisica);
   cola = [...N.tiros];
   puntos = 0; $('hudPuntos').textContent = '0';
-  $('hudNum').textContent = i + 1; $('hudNombre').textContent = N.nombre;
+  $('hudNum').textContent = i < 0 ? '🎲' : i + 1; $('hudNombre').textContent = N.nombre;
   particulas = []; rastroPrevio = []; tFinPend = -1; resultado = null; actual = null;
   siguienteTiro(true);
   estado = 'jugando';
@@ -508,9 +541,10 @@ function terminar(gana) {
   if (gana && sobran) { puntos += sobran * 10000; $('hudPuntos').textContent = fmt(puntos); }
   const estrellas = gana ? (sobran >= 2 ? 3 : sobran === 1 ? 2 : 1) : 0;
   const prog = cargar('progreso', {});
-  const prev = prog[nivelIdx] || { record: 0, estrellas: 0 };
+  const clave = nivelIdx < 0 ? 'aleatorio' : nivelIdx;
+  const prev = prog[clave] || { record: 0, estrellas: 0 };
   const nuevoRecord = gana && puntos > prev.record;
-  if (gana) { prog[nivelIdx] = { record: Math.max(prev.record, puntos), estrellas: Math.max(prev.estrellas, estrellas) }; guardar('progreso', prog); }
+  if (gana) { prog[clave] = { record: Math.max(prev.record, puntos), estrellas: Math.max(prev.estrellas, estrellas) }; guardar('progreso', prog); }
   resultado = { gana, estrellas, nuevoRecord, sobran };
   setTimeout(() => pantallaFin(resultado), gana ? 600 : 900);
 }
@@ -524,8 +558,12 @@ function pantallaFin(r) {
   cont.style.display = r.gana ? 'flex' : 'none';
   $('finPuntos').textContent = fmt(puntos);
   $('finRecord').textContent = r.nuevoRecord ? '★ ¡NUEVO RÉCORD! ★' : (r.gana && r.sobran ? `Bonus: ${r.sobran} × 10.000 por tiros sin usar` : '');
-  $('finNota').textContent = r.gana ? 'Más niveles muy pronto…' : 'Prueba otro ángulo… ¡y usa los poderes en el aire!';
+  const hay = nivelIdx < 0 || nivelIdx + 1 < NIVELES.length;
+  $('finNota').textContent = r.gana ? (nivelIdx < 0 ? '¿Otra pantalla aleatoria?' : hay ? `Desbloqueado: nivel ${nivelIdx + 2}` : '¡Has completado DERRIBOT! 🏆') : 'Prueba otro ángulo… ¡y usa los poderes en el aire!';
   $('bRepetir').textContent = r.gana ? 'REPETIR' : 'REINTENTAR';
+  $('bSiguiente').style.display = r.gana && hay ? '' : 'none';
+  $('bSiguiente').textContent = nivelIdx < 0 ? 'OTRA ALEATORIA 🎲' : 'SIGUIENTE ▶';
+  $('bRepetir').className = r.gana && hay ? 'btn sec' : 'btn';
   mostrar('fin');
   if (r.gana) {
     sonido.ganar();
@@ -558,10 +596,11 @@ function actualizarJuego(dt) {
   }
   if (fase === 'volando') {
     tVuelo += dt;
+    // listo para el siguiente cuando los robots ya han chocado (o van lentos) y la torre está quieta
     const vivos = fis.tiros.filter(b => !b.__muerto);
-    const lentos = vivos.every(b => { const v = b.getLinearVelocity(); return Math.hypot(v.x, v.y) < 0.6; });
-    if (lentos && fis.quieto(0.35)) tQuieto += dt; else tQuieto = 0;
-    if ((tQuieto > 0.7 && tVuelo > 0.8) || tVuelo > 12) finTiro();
+    const hechos = vivos.every(b => { const u = b.getUserData(), v = b.getLinearVelocity(); return (u.chocado && fis.t - u.tChoque > 1) || Math.hypot(v.x, v.y) < 0.6; });
+    if (hechos && fis.quieto(0.35)) tQuieto += dt; else tQuieto = 0;
+    if ((tQuieto > 0.6 && tVuelo > 0.8) || tVuelo > 9) finTiro();
   }
   if (fis.malosVivos() === 0 && estado === 'jugando') {
     if (tFinPend < 0) tFinPend = 1.6;
@@ -1000,14 +1039,16 @@ function bucle(ahora) {
 
 /* ================= PANTALLAS Y BOTONES ================= */
 function mostrar(id) {
-  for (const p of ['menu', 'ayuda', 'fin', 'cargando']) $(p).classList.toggle('ver', p === id);
+  for (const p of ['menu', 'ayuda', 'fin', 'cargando', 'niveles']) $(p).classList.toggle('ver', p === id);
   if (id && id !== 'cargando') $('hud').classList.remove('ver');
 }
 function aviso(txt) { const a = $('aviso'); a.textContent = txt; a.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('ver'), 3800); }
 
 function refrescarMenu() {
-  const p = cargar('progreso', {})[0];
-  $('menuNivel').textContent = NIVELES[0].nombre;
+  const sig = siguientePendiente();
+  const p = progreso()[sig];
+  $('menuNum').textContent = String(sig + 1).padStart(2, '0');
+  $('menuNivel').textContent = NIVELES[sig].nombre;
   $('menuRecord').textContent = p ? `Récord: ${fmt(p.record)}` : 'Sin récord todavía';
   $('menuEstrellas').innerHTML = [0, 1, 2].map(i => ESTRELLA(p && i < p.estrellas)).join('');
   $('bMusica').textContent = 'MÚSICA: ' + (sonido.musOn ? 'SÍ' : 'NO');
@@ -1045,11 +1086,39 @@ async function jugar(conCamara) {
         : 'No se pudo usar la cámara (' + (n || e) + '): juega con el dedo');
     }
   }
-  empezarNivel(0);
+  if (jugar.nivel !== undefined) { const n = jugar.nivel; jugar.nivel = undefined; empezarNivel(n); }
+  else empezarNivel(siguientePendiente());
 }
 
-$('bJugar').onclick = () => jugar(true);
-$('bSinCam').onclick = () => jugar(false);
+function pintarNiveles() {
+  const p = progreso(); let html = '', estrellas = 0, hechos = 0;
+  for (const [si, sec] of SECTORES.entries()) {
+    const hasta = SECTORES[si + 1] ? SECTORES[si + 1].desde : NIVELES.length;
+    if (sec.desde >= NIVELES.length) break;
+    html += `<div class="sector" style="color:${sec.color}">${sec.nombre}</div><div class="rejilla">`;
+    for (let i = sec.desde; i < hasta; i++) {
+      const d = p[i]; if (d) { estrellas += d.estrellas; hechos++; }
+      const bloq = !desbloqueado(i), jefe = (i + 1) % 10 === 0;
+      html += `<button class="nv ${bloq ? 'bloq' : ''} ${jefe ? 'jefe' : ''} ${i === siguientePendiente() ? 'actual' : ''}" data-n="${i}">${bloq ? '🔒' : (jefe ? '👑' : '') + (i + 1)}${!bloq ? `<span class="es">${[0, 1, 2].map(k => ESTRELLA(d && k < d.estrellas, 13)).join('')}</span>` : ''}</button>`;
+    }
+    html += '</div>';
+  }
+  $('listaNiveles').innerHTML = html;
+  $('progresoTxt').textContent = `${hechos} de ${NIVELES.length} niveles · ★ ${estrellas} de ${NIVELES.length * 3}`;
+  $('listaNiveles').querySelectorAll('.nv').forEach(b => b.onclick = () => {
+    const n = +b.dataset.n;
+    if (!desbloqueado(n)) { sonido.iniciar(); sonido.tono(160, 0.15, { tipo: 'square', vol: 0.06 }); aviso('Supera el nivel ' + n + ' para desbloquearlo'); return; }
+    jugar.nivel = n; jugar(!sinCamara);
+  });
+}
+let sinCamara = false;
+
+$('bJugar').onclick = () => { sinCamara = false; jugar(true); };
+$('bSinCam').onclick = () => { sinCamara = true; jugar(false); };
+$('bNiveles').onclick = () => { sonido.iniciar(); sonido.click(); pintarNiveles(); mostrar('niveles'); };
+$('bNivelesVolver').onclick = () => { sonido.click(); refrescarMenu(); mostrar('menu'); };
+$('bAleatorio').onclick = () => { nuevoAleatorio(); jugar.nivel = -1; jugar(!sinCamara); };
+$('bSiguiente').onclick = () => { sonido.click(); if (nivelIdx < 0) { nuevoAleatorio(); empezarNivel(-1); } else empezarNivel(nivelIdx + 1); };
 $('bAyuda').onclick = () => { sonido.iniciar(); sonido.click(); mostrar('ayuda'); };
 $('bAyudaOk').onclick = () => { sonido.click(); mostrar(estado === 'jugando' ? null : 'menu'); if (estado === 'jugando') $('hud').classList.add('ver'); };
 $('bMusica').onclick = () => { sonido.iniciar(); sonido.ponerMusica(!sonido.musOn); sonido.click(); refrescarMenu(); };

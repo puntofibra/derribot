@@ -38,8 +38,8 @@ export class Fisica {
       const a = c.getFixtureA().getBody(), b = c.getFixtureB().getBody();
       this._danar(a, I); this._danar(b, I);
       const ua = a.getUserData(), ub = b.getUserData();
-      if (ua.k === 'tiro') ua.chocado = true;
-      if (ub.k === 'tiro') ub.chocado = true;
+      if (ua.k === 'tiro' && !ua.chocado) { ua.chocado = true; ua.tChoque = this.t; }
+      if (ub.k === 'tiro' && !ub.chocado) { ub.chocado = true; ub.tChoque = this.t; }
       const pos = c.getWorldManifold(null)?.points[0];
       if (pos && I > 1.5) {
         const mat = (ua.k === 'bloque' && ua.m) || (ub.k === 'bloque' && ub.m) || (ua.k === 'malo' || ub.k === 'malo' ? 'malo' : 'otro');
@@ -157,7 +157,9 @@ export class Fisica {
       for (const b of this.tiros) {
         if (b.__muerto) continue;
         const u = b.getUserData(), p = b.getPosition();
-        if (!u.hijo || true) { u.rastro.push([p.x, p.y]); if (u.rastro.length > 400) u.rastro.shift(); }
+        u.rastro.push([p.x, p.y]); if (u.rastro.length > 400) u.rastro.shift();
+        // tras chocar, el robot frena enseguida en vez de rodar sin fin
+        if (u.chocado && this.t - u.tChoque > 0.8 && !u.frenado) { u.frenado = true; b.setLinearDamping(1.6); b.setAngularDamping(4); }
       }
       while (this.explosiones.length) this._hacerExplosion(this.explosiones.shift());
       // caídas fuera del mapa
@@ -192,9 +194,10 @@ export class Fisica {
     return n;
   }
 
+  // ¿está la escena quieta? (los robots lanzados no cuentan: pueden seguir rodando)
   quieto(umbral = 0.25) {
     for (let b = this.mundo.getBodyList(); b; b = b.getNext()) {
-      if (!b.isDynamic() || !b.isAwake()) continue;
+      if (!b.isDynamic() || !b.isAwake() || b.getUserData()?.k === 'tiro') continue;
       const v = b.getLinearVelocity();
       if (Math.hypot(v.x, v.y) > umbral || Math.abs(b.getAngularVelocity()) > 0.5) return false;
     }
