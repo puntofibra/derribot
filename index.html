@@ -476,11 +476,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=54';
-import { Fisica } from './fisica.js?v=54';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=54';
-import * as cuenta from './cuenta.js?v=54';
-const VERSION = '54';
+import { Manos } from './manos.js?v=55';
+import { Fisica } from './fisica.js?v=55';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=55';
+import * as cuenta from './cuenta.js?v=55';
+const VERSION = '55';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1175,7 +1175,10 @@ function nuevaRonda() {
   $('dueloHud').classList.toggle('sinBajas', D.juego === 'bomba' || D.juego === 'nucleo');
   for (const J of D.J) J.laser = { c: 0.45, a: 0, t: 0 };   // empieza a medio cargar
   D.bomba = null; D.cristal = [null, null];
-  if (D.juego === 'bomba') fis.cuerpos((b, u) => { if (u?.k === 'bomba') D.bomba = { b, t: N.mecha, max: N.mecha, tic: 0 }; });
+  if (D.juego === 'bomba') {
+    fis.cuerpos((b, u) => { if (u?.k === 'bomba') D.bomba = { b, t: N.mecha, max: N.mecha, tic: 0, x0: b.getPosition().x, y0: b.getPosition().y }; });
+    D.bomba.ped = []; fis.cuerpos((b, u) => { if (u?.k === 'bloque' && Math.abs(b.getPosition().x - CENTRO_DUELO) < 0.1) D.bomba.ped.push(b); });
+  }
   if (D.juego === 'nucleo') { fis.cuerpos((b, u) => { if (u?.k === 'energia') { u.lado = b.getPosition().x < CENTRO_DUELO ? 0 : 1; D.cristal[u.lado] = b; } }); pintarLaser(); }
   if (def) { fis.cuerpos((b, u) => { if (u?.k === 'malo') { u.lado = b.getPosition().x < CENTRO_DUELO ? 0 : 1; u.mira = u.lado ? -1 : 1; } }); pintarLaser(); }
   else
@@ -1303,6 +1306,16 @@ function actualizarBomba(dt) {
   const B = D.bomba; if (!B || D.estadoRonda !== 'jugando') return;
   const p = B.b.getPosition();
   if (p.y < -4) { B.b.setPosition(pl.Vec2(CENTRO_DUELO, 8)); B.b.setLinearVelocity(pl.Vec2(0, 0)); }   // por si se cae fuera
+  // el pedestal del centro desaparece en cuanto la bomba se mueve: el centro queda libre para que pueda ir y volver
+  if (B.ped && Math.hypot(p.x - B.x0, p.y - B.y0) > 0.8) {
+    for (const pb of B.ped) {
+      if (pb.__muerto) continue;
+      const q = pb.getPosition();
+      for (let i = 0; i < 8; i++) particulas.push({ k: 'trozo', x: q.x + (Math.random() - 0.5), y: q.y + (Math.random() - 0.5), vx: (Math.random() - 0.5) * 6, vy: Math.random() * 5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, w: 0.35, h: 0.25, color: '#39e6ff', vida: 0.8, max: 0.8 });
+      chispas(q.x, q.y, 14, '#39e6ff', 5); fis.borrar.add(pb);
+    }
+    sonido.rompe('cr'); B.ped = null;
+  }
   B.t -= dt;
   // tic tac: cada vez más rápido
   const per = B.t > 10 ? 1 : B.t > 5 ? 0.5 : 0.22; B.tic -= dt;
@@ -1329,6 +1342,11 @@ function dibujarEspeciales() {
       // aura roja que late
       const g = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 2.1); g.addColorStop(0, `rgba(255,60,80,${0.35 * lat})`); g.addColorStop(1, 'rgba(255,60,80,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2.1, 0, 7); ctx.fill();
       ctx.rotate(-b.getAngle());
+      const imB = BOMBA_IMG ? imagenX('bomba') : null;
+      if (imB && imB.complete && imB.naturalWidth) {   // bomba dibujada (imagen): late en rojo al final
+        const d = r * 2.9; if (t < 5) { ctx.shadowColor = '#ff2d4d'; ctx.shadowBlur = 10 + 20 * lat; }
+        ctx.drawImage(imB, -d / 2, -d / 2 - r * 0.25, d, d); ctx.restore();
+      } else {
       const cg = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r); cg.addColorStop(0, '#5c6680'); cg.addColorStop(1, '#141a28');
       ctx.fillStyle = cg; ctx.strokeStyle = '#05070c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = `rgba(255,77,109,${0.6 + 0.4 * lat})`; ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, 7); ctx.stroke();
@@ -1337,6 +1355,7 @@ function dibujarEspeciales() {
       ctx.strokeStyle = '#e8d3a0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -r * 1.18); ctx.quadraticCurveTo(r * 0.3, -r * 1.6, r * 0.55, -r * 1.45); ctx.stroke();
       ctx.fillStyle = '#fff3b0'; ctx.shadowColor = '#ffb347'; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(r * 0.55, -r * 1.45, 3 + Math.random() * 4, 0, 7); ctx.fill();
       ctx.restore();
+      }
       if (Math.random() < 0.4) { const a = b.getAngle(), fx = p.x + Math.cos(-a - 1.2) * u.r * 1.5, fy = p.y + Math.sin(a + 1.2) * u.r * 1.5; particulas.push({ k: 'chispa', x: fx, y: fy, vx: (Math.random() - 0.5) * 3, vy: Math.random() * 3, vida: 0.4, max: 0.4, color: '#ffd84a', tam: 2 }); }
       // números grandes encima
       ctx.save(); ctx.font = `900 ${t < 5 ? 34 : 26}px Orbitron, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = t < 5 ? '#ff4d6d' : '#fff'; ctx.shadowColor = '#000'; ctx.shadowBlur = 8;
@@ -1486,6 +1505,7 @@ function emisorLaser(x, y, w, arriba, col, k, listo, on) {
   return arriba ? y + h * 0.9 : y - h * 0.9;
 }
 let LASER_IMG = true;
+let BOMBA_IMG = false;   // se pone a true cuando esté la imagen de la bomba
 // un malo muerto vuela hasta el lado de quien lo ha matado (como las fichas comidas en el ajedrez)
 function bajaDuelo(u, x, y) {
   const j = D.juego === 'defensa' && u.lado != null ? 1 - u.lado : u.asesino;   // en defensa, cada malo muerto es un punto del rival

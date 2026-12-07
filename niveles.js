@@ -470,7 +470,9 @@ export function generarBomba(ronda, semillaPartida) {
     montar(b) {
       const espejo = x => 2 * CENTRO_DUELO - x, bm = {};
       for (const k of Object.keys(b)) bm[k] = (x, ...resto) => { const y = b[k](x, ...resto); b[k](espejo(x), ...resto); return y; };
-      b.base(CENTRO_DUELO, 0, 1.4, ped); b.bomba(CENTRO_DUELO, ped);
+      // pedestal de cristal que se rompe (y que desaparece en cuanto la bomba se mueve, para dejar el centro libre)
+      let y = 0; for (let i = 0; i < (ped > 2.4 ? 3 : 2); i++) y = b.caja(CENTRO_DUELO, y, 1.2, 'cr');
+      b.bomba(CENTRO_DUELO, y);
       // obstáculos que se rompen (en espejo), para que la bomba se atasque y haya que despejar
       if (tipo === 0) { bm.muro(14.5, 0, 1.6 + rnd(), m()); }
       else if (tipo === 1) { const x = 13.6 + rnd() * 1.4, y = bm.marco(x, 0, 2.2, 1.6, m()); }
