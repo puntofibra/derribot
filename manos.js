@@ -196,7 +196,8 @@ export class Manos {
     }
     // mano virtual con ratón / dedo
     const R = this._raton;
-    if (this.op.raton && (!this.camara || t - R.mueve < 2 || R.abajo)) lista.push(this._manoRaton(t, dt));
+    // con la cámara activada (modo holograma) solo valen las manos: el ratón y el dedo no mueven el tirachinas
+    if (this.op.raton && !this.camara) lista.push(this._manoRaton(t, dt));
 
     // manos que desaparecen
     const vistos = new Set(lista.map(m => m.id));
