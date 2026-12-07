@@ -17,10 +17,16 @@ h1{margin:0;font:900 22px Orbitron,sans-serif;letter-spacing:.12em;color:#39e6ff
 .btn{width:min(80vw,320px);padding:16px;border-radius:16px;border:0;font:900 17px Orbitron,sans-serif;letter-spacing:.12em;color:#03240f;background:linear-gradient(180deg,#8dffbf,#3cf08a);box-shadow:0 8px 28px rgba(60,240,138,.35);cursor:pointer}
 .err{color:#ff8a9b}
 #vista{position:relative;width:min(92vw,560px);aspect-ratio:4/3;border-radius:22px;overflow:hidden;border:2px solid rgba(57,230,255,.5);box-shadow:0 0 30px rgba(57,230,255,.25);background:#000}
-#cam{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.55}
+#cam{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #capa{position:absolute;inset:0;width:100%;height:100%}
 #estado{font:900 16px Orbitron,sans-serif;letter-spacing:.08em}
 #estado.si{color:#8dffbf}#estado.no{color:#ffd84a}
+#ayudaMano{position:absolute;inset:auto 8px 8px 8px;padding:10px 12px;border-radius:14px;background:rgba(2,6,14,.86);border:2px solid #ffd84a;color:#fff;font:700 15px Rajdhani,sans-serif;line-height:1.3;display:none;text-align:center}
+#ayudaMano b{display:block;font:900 15px Orbitron,sans-serif;color:#ffd84a;letter-spacing:.06em;margin-bottom:4px}
+#ayudaMano .grande{font-size:42px;display:block;animation:saluda 1.2s ease-in-out infinite;transform-origin:70% 90%}
+@keyframes saluda{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+#diag{font:700 12px Orbitron,sans-serif;letter-spacing:.06em;color:#6f8fa8}
+.mini{padding:10px 14px;border-radius:12px;border:1px solid rgba(57,230,255,.4);background:rgba(4,16,30,.8);color:#e9fbff;font:900 13px Orbitron,sans-serif;letter-spacing:.06em;cursor:pointer}
 .bCerrar{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:40;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,90,110,.75);background:rgba(30,6,12,.85);color:#ff7a8c;font:900 22px/1 Orbitron,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
 #confirma{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(1,3,10,.8)}
 #confirma.ver{display:grid}
@@ -50,8 +56,11 @@ h1{margin:0;font:900 22px Orbitron,sans-serif;letter-spacing:.12em;color:#39e6ff
 
 <div class="pant" id="pCamara">
   <h1>CÁMARA DE MANOS</h1>
-  <div id="vista"><video id="cam" playsinline muted autoplay></video><canvas id="capa"></canvas></div>
+  <div id="vista"><video id="cam" playsinline muted autoplay></video><canvas id="capa"></canvas>
+    <div id="ayudaMano"><span class="grande">🖐️</span><b>ENSEÑA LA PALMA ABIERTA</b>Pon la mano abierta mirando a la cámara, entera dentro de la imagen, a medio metro o un metro, con luz de frente (no a contraluz).</div></div>
   <div id="estado" class="no">BUSCANDO TUS MANOS…</div>
+  <div id="diag"></div>
+  <button class="mini" id="bCambiarCam">🔄 CAMBIAR DE CÁMARA</button>
   <div id="girar" class="nota" style="display:none;color:#ffd84a">📱↔️ Mejor con el móvil en horizontal: la imagen tiene la misma forma que la pantalla y apuntas más cómodo.</div>
   <div class="nota">🤏 Pellizca en el aire (índice y pulgar) para coger el robot, tira hacia atrás y 🖐️ abre los dedos para soltar. Mientras vuela, ✊ cierra el puño para usar su poder (el amarillo se divide en 3, el rojo explota…). Deja el móvil quieto.</div>
 </div>
@@ -68,8 +77,8 @@ h1{margin:0;font:900 22px Orbitron,sans-serif;letter-spacing:.12em;color:#39e6ff
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=77';
-import { Manos, CONEXIONES } from './manos.js?v=77';
+import { api } from './cuenta.js?v=78';
+import { Manos, CONEXIONES } from './manos.js?v=78';
 const $ = id => document.getElementById(id);
 const ver = id => document.querySelectorAll('.pant').forEach(p => p.classList.toggle('ver', p.id === id));
 const CODE = new URLSearchParams(location.search).get('sala') || '';
@@ -86,7 +95,7 @@ $('bEmpezar').onclick = async () => {
   ver('pConectando'); $('txtCon').textContent = 'ENCENDIENDO LA CÁMARA…'; $('subCon').textContent = 'Acepta el permiso de cámara';
   try {
     // primero la cámara y la visión artificial (así, al conectar, ya está todo listo)
-    manos = new Manos({ video: $('cam'), maxManos: 1, suavizado: 0, gpu: true, raton: false, resolucion: { width: { ideal: 640 }, height: { ideal: 480 } } });   // una mano y menos resolución: detecta mucho más rápido
+    manos = new Manos({ video: $('cam'), maxManos: 1, suavizado: 0, gpu: true, raton: false, confianza: 0.45 });   // una mano y un poco menos exigente para encontrarla
     await manos.iniciar(t => { if (t) $('subCon').textContent = t; });
     $('txtCon').textContent = 'CONECTANDO CON EL JUEGO…'; $('subCon').textContent = 'Mantén abierta en la pantalla del juego la ventana del código QR';
     const s = await api('salaVer', { code: CODE, rol: 'guest' });
@@ -105,7 +114,22 @@ $('bEmpezar').onclick = async () => {
   }
 };
 
-function abierto() { ver('pCamara'); bucle(); }
+function abierto() { ver('pCamara'); vistaMano = performance.now(); bucle(); vigilar(); }
+// si no ve la mano: cartel de ayuda; y si sigue sin verla con la GPU, prueba con la CPU (en algunos móviles la GPU no detecta nada)
+let vistaMano = 0, lecturas = 0, probadoCPU = false;
+function vigilar() {
+  if (cerrado) return;
+  const sin = (performance.now() - vistaMano) / 1000;
+  $('ayudaMano').style.display = sin > 3 ? 'block' : 'none';
+  const v = manos.video;
+  $('diag').textContent = `${manos.delegado || ''} · ${lecturas} lecturas/s · ${v.videoWidth}×${v.videoHeight}`; lecturas = 0;
+  if (sin > 5 && !probadoCPU && manos.delegado === 'GPU' && manos._crear) {
+    probadoCPU = true; $('diag').textContent = 'Probando otro modo de detección…';
+    manos._crear('CPU').then(d => { try { manos.detector.close(); } catch (e) {} manos.detector = d; manos.delegado = 'CPU'; }).catch(() => {});
+  }
+  setTimeout(vigilar, 1000);
+}
+$('bCambiarCam').onclick = async () => { try { const n = await manos.cambiarCamara(); $('diag').textContent = 'Cámara: ' + (n || 'otra'); vistaMano = performance.now(); } catch (e) {} };
 const avisoGirar = () => { $('girar').style.display = innerHeight > innerWidth ? '' : 'none'; };
 addEventListener('resize', avisoGirar); setInterval(avisoGirar, 1000);
 function cortado() { if (cerrado) return; ver('pFin'); }
@@ -123,6 +147,7 @@ function bucle() {
     const m = (r.landmarks || []).map(h => h.map(p => [Math.round(p.x * 1000) / 1000, Math.round(p.y * 1000) / 1000]));
     const h = (r.handednesses || []).map(x => x?.[0]?.categoryName || '');
     try { dc.send(JSON.stringify({ t: 'm', a: +(v.videoWidth / v.videoHeight).toFixed(3), m, h })); } catch (e) {}
+    lecturas++; if (m.length) vistaMano = performance.now();
     $('estado').textContent = m.length ? `✅ ${m.length === 1 ? 'MANO DETECTADA' : 'MANOS DETECTADAS'}` : 'BUSCANDO TUS MANOS…';
     $('estado').className = m.length ? 'si' : 'no';
     // esqueleto encima de la vista (en espejo, como la imagen)

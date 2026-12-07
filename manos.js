@@ -80,7 +80,7 @@ export class Manos {
     const crear = this._crear = delegate => vision.HandLandmarker.createFromOptions(fileset, {
       baseOptions: { modelAssetPath: MP_MODEL, delegate },
       runningMode: 'VIDEO', numHands: this.op.maxManos,
-      minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5
+      minHandDetectionConfidence: this.op.confianza ?? 0.6, minHandPresenceConfidence: this.op.confianza ? this.op.confianza - 0.1 : 0.5, minTrackingConfidence: 0.5
     });
     this.delegado = this.op.gpu ? 'GPU' : 'CPU';
     try { this.detector = await crear(this.delegado); }
