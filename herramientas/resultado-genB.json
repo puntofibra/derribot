@@ -1,16 +1,4 @@
 {
- "61": [
-  61000,
-  4,
-  "Fábrica congelada",
-  3
- ],
- "62": [
-  62000,
-  6,
-  "Guarida gigante",
-  5
- ],
  "63": [
   63000,
   5,
@@ -54,21 +42,21 @@
   3
  ],
  "70": [
-  70001,
-  5,
-  "Ciudadela zumbadora",
-  4
+  70000,
+  6,
+  "Ciudadela del eclipse",
+  6
  ],
  "71": [
-  71000,
-  4,
-  "Nave zumbadora",
-  3
+  71004,
+  5,
+  "Ciudadela cuántica",
+  4
  ],
  "72": [
-  72005,
+  72000,
   4,
-  "Base de neón",
+  "Muralla oxidada",
   3
  ],
  "73": [
@@ -79,9 +67,9 @@
  ],
  "74": [
   74002,
-  4,
+  5,
   "Fábrica del eclipse",
-  3
+  4
  ],
  "75": [
   75001,
@@ -97,15 +85,15 @@
  ],
  "77": [
   77003,
-  5,
+  6,
   "Muralla perdida",
-  4
+  6
  ],
  "78": [
   78000,
-  5,
+  6,
   "Ciudadela flotante",
-  4
+  6
  ],
  "79": [
   79000,
@@ -114,15 +102,15 @@
   4
  ],
  "80": [
-  80005,
-  5,
-  "Fábrica explosiva",
-  4
+  80001,
+  6,
+  "Ciudadela congelada",
+  6
  ],
  "81": [
-  81000,
+  81001,
   5,
-  "Base rebelde",
+  "Trinchera flotante",
   4
  ],
  "82": [
@@ -132,10 +120,10 @@
   5
  ],
  "83": [
-  83001,
-  6,
-  "Muralla del caos",
-  5
+  83003,
+  5,
+  "Prisión congelada",
+  4
  ],
  "84": [
   84000,
@@ -144,16 +132,16 @@
   4
  ],
  "85": [
-  85003,
+  85001,
   6,
-  "Trinchera flotante",
+  "Torre blindada",
   6
  ],
  "86": [
-  86000,
-  5,
-  "Antena zumbadora",
-  4
+  86001,
+  6,
+  "Cúpula de neón",
+  5
  ],
  "87": [
   87000,
@@ -162,27 +150,27 @@
   5
  ],
  "88": [
-  88002,
-  6,
-  "Antena del virus",
-  6
+  88000,
+  5,
+  "Nave perdida",
+  4
  ],
  "89": [
   89000,
-  6,
+  5,
   "Fábrica gigante",
-  5
+  4
  ],
  "90": [
   90000,
   6,
   "Base explosiva",
-  5
+  6
  ],
  "91": [
-  91013,
+  91003,
   5,
-  "Torre del caos",
+  "Colmena cuántica",
   4
  ],
  "92": [
@@ -193,26 +181,26 @@
  ],
  "93": [
   93001,
-  6,
+  5,
   "Central del eclipse",
-  6
+  4
  ],
  "94": [
   94003,
-  5,
-  "Ciudad secreta",
-  4
- ],
- "95": [
-  95009,
   6,
-  "Guarida lunar",
+  "Ciudad secreta",
   5
  ],
+ "95": [
+  95012,
+  5,
+  "Base oxidada",
+  4
+ ],
  "96": [
-  96000,
+  96014,
   6,
-  "Fábrica zumbadora",
+  "Ciudad de cristal",
   6
  ],
  "97": [
@@ -235,8 +223,8 @@
  ],
  "100": [
   100004,
-  6,
+  5,
   "Antena flotante",
-  5
+  4
  ]
 }

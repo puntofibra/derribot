@@ -6,7 +6,7 @@
   "ok": true,
   "n": 2,
   "tiros": "nnnn",
-  "antes": "nnn"
+  "antes": "nnnn"
  },
  "1": {
   "num": 2,
@@ -40,17 +40,17 @@
   "nombre": "Pirámide",
   "estable": true,
   "ok": true,
-  "n": 2,
-  "tiros": "ttt",
-  "antes": "tt"
+  "n": 1,
+  "tiros": "tt",
+  "antes": "ttt"
  },
  "5": {
   "num": 6,
   "nombre": "Lluvia de cristal",
   "estable": true,
   "ok": true,
-  "n": 2,
-  "tiros": "tnt",
+  "n": 3,
+  "tiros": "tntt",
   "antes": "tnt"
  },
  "6": {
@@ -60,7 +60,7 @@
   "ok": true,
   "n": 2,
   "tiros": "ntn",
-  "antes": "ntnn"
+  "antes": "ntn"
  },
  "7": {
   "num": 8,
@@ -78,16 +78,16 @@
   "ok": true,
   "n": 2,
   "tiros": "vvv",
-  "antes": "vv"
+  "antes": "vvv"
  },
  "9": {
   "num": 10,
   "nombre": "El Rey Virus",
   "estable": true,
   "ok": true,
-  "n": 4,
-  "tiros": "nbtvn",
-  "antes": "nbtv"
+  "n": 5,
+  "tiros": "nbtvnn",
+  "antes": "nbtvn"
  },
  "10": {
   "num": 11,
@@ -96,16 +96,16 @@
   "ok": true,
   "n": 2,
   "tiros": "nnn",
-  "antes": "nn"
+  "antes": "nnn"
  },
  "11": {
   "num": 12,
   "nombre": "Escalera",
   "estable": true,
   "ok": true,
-  "n": 3,
-  "tiros": "ttnt",
-  "antes": "ttn"
+  "n": 2,
+  "tiros": "ttn",
+  "antes": "ttnt"
  },
  "12": {
   "num": 13,
@@ -150,7 +150,7 @@
   "ok": true,
   "n": 3,
   "tiros": "vbtv",
-  "antes": "vbt"
+  "antes": "vbtv"
  },
  "17": {
   "num": 18,
@@ -159,15 +159,15 @@
   "ok": true,
   "n": 2,
   "tiros": "nvn",
-  "antes": "nv"
+  "antes": "nvn"
  },
  "18": {
   "num": 19,
   "nombre": "El castillo",
   "estable": true,
   "ok": true,
-  "n": 2,
-  "tiros": "tbv",
+  "n": 4,
+  "tiros": "tbvtb",
   "antes": "tbv"
  },
  "19": {
@@ -186,7 +186,7 @@
   "ok": true,
   "n": 2,
   "tiros": "bbb",
-  "antes": "bb"
+  "antes": "bbb"
  },
  "21": {
   "num": 22,
@@ -195,16 +195,16 @@
   "ok": true,
   "n": 2,
   "tiros": "bbb",
-  "antes": "bb"
+  "antes": "bbb"
  },
  "22": {
   "num": 23,
   "nombre": "Engranajes",
   "estable": true,
   "ok": true,
-  "n": 4,
-  "tiros": "nbtvn",
-  "antes": "nbtvnbn"
+  "n": 5,
+  "tiros": "nbtvnn",
+  "antes": "nbtvn"
  },
  "23": {
   "num": 24,
@@ -222,16 +222,16 @@
   "ok": true,
   "n": 3,
   "tiros": "tvbt",
-  "antes": "tvb"
+  "antes": "tvbt"
  },
  "25": {
   "num": 26,
   "nombre": "Ciudadela",
   "estable": true,
   "ok": true,
-  "n": 3,
-  "tiros": "bvtb",
-  "antes": "bvt"
+  "n": 2,
+  "tiros": "bvt",
+  "antes": "bvtb"
  },
  "26": {
   "num": 27,
@@ -240,7 +240,7 @@
   "ok": true,
   "n": 2,
   "tiros": "bbb",
-  "antes": "bb"
+  "antes": "bbb"
  },
  "27": {
   "num": 28,
@@ -249,15 +249,15 @@
   "ok": true,
   "n": 2,
   "tiros": "vbv",
-  "antes": "vbvb"
+  "antes": "vbv"
  },
  "28": {
   "num": 29,
   "nombre": "Gran muralla",
   "estable": true,
   "ok": true,
-  "n": 2,
-  "tiros": "bvb",
+  "n": 3,
+  "tiros": "bvbb",
   "antes": "bvb"
  },
  "29": {

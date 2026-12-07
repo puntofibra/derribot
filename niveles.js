@@ -42,10 +42,10 @@ export const NIVELES = [
     y = b.marco(35, 0, 3.4, 3, 'me'); b.jefe(35, 0);
     b.caja(34.4, y, 1, 'cr'); b.caja(35.6, y, 1, 'cr');
   } },
-  { nombre: 'Pirámide', tiros: 'ttt', montar(b) {
+  { nombre: 'Pirámide', tiros: 'tt', montar(b) {
     b.piramide(29, 0, 3, 2.8, 2.2, 'cr', true);
   } },
-  { nombre: 'Lluvia de cristal', tiros: 'tnt', montar(b) {
+  { nombre: 'Lluvia de cristal', tiros: 'tntt', montar(b) {
     for (const x of [22.5, 25.5, 28.5, 31.5, 34.5]) b.caja(x, 0, 1, 'cr');
     for (const x of [24, 27, 30, 33]) b.tabla(x, 1, 3, 'cr');
     for (const x of [24, 30]) { const y = b.marco(x, 1.4, 2.6, 2, 'cr'); b.malo(x, 1.4); b.malo(x, y); }
@@ -67,7 +67,7 @@ export const NIVELES = [
       let y = b.torre(x, 0, 2, 2.6, 2, 'en'); y = b.torre(x, y, 2, 2.6, 1.8, 'cr'); b.malo(x, y);
     }
   } },
-  { nombre: 'El Rey Virus', tiros: 'nbtvn', montar(b) {
+  { nombre: 'El Rey Virus', tiros: 'nbtvnn', montar(b) {
     let y = b.torre(23, 0, 2, 2.4, 2, 'cr'); b.malo(23, y);
     y = b.torre(36, 0, 2, 2.4, 2, 'cr'); b.malo(36, y);
     y = b.marco(29.5, 0, 3.8, 3, 'me'); b.jefe(29.5, 0);
@@ -79,7 +79,7 @@ export const NIVELES = [
   { nombre: 'Corriente', tiros: 'nnn', montar(b) {
     const y = b.torre(28, 0, 2, 3.2, 2.4, 'en'); b.malo(28, y); b.caja(26, 0, 1, 'cr'); b.caja(30, 0, 1, 'cr');
   } },
-  { nombre: 'Escalera', tiros: 'ttnt', montar(b) {
+  { nombre: 'Escalera', tiros: 'ttn', montar(b) {
     const esc = [[21, 1], [25.5, 2.5], [30, 4], [34.5, 5.5]];
     for (const [x, h] of esc) { b.base(x, 0, 3, h); const y = b.marco(x, h, 2.2, 1.8, 'cr'); b.malo(x, h); }
   } },
@@ -115,7 +115,7 @@ export const NIVELES = [
     b.nucleo(25, 0); b.malo(26.2, 0);
     b.marco(36.4, 0, 2.2, 2, 'en'); b.malo(36.4, 0);   // puesto de guardia al fondo
   } },
-  { nombre: 'El castillo', tiros: 'tbv', montar(b) {
+  { nombre: 'El castillo', tiros: 'tbvtb', montar(b) {
     let y = b.torre(24, 0, 3, 2.2, 2, 'en'); b.malo(24, y);
     y = b.torre(35, 0, 3, 2.2, 2, 'en'); b.malo(35, y);
     y = b.marco(29.5, 0, 4.4, 3, 'en'); b.malo(28.5, 0); b.malo(30.5, 0);
@@ -142,7 +142,7 @@ export const NIVELES = [
     b.caja(29, 3.4, 1, 'cr'); b.caja(31, 3.4, 1, 'cr'); b.caja(30, 4.4, 1, 'cr'); b.malo(30, 5.4);
     b.marco(37, 0, 2, 2.2, 'en'); b.malo(37, 0);
   } },
-  { nombre: 'Engranajes', tiros: 'nbtvn', montar(b) {
+  { nombre: 'Engranajes', tiros: 'nbtvnn', montar(b) {
     b.base(24, 0, 0.8, 4.5); b.base(24, 4.5, 3.2, 0.5); b.rueda(23.3, 5, 0.65, 'me'); b.rueda(24.75, 5, 0.6, 'me');
     let y = b.torre(30, 0, 2, 2.6, 2.2, 'me'); b.malo(30, y);
     y = b.marco(35, 0, 2.4, 2.2, 'en'); b.malo(35, 0); b.malo(35, y);
@@ -159,7 +159,7 @@ export const NIVELES = [
     y = b.marco(33, 6, 2.6, 2, 'en'); b.malo(33, 6); b.malo(33, y);
     b.malo(29, 0); b.nucleo(30, 0);
   } },
-  { nombre: 'Ciudadela', tiros: 'bvtb', montar(b) {
+  { nombre: 'Ciudadela', tiros: 'bvt', montar(b) {
     let y = b.torre(23.5, 0, 2, 2.4, 2.2, 'me'); b.malo(23.5, y);
     y = b.torre(29.5, 0, 3, 3, 2, 'en'); b.malo(29.5, y);
     y = b.torre(35.5, 0, 2, 2.4, 2.2, 'me'); b.malo(35.5, y);
@@ -176,7 +176,7 @@ export const NIVELES = [
     for (const x of [26, 33]) { y = b.torre(x, 0, 2, 2.8, 2.2, 'me'); y = b.torre(x, y, 2, 2.6, 2, 'en'); }
     b.tabla(29.5, y, 8.8, 'cr'); b.malo(29.5, y + 0.4); b.malo(27, y + 0.4); b.malo(32, y + 0.4);
   } },
-  { nombre: 'Gran muralla', tiros: 'bvb', montar(b) {
+  { nombre: 'Gran muralla', tiros: 'bvbb', montar(b) {
     b.muro(21.5, 0, 4, 'me'); b.muro(22.4, 0, 4, 'me');
     let y = b.torre(27.5, 0, 3, 2.6, 2, 'en'); b.malo(27.5, y);
     y = b.marco(33, 0, 4, 3, 'me'); b.malo(32, 0); b.malo(34, 0); b.nucleo(33, 0);
@@ -218,22 +218,30 @@ const NOMBRES_B = ['de cristal', 'del virus', 'oxidada', 'flotante', 'explosiva'
 function elige(rnd, pesos) { let t = 0; for (const k in pesos) t += pesos[k]; let r = rnd() * t; for (const k in pesos) { r -= pesos[k]; if (r <= 0) return k; } return Object.keys(pesos)[0]; }
 
 // dif: 0 (fácil) a 1 (muy difícil)
-export function generarNivel(semilla, tema, dif, tirosN) {
+export function generarNivel(semilla, tema, dif, tirosN, conJefe = false) {
   const rnd = azarSemilla(semilla);
   const T = TEMAS[tema % TEMAS.length];
   const nombre = NOMBRES_A[Math.floor(rnd() * NOMBRES_A.length)] + ' ' + NOMBRES_B[Math.floor(rnd() * NOMBRES_B.length)];
   const piezasRnd = rnd() * 1e9 | 0;
   let tiros = '';
   for (let i = 0; i < (tirosN || 6); i++) tiros += T.tiros[(i + (piezasRnd % 5)) % T.tiros.length];
-  return { nombre, tiros, semilla, tema, dif, montar(b) { montarGenerado(b, azarSemilla(piezasRnd), T, dif); } };
+  return { nombre, tiros, semilla, tema, dif, montar(b) { montarGenerado(b, azarSemilla(piezasRnd), T, dif, conJefe); } };
 }
 
-function montarGenerado(b, rnd, T, dif) {
+function montarGenerado(b, rnd, T, dif, conJefe = false) {
   const ent = (a, c) => a + Math.floor(rnd() * (c - a + 1));
   const mat = () => elige(rnd, T.mats);
   let x = 19 + rnd() * 2;
-  const fin = 37.6;
+  let fin = 37.6;
   let malos = 0, estructuras = 0, jefe = dif > 0.55 && rnd() < 0.25 + dif * 0.3;
+  if (conJefe) {
+    // nivel de jefe (40, 50… 100): fortaleza de metal al fondo con el jefe dentro y un malo encima
+    const cx = fin - 1.6;
+    let y = b.marco(cx, 0, 3.0, 2.3, 'me'); b.jefe(cx, 0);
+    y = b.marco(cx, y, 2.4, 1.8, 'en'); b.malo(cx, y - 1.8);
+    b.malo(cx, y);
+    malos += 3; estructuras++; jefe = false; fin -= 3.7;
+  }
   const maxPisos = 2 + Math.round(dif * 2);
   for (let intento = 0; intento < 12 && x < fin - 2; intento++) {
     const tipo = elige(rnd, T.tipos);
@@ -307,11 +315,11 @@ function montarGenerado(b, rnd, T, dif) {
 }
 
 // Niveles 31 a 100: semilla comprobada y tiros necesarios (los rellena el simulador)
-export const GENERADOS = /*GENERADOS*/[[31000, 4], [32000, 4], [33000, 3], [34000, 5], [35001, 5], [36000, 3], [37001, 3], [38002, 3], [39001, 3], [40001, 4], [41000, 3], [42000, 5], [43000, 4], [44000, 3], [45001, 4], [46000, 4], [47000, 4], [48001, 4], [49000, 4], [50000, 4], [51004, 5], [52000, 4], [53001, 4], [54009, 4], [55000, 4], [56000, 6], [57002, 5], [58001, 4], [59001, 4], [60000, 6], [61000, 4], [62000, 6], [63000, 5], [64001, 4], [65000, 4], [66001, 5], [67000, 6], [68001, 5], [69002, 4], [70001, 5], [71000, 4], [72005, 4], [73000, 4], [74002, 4], [75001, 4], [76006, 4], [77003, 5], [78000, 5], [79000, 5], [80005, 5], [81000, 5], [82000, 6], [83001, 6], [84000, 5], [85003, 6], [86000, 5], [87000, 6], [88002, 6], [89000, 6], [90000, 6], [91013, 5], [92004, 5], [93001, 6], [94003, 5], [95009, 6], [96000, 6], [97009, 5], [98001, 5], [99002, 5], [100004, 6]]/*FIN*/;
+export const GENERADOS = /*GENERADOS*/[[31000, 4], [32000, 4], [33000, 3], [34000, 6], [35001, 5], [36000, 3], [37001, 3], [38002, 3], [39001, 3], [40000, 6], [41000, 5], [42000, 4], [43000, 4], [44000, 3], [45001, 4], [46000, 4], [47000, 4], [48000, 4], [49000, 4], [50000, 4], [51001, 4], [52000, 4], [53001, 4], [54003, 4], [55000, 4], [56000, 4], [57001, 6], [58001, 4], [59001, 5], [60000, 5], [61000, 4], [62000, 6], [63000, 5], [64001, 4], [65000, 4], [66001, 5], [67000, 6], [68001, 5], [69002, 4], [70000, 6], [71004, 5], [72000, 4], [73000, 4], [74002, 5], [75001, 4], [76006, 4], [77003, 6], [78000, 6], [79000, 5], [80001, 6], [81001, 5], [82000, 6], [83003, 5], [84000, 5], [85001, 6], [86001, 6], [87000, 6], [88000, 5], [89000, 5], [90000, 6], [91003, 5], [92004, 5], [93001, 5], [94003, 6], [95012, 5], [96014, 6], [97009, 5], [98001, 5], [99002, 5], [100004, 5]]/*FIN*/;
 
 for (const [i, g] of GENERADOS.entries()) {
   const num = 30 + i, tema = Math.floor((num - 30) / 10);
-  NIVELES.push(generarNivel(g[0], tema, Math.min(1, 0.3 + (num - 30) / 70 * 0.7), g[1]));
+  NIVELES.push(generarNivel(g[0], tema, Math.min(1, 0.3 + (num - 30) / 70 * 0.7), g[1], (num + 1) % 10 === 0));
 }
 for (let s = 3; s < 3 + TEMAS.length; s++) if (!SECTORES[s]) SECTORES.push({ nombre: `SECTOR ${s + 1} · ${TEMAS[s - 3].nombre}`, color: TEMAS[s - 3].color, desde: s * 10 });
 

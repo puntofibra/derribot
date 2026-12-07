@@ -2,6 +2,7 @@
 import { MAT, TIROS, construir } from './niveles.js';
 
 const PASO = 1 / 60;
+const CAT_MALO = 0x0002, CAT_PARED = 0x0004;   // categorías de choque
 // la pantalla va de x = 1 a x = 38: lo que sale de ahí se da por muerto (antes un malo podía quedarse vivo fuera de la vista)
 const FUERA_DER = 39.5, FUERA_IZQ = -1;
 
@@ -20,6 +21,13 @@ export class Fisica {
     const suelo = this.mundo.createBody();
     suelo.createFixture(pl.Edge(pl.Vec2(-40, 0), pl.Vec2(120, 0)), { friction: 0.9 });
     suelo.setUserData({ k: 'suelo' });
+    // bordes de la pantalla (x = 1 y x = 38) y poste del tirachinas: solo chocan con los malos, que rebotan
+    const pared = this.mundo.createBody();
+    const fp = { friction: 0.2, restitution: 0.7, filterCategoryBits: CAT_PARED, filterMaskBits: CAT_MALO };
+    pared.createFixture(pl.Edge(pl.Vec2(1, 0), pl.Vec2(1, 60)), fp);
+    pared.createFixture(pl.Edge(pl.Vec2(38, 0), pl.Vec2(38, 60)), fp);
+    pared.createFixture(pl.Box(0.28, 1.85, pl.Vec2(6.4, 1.85), 0), Object.assign({}, fp, { restitution: 0.6 }));
+    pared.setUserData({ k: 'pared' });
 
     for (const p of construir(nivel)) this._crearPieza(p);
     this.bloquesIni = this.bloques();
@@ -71,10 +79,12 @@ export class Fisica {
       ud = { k: 'bloque', m: p.m, w: p.w, h: p.h, vida: M.vida * Math.max(0.6, Math.sqrt(p.w * p.h / 1)), pts: M.pts };
     } else if (p.k === 'rueda') {
       const M = MAT[p.m];
-      b.createFixture(pl.Circle(p.r), { density: M.dens, friction: M.fric, restitution: 0.1 });
-      ud = { k: 'bloque', m: p.m, r: p.r, vida: M.vida, pts: M.pts };
+      b.createFixture(pl.Circle(p.r), { density: M.dens, friction: 0.5, restitution: 0.15 });
+      b.setAngularDamping(0.15);
+      // las ruedas aguantan mucho más: al caer ruedan un rato en vez de romperse nada más tocar el suelo
+      ud = { k: 'bloque', m: p.m, r: p.r, rueda: true, vida: M.vida * 3.5, pts: M.pts };
     } else if (p.k === 'malo') {
-      b.createFixture(pl.Circle(p.r), { density: 0.8, friction: 0.7, restitution: 0.2 });
+      b.createFixture(pl.Circle(p.r), { density: 0.8, friction: 0.7, restitution: 0.2, filterCategoryBits: CAT_MALO });
       ud = { k: 'malo', r: p.r, jefe: !!p.jefe, vida: p.jefe ? 22 : 6, pts: p.jefe ? 15000 : 5000 };
     } else if (p.k === 'nucleo') {
       b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 0.9, friction: 0.6 });
@@ -88,7 +98,7 @@ export class Fisica {
   _danar(body, I) {
     const u = body.getUserData();
     if (!u || u.vida == null || u.vida <= 0) return;
-    u.vida -= I * (u.k === 'malo' ? 0.75 : 0.6);
+    u.vida -= I * (u.k === 'malo' ? 0.75 : u.rueda ? 0.35 : 0.6);
     u.golpe = 1;
     if (u.vida <= 0) this.borrar.add(body);
   }

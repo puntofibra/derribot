@@ -81,7 +81,7 @@ if (modo.startsWith('mano')) {
     const minN = num >= 80 ? 4 : num >= 45 ? 3 : 2;
     for (let k = 0; k < 60; k++) {
       const semilla = num * 1000 + k;
-      const N = generarNivel(semilla, tema, dif, 7);
+      const N = generarNivel(semilla, tema, dif, 7, num % 10 === 0);
       if (!estable(N)) continue;
       const r = resolver(N, 6);
       if (!r.ok || r.n < minN) continue;
