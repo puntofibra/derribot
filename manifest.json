@@ -1,7 +1,7 @@
 {
   "name": "DERRIBOT",
   "short_name": "DERRIBOT",
-  "description": "Derriba las torres de los virus lanzando a Lucas con tus manos holográficas.",
+  "description": "Derriba las torres de los robots malos lanzando a Lucas con tus manos, el dedo o un mando.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

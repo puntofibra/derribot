@@ -83,6 +83,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .nv.jefe{border-color:rgba(255,61,240,.7)}
 .nv.actual{border-color:#ffd84a;box-shadow:0 0 14px rgba(255,216,74,.5)}
 .btn.sec.rosa2{color:#ff9cf7;border-color:rgba(255,61,240,.6)}
+.mando-foco{outline:3px solid #ffd84a !important;outline-offset:4px;box-shadow:0 0 24px rgba(255,216,74,.7) !important;border-radius:14px}
 @media (max-height:560px){.rejilla{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}.nv{font-size:16px;border-radius:10px}.nv .es svg{width:10px;height:10px}}
 #cargando{z-index:30;background:rgba(2,4,12,.85)}
 .anillo{width:70px;height:70px;border-radius:50%;border:3px solid rgba(57,230,255,.15);border-top-color:var(--cian);animation:gira 1s linear infinite;margin:0 auto 20px;box-shadow:0 0 30px rgba(57,230,255,.3)}
@@ -241,7 +242,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <div class="gesto"><div class="e">🙌</div><b>REINICIAR</b><span>Junta las dos manos abiertas para repetir el nivel.</span></div>
     </div>
     <div class="tirosInfo" id="tirosInfo"></div>
-    <p style="margin-top:14px;color:#9fdcea">Sin cámara: arrastra con el ratón o el dedo para lanzar y, mientras vuela, vuelve a tocar la pantalla para usar su poder.</p>
+    <p style="margin-top:14px;color:#9fdcea">🎮 Con mando: cruceta o stick para apuntar (↑↓ ángulo, ←→ fuerza), A para lanzar y A otra vez en el aire para el poder; Y reinicia y Start va al menú.<br>Sin cámara: arrastra con el ratón o el dedo para lanzar y, mientras vuela, vuelve a tocar la pantalla para usar su poder.</p>
     <div class="fila"><button class="btn" id="bAyudaOk">¡ENTENDIDO!</button></div>
   </div>
 </div>
@@ -287,11 +288,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=29';
-import { Fisica } from './fisica.js?v=29';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=29';
-import * as cuenta from './cuenta.js?v=29';
-const VERSION = '29';
+import { Manos } from './manos.js?v=30';
+import { Fisica } from './fisica.js?v=30';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=30';
+import * as cuenta from './cuenta.js?v=30';
+const VERSION = '30';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -605,7 +606,7 @@ function empezarNivel(i = nivelIdx) {
   $('hudNum').textContent = i < 0 ? '🎲' : i + 1; $('hudNombre').textContent = N.nombre;
   particulas = []; rastroPrevio = []; tFinPend = -1; resultado = null; actual = null;
   siguienteTiro(true);
-  estado = 'jugando';
+  estado = 'jugando'; pista();
   mostrar(null); $('hud').classList.add('ver');
 }
 
@@ -741,8 +742,17 @@ function actualizarJuego(dt) {
   }
 }
 
+/* mando Bluetooth/USB (API Gamepad del navegador) */
+const mando = { conectado: false, prev: {}, rep: {}, ang: 35, pot: 0.75, armado: true, foco: null, ult: -1 };
 function pista() {
   const p = $('pista');
+  if (mando.conectado && !manos.camara && estado === 'jugando') {
+    if (fase === 'listo' && tipoActual) p.innerHTML = `🎮 <b>Cruceta o stick</b> para apuntar a <b style="color:${TIROS[tipoActual].color}">${TIROS[tipoActual].nombre}</b> · <b>A</b> lanza`;
+    else if (fase === 'apuntando') p.innerHTML = `🎮 ↑↓ <b>ángulo</b> · ←→ <b>fuerza</b> · <b>A</b> lanzar · <b>B</b> cancelar`;
+    else if (fase === 'volando' && actual && !actual.getUserData().poderUsado) p.innerHTML = `🎮 <b>A</b> → ${TIROS[actual.getUserData().tipo].poder}`;
+    else p.innerHTML = '🎮 <b>Y</b> reiniciar · <b>Start</b> menú';
+    p.style.opacity = ''; return;
+  }
   if (fase === 'listo' && tipoActual) p.innerHTML = manos.camara ? `🤏 <b>Pellizca</b> en el aire y tira hacia atrás para lanzar a <b style="color:${TIROS[tipoActual].color}">${TIROS[tipoActual].nombre}</b>` : `Arrastra hacia atrás y suelta para lanzar a <b style="color:${TIROS[tipoActual].color}">${TIROS[tipoActual].nombre}</b>`;
   else if (fase === 'apuntando') p.innerHTML = manos.camara ? `🖐️ <b>Abre los dedos</b> para lanzar` : `👆 <b>Suelta</b> para lanzar`;
   else if (fase === 'volando' && actual && !actual.getUserData().poderUsado) p.innerHTML = `${manos.camara ? '✊ <b>Puño</b> o 🤏 pellizco' : '👆 <b>Toca</b>'} → ${TIROS[actual.getUserData().tipo].poder}`;
@@ -773,6 +783,102 @@ addEventListener('pointerdown', ev => {
   usarPoder();
 });
 manos.on('juntarManos', () => { if (estado === 'jugando') { sonido.click(); empezarNivel(); } });
+
+/* ================= MANDO ================= */
+addEventListener('gamepadconnected', e => { mando.conectado = true; aviso('🎮 Mando conectado. Cruceta para moverte, A para aceptar, B para volver'); pista(); });
+addEventListener('gamepaddisconnected', () => { mando.conectado = [...(navigator.getGamepads?.() || [])].some(Boolean); if (!mando.conectado) { aviso('🎮 Mando desconectado'); quitarFoco(); } pista(); });
+function quitarFoco() { if (mando.foco) mando.foco.classList.remove('mando-foco'); mando.foco = null; }
+function ponerFoco(el) { quitarFoco(); if (!el) return; mando.foco = el; el.classList.add('mando-foco'); try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
+function botonesVisibles() {
+  const modal = document.querySelector('.cvent.ver');
+  const zonas = modal ? [modal] : [...document.querySelectorAll('.pantalla.ver')];
+  if (!modal && $('menu').classList.contains('ver')) { const c = document.getElementById('chipCuenta'); if (c) zonas.push(c); }
+  const out = [];
+  for (const z of zonas) for (const b of z.querySelectorAll('button, .nv, .dif, a.ctab')) {
+    const r = b.getBoundingClientRect();
+    if (r.width && r.height && !b.disabled && getComputedStyle(b).visibility !== 'hidden') out.push(b);
+  }
+  return out;
+}
+function moverFoco(dx, dy) {
+  const lista = botonesVisibles(); if (!lista.length) return;
+  if (!mando.foco || !lista.includes(mando.foco)) { ponerFoco(lista.find(b => b.id === 'bJugar' || b.id === 'bSiguiente') || lista[0]); return; }
+  const a = mando.foco.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  let mejor = null, mejorS = 1e9;
+  for (const b of lista) {
+    if (b === mando.foco) continue;
+    const r = b.getBoundingClientRect(), vx = r.left + r.width / 2 - ax, vy = r.top + r.height / 2 - ay;
+    const prim = vx * dx + vy * dy, perp = Math.abs(vx * dy - vy * dx);
+    if (prim <= 4) continue;
+    const sc = prim + perp * 2.2;
+    if (sc < mejorS) { mejorS = sc; mejor = b; }
+  }
+  if (mejor) { ponerFoco(mejor); sonido.iniciar(); sonido.tono(900, 0.03, { vol: 0.03 }); }
+}
+function volverMando() {
+  const modal = document.querySelector('.cvent.ver');
+  const zona = modal || document.querySelector('.pantalla.ver');
+  if (!zona) return;
+  const b = zona.querySelector('.ccerrar, #bNivelesVolver, #bDifVolver, #bAyudaOk, #bFinMenu');
+  if (b) b.click();
+}
+function leerMando(dt) {
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  if (!pads.length) { if (mando.conectado) { mando.conectado = false; quitarFoco(); } return; }
+  const g = pads[0];
+  if (!mando.conectado) { mando.conectado = true; pista(); }
+  const B = i => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > 0.5));
+  const ax = Math.abs(g.axes[0] || 0) > 0.25 ? g.axes[0] : 0, ay = Math.abs(g.axes[1] || 0) > 0.25 ? g.axes[1] : 0;
+  const st = { A: B(0), B: B(1), X: B(2), Y: B(3), RT: B(7), back: B(8), start: B(9),
+    up: B(12) || ay < -0.55, down: B(13) || ay > 0.55, left: B(14) || ax < -0.55, right: B(15) || ax > 0.55 };
+  const pulsa = k => st[k] && !mando.prev[k];
+  const repite = k => {
+    if (!st[k]) { mando.rep[k] = 0; return false; }
+    if (!mando.prev[k]) { mando.rep[k] = 0.38; return true; }
+    mando.rep[k] -= dt; if (mando.rep[k] <= 0) { mando.rep[k] = 0.11; return true; } return false;
+  };
+  const algo = Object.keys(st).some(k => st[k]);
+  const enPantalla = document.querySelector('.cvent.ver') || document.querySelector('.pantalla.ver');
+  if (estado === 'jugando' && !enPantalla) {
+    if (mando.foco) quitarFoco();
+    if (pulsa('Y')) { sonido.click(); empezarNivel(); }
+    else if (pulsa('start') || pulsa('back')) $('bMenu').click();
+    else if (fase === 'listo' && tipoActual) {
+      const mueve = st.up || st.down || st.left || st.right || ax || ay;
+      if (pulsa('A') || pulsa('RT') || mueve) {
+        fase = 'apuntando'; apunta = { id: 'mando' }; histTiron = [];
+        mando.armado = !(st.A || st.RT); pista();
+      }
+    } else if (fase === 'apuntando' && apunta && apunta.id === 'mando') {
+      if (pulsa('B')) { fase = 'listo'; apunta = null; tiron = { x: 0, y: 0 }; pista(); }
+      else {
+        // ↑↓ ángulo (stick analógico = más fino) · ←→ fuerza (en modo espejo, al revés)
+        const vAng = st.up ? 1 : st.down ? -1 : -ay;
+        const vPot = (st.right ? 1 : st.left ? -1 : ax) * (espejo ? -1 : 1);
+        mando.ang = Math.max(0, Math.min(80, mando.ang + vAng * 55 * dt));
+        mando.pot = Math.max(0.2, Math.min(1, mando.pot + vPot * 0.6 * dt));
+        const a = mando.ang * Math.PI / 180, L = mando.pot * MAX_TIRON;
+        let dx = -Math.cos(a) * L, dy = -Math.sin(a) * L;
+        if (HONDA.y + dy < 0.5) dy = 0.5 - HONDA.y;
+        tiron = { x: dx, y: dy };
+        const nivelT = Math.floor(mando.pot * 8);
+        if (nivelT !== mando.ult) { if (nivelT > mando.ult) sonido.tension(nivelT / 8); mando.ult = nivelT; }
+        if (!st.A && !st.RT) mando.armado = true;
+        if (mando.armado && (pulsa('A') || pulsa('RT'))) { histTiron = []; disparar(); }
+      }
+    } else if (fase === 'volando' && (pulsa('A') || pulsa('X') || pulsa('RT'))) usarPoder();
+  } else if (algo || mando.foco) {
+    if (repite('up')) moverFoco(0, -1);
+    if (repite('down')) moverFoco(0, 1);
+    if (repite('left')) moverFoco(-1, 0);
+    if (repite('right')) moverFoco(1, 0);
+    if (mando.foco && !document.contains(mando.foco)) quitarFoco();
+    if (pulsa('A')) { if (!mando.foco || !botonesVisibles().includes(mando.foco)) moverFoco(0, 0); else { const f = mando.foco; f.click(); setTimeout(() => { if (mando.foco === f && !botonesVisibles().includes(f)) quitarFoco(); }, 80); } }
+    if (pulsa('B')) volverMando();
+    if (pulsa('start') && $('menu').classList.contains('ver')) $('bJugar').click();
+  }
+  mando.prev = st;
+}
 
 /* ================= DIBUJO ================= */
 const estrellasFondo = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random() * 0.8, r: Math.random() * 1.4 + 0.2, f: Math.random() * 6 }));
@@ -1202,6 +1308,7 @@ let tAnt = performance.now();
 function bucle(ahora) {
   const dt = Math.min(0.05, (ahora - tAnt) / 1000); tAnt = ahora; tiempo += dt;
   manos.actualizar(ahora);
+  leerMando(dt);
   if (estado === 'jugando') actualizarJuego(dt);
   else if (estado === 'fin' && fis) fis.paso(dt);
   actualizarParticulas(dt);
