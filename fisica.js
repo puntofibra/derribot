@@ -93,11 +93,18 @@ export class Fisica {
     } else if (p.k === 'malo') {
       b.createFixture(pl.Circle(p.r), { density: 0.8, friction: 0.7, restitution: 0.2, filterCategoryBits: CAT_MALO });
       ud = { k: 'malo', r: p.r, jefe: !!p.jefe, vida: this.duelo ? (p.jefe ? 120 : 42) : (p.jefe ? 22 : 6), pts: p.jefe ? 15000 : 5000 };
+    } else if (p.k === 'bomba') {          // modo bomba: no se rompe, rebota en los bordes y en los postes como los malos
+      b.createFixture(pl.Circle(p.r), { density: 0.55, friction: 0.6, restitution: 0.35, filterCategoryBits: CAT_MALO });
+      b.setAngularDamping(1.2); b.setLinearDamping(0.25);
+      ud = { k: 'bomba', r: p.r };
+    } else if (p.k === 'energia') {        // modo núcleo: cristal de energía encima de su pedestal; no se rompe, hay que tirarlo
+      b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 0.5, friction: 0.5, restitution: 0.1 });
+      ud = { k: 'energia', w: p.w, h: p.h, ped: p.y - p.h / 2 };
     } else if (p.k === 'nucleo') {
       b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 0.9, friction: 0.6 });
       ud = { k: 'nucleo', w: p.w, h: p.h, vida: 1.6, pts: 1000 };
     }
-    ud.vidaMax = ud.vida;
+    if (ud.vida != null) ud.vidaMax = ud.vida;
     b.setUserData(ud);
     return b;
   }

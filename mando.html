@@ -120,7 +120,7 @@ body.defensa .bLaser{display:block}
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=51';
+import { api } from './cuenta.js?v=52';
 const $ = id => document.getElementById(id);
 /* ===== imágenes pesadas: primero la versión ligera (sale al momento) y, si la buena llega a tiempo, se cambia sola.
    Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
@@ -219,7 +219,8 @@ function pintarBotonLaser() {
   const dt = (performance.now() - laserE.t0) / 1000, on = laserE.a - dt > 0, c = laserCarga(), b = $('bLaser');
   b.style.setProperty('--k', on ? (laserE.a - dt) / laserE.dura : c);
   b.classList.toggle('activo', on); b.classList.toggle('listo', !on && c >= 1);
-  $('bLaserTxt').innerHTML = on ? 'LÁSER<br>ON' : c >= 1 ? 'LÁSER<br>¡YA!' : 'LÁSER<br>' + Math.floor(c * 100) + '%';
+  const n = laserE.nombre || 'LÁSER';
+  $('bLaserTxt').innerHTML = on ? n + '<br>ON' : c >= 1 ? n + '<br>¡YA!' : n + '<br>' + Math.floor(c * 100) + '%';
 }
 setInterval(pintarBotonLaser, 100);
 function abierto() { vib(60); ver('pMando'); ajustar(); enviar({ t: 'hola', n: nombre }); }
@@ -234,7 +235,10 @@ function mensaje(m) {
     if (!m.jugando) { i.textContent = 'ESPERANDO A QUE EMPIECE LA PARTIDA…'; i.className = 'info'; }
     else {
       const b = m.bajas || [0, 0], tu = b[J], el = b[1 - J];
-      i.innerHTML = `BAJAS: <b style="color:var(--c)">TÚ ${tu}</b> · RIVAL ${el} · QUEDAN ${m.resto ?? m.malos} PTS`;
+      if (m.bomba) i.innerHTML = m.bomba.lado === J ? `💣 <b style="color:#ff4d6d">¡LA BOMBA ESTÁ EN TU CAMPO!</b> ${m.bomba.t} s` : `💣 En el campo del rival · ${m.bomba.t} s`;
+      else if (m.juego === 'nucleo') i.innerHTML = '⚡ TIRA EL NÚCLEO DEL RIVAL · PROTEGE EL TUYO';
+      else if (m.juego === 'defensa' && m.vivos) i.innerHTML = `TU BASE: <b style="color:var(--c)">${m.vivos[J]}</b> MALOS · RIVAL: ${m.vivos[1 - J]}`;
+      else i.innerHTML = `BAJAS: <b style="color:var(--c)">TÚ ${tu}</b> · RIVAL ${el} · QUEDAN ${m.resto ?? m.malos} PTS`;
       i.className = tu > el ? 'info' : 'info';
     }
     if (antes !== 'listo' && m.fase === 'listo') vib(25);
@@ -242,7 +246,7 @@ function mensaje(m) {
     if (m.poder) { const T = TIPOS[m.tipo] || TIPOS.n; pd.style.setProperty('--pc', T.color); $('poderTxt').textContent = T.poder; $('poderBoton').src = rutaImg('poder_' + (TIPOS[m.tipo] ? m.tipo : 'n')); pd.classList.add('ver'); }
     else pd.classList.remove('ver');
     $('ayudaPad').style.display = m.fase === 'volando' ? 'none' : '';
-    document.body.classList.toggle('defensa', m.juego === 'defensa' && !!m.jugando);
+    document.body.classList.toggle('defensa', !!m.lz && !!m.jugando);
     if (m.lz) { const listoAntes = laserE && laserE.a <= 0 && laserE.c >= 1; laserE = Object.assign({ t0: performance.now() }, m.lz); if (!listoAntes && laserE.a <= 0 && laserE.c >= 1) vib([30, 40, 30]); }
     $('ayudaPad').textContent = m.fase === 'espera' ? 'TURNO DE TU RIVAL… ESPERA' : 'ARRASTRA EL ROBOT HACIA ATRÁS Y SUELTA';
     if (antes === 'espera' && m.fase === 'listo') { aviso('¡TE TOCA!', '', COLOR[J]); vib([40, 40, 80]); }

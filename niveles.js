@@ -330,6 +330,8 @@ export function construir(nivel) {
     tabla(x, y, w, m = 'cr', h = 0.4) { P.push({ k: 'bloque', x, y: y + h / 2, w, h, m }); return y + h; },
     caja(x, y, s = 1, m = 'cr') { P.push({ k: 'bloque', x, y: y + s / 2, w: s, h: s, m }); return y + s; },
     muro(x, y, h, m = 'me') { P.push({ k: 'bloque', x, y: y + h / 2, w: 0.8, h, m }); return y + h; },
+    bomba(x, y, r = 0.85) { P.push({ k: 'bomba', x, y: y + r, r }); return y + 2 * r; },
+    energia(x, y) { P.push({ k: 'energia', x, y: y + 0.75, w: 0.9, h: 1.5 }); return y + 1.5; },
     rueda(x, y, r = 0.6, m = 'me') { P.push({ k: 'rueda', x, y: y + r, r, m }); return y + 2 * r; },
     marco(x, y, w = 3, h = 2.5, m = 'cr', doble = false) {
       b.poste(x - w / 2 + 0.2, y, h, m);
@@ -441,13 +443,13 @@ export function generarDefensa(ronda, semillaPartida) {
     montar(b) {
       const espejo = x => 2 * CENTRO_DUELO - x, bm = {};
       for (const k of Object.keys(b)) bm[k] = (x, ...resto) => { const y = b[k](x, ...resto); b[k](espejo(x), ...resto); return y; };
-      let n = 0; const m0 = bm.malo, j0 = bm.jefe;
-      bm.malo = (...a) => { n++; return m0(...a); }; bm.jefe = (...a) => { n++; return j0(...a); };
-      // la base: mismas estructuras que los niveles normales (torres, búnkeres, pirámides…), cantidad de malos al azar
-      montarGenerado(bm, azarSemilla(piezas), T, dif, false, { x0: DEFENSA.base[0], fin: DEFENSA.base[1] });
-      // mínimo entre 3 y 6 malos por base (al azar): los que falten, sueltos por el suelo de la base
-      const rr = azarSemilla(piezas + 7), minimo = 3 + Math.floor(rr() * 4);
-      for (let i = 0; n < minimo && i < 6; i++) bm.malo(DEFENSA.base[0] + 0.6 + rr() * (DEFENSA.base[1] - DEFENSA.base[0] - 1.2), 4 + i * 1.2);
+      // la base: mismas estructuras que los niveles normales (torres, búnkeres, pirámides…) y cantidad de malos al azar,
+      // pero entre 3 y 7: se prueban semillas hasta que salga una base así (nunca se sueltan malos sueltos, que rodarían)
+      const zona = { x0: DEFENSA.base[0], fin: DEFENSA.base[1] }, minimo = 3 + (piezas % 4);
+      const cuenta = sd => construir({ montar: bb => montarGenerado(bb, azarSemilla(sd), T, dif, false, zona) }).filter(q => q.k === 'malo').length;
+      let sd = piezas, mejor = -1;
+      for (let i = 0; i < 40; i++) { const k = piezas + i * 7919, c = cuenta(k); if (c >= minimo && c <= 7) { sd = k; break; } if (c <= 7 && c > mejor) { mejor = c; sd = k; } }
+      montarGenerado(bm, azarSemilla(sd), T, dif, false, zona);
       // obstáculos en medio (nunca con malos)
       const r = azarSemilla(obst), m = () => elige(r, { cr: 2, en: 1, me: 1 });
       const tipo = Math.floor(r() * 4);
@@ -455,6 +457,45 @@ export function generarDefensa(ronda, semillaPartida) {
       else if (tipo === 1) { const h = 2.5 + r() * 2.5; b.base(CENTRO_DUELO, 0, 1, h); b.tabla(CENTRO_DUELO, h, 4.4, m()); }
       else if (tipo === 2) { const x = 16.8 + r() * 1.2, h = 2.4 + r() * 3; bm.muro(x, 0, h, m()); }
       else { const x = 17 + r() * 0.6, y = bm.marco(x, 0, 2.2, 1.8, m()); bm.tabla(x, y, 2.2, m()); b.muro(CENTRO_DUELO, 0, 2 + r() * 2, m()); }
+    },
+  };
+}
+/* MODO BOMBA (2 jugadores): una bomba con cuenta atrás en medio; a golpes se empuja al campo del rival. */
+export function generarBomba(ronda, semillaPartida) {
+  const rnd = azarSemilla((semillaPartida * 4441 + ronda * 15013) >>> 0);
+  const mecha = 24 + Math.floor(rnd() * 9);                  // entre 24 y 32 segundos
+  const ped = 1.6 + rnd() * 1.6, tipo = Math.floor(rnd() * 3), m = () => elige(rnd, { cr: 3, en: 1 });
+  return {
+    nombre: 'BOMBA', duelo: true, bomba: true, ronda, mecha,
+    montar(b) {
+      const espejo = x => 2 * CENTRO_DUELO - x, bm = {};
+      for (const k of Object.keys(b)) bm[k] = (x, ...resto) => { const y = b[k](x, ...resto); b[k](espejo(x), ...resto); return y; };
+      b.base(CENTRO_DUELO, 0, 1.4, ped); b.bomba(CENTRO_DUELO, ped);
+      // obstáculos que se rompen (en espejo), para que la bomba se atasque y haya que despejar
+      if (tipo === 0) { bm.muro(14.5, 0, 1.6 + rnd(), m()); }
+      else if (tipo === 1) { const x = 13.6 + rnd() * 1.4, y = bm.marco(x, 0, 2.2, 1.6, m()); }
+      else { bm.caja(12.8 + rnd(), 0, 1, m()); bm.caja(15.6, 0, 1, m()); }
+    },
+  };
+}
+/* MODO NÚCLEO (2 jugadores): cada uno protege un núcleo de energía en su pedestal; gana quien tire el del rival. */
+export const NUCLEO = { x: 33.4 };
+export function generarNucleo(ronda, semillaPartida) {
+  const rnd = azarSemilla((semillaPartida * 7727 + ronda * 33461) >>> 0);
+  const ped = 2 + rnd() * 2.2, prot = Math.floor(rnd() * 4), m = () => elige(rnd, { cr: 2, en: 2, me: 1 });
+  return {
+    nombre: 'NÚCLEO', duelo: true, nucleo: true, ronda,
+    postes: [DEFENSA.honda, 2 * CENTRO_DUELO - DEFENSA.honda],
+    montar(b) {
+      const espejo = x => 2 * CENTRO_DUELO - x, bm = {};
+      for (const k of Object.keys(b)) bm[k] = (x, ...resto) => { const y = b[k](x, ...resto); b[k](espejo(x), ...resto); return y; };
+      bm.base(NUCLEO.x, 0, 1.4, ped); bm.energia(NUCLEO.x, ped);
+      // protección inicial al azar (también en espejo)
+      if (prot === 0) bm.muro(30.6, 0, ped + 1.2, m());
+      else if (prot === 1) { bm.poste(30.2, 0, ped + 0.6, m()); bm.poste(31.2, 0, ped + 0.6, m()); bm.tabla(30.7, ped + 0.6, 1.6, m()); }
+      else if (prot === 2) { let y = 0; for (let i = 0; i < 3; i++) y = bm.caja(30.8, y, 1, m()); }
+      else { const y = bm.marco(31, 0, 2.2, Math.max(1.6, ped - 0.2), m()); bm.caja(31, y, 0.9, m()); }
+      if (rnd() < 0.6) { const y = bm.marco(36.3, 0, 1.8, ped + 0.4, 'cr'); }   // y a veces algo detrás
     },
   };
 }
