@@ -370,6 +370,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     </div>
     <div class="modoInfo" data-m="duelo">
       <div class="modoIntro"><b>⚔️ MODO BATALLA:</b> un tirachinas a cada lado y los malos en medio, colocados en espejo para que los dos tengáis la misma dificultad. Los robots son infinitos y salen los mismos para los dos. Antes de empezar elegís cómo tirar: <b>por libre</b> (cada uno tira cuando quiere, a lo loco) o <b>por turnos</b> (uno y uno: solo se carga el tirachinas del que le toca, más ordenado). <b>Gana la ronda quien mate más malos</b>: cada malo vale 1 y el jefe 3, y el total de cada pantalla es siempre impar, así que nunca hay empate. Cada muerte es de quien le da el golpe final (también si cae por tu derrumbe o tu explosión); si se muere solo, de quien más vida le quitó. Arriba, en tu lado, se van juntando los malos que matas, como las fichas comidas en el ajedrez. Si uno ya no puede remontar, la ronda acaba antes. Gana la partida quien llegue antes a las victorias elegidas (3, 5, 10 o sin límite).</div>
+      <div class="modoIntro"><b>🤖 CONTRA EL BOT:</b> en todos los modos puedes jugar contra otra persona o contra el bot (en RIVAL). El bot es el jugador 2 y tiene tres niveles: <b>fácil</b> (tarda y falla bastante), <b>normal</b> y <b>difícil</b> (apunta casi perfecto, esquiva los obstáculos, usa los poderes en el momento justo y su láser reacciona a tus tiros). Contra el bot, el jugador 1 puede tirar desde cualquier parte de la pantalla.</div>
       <div class="modoIntro"><b>💣 MODO BOMBA:</b> en medio hay una bomba con cuenta atrás (se ve encima de ella). A golpes de robot la empujas hacia el campo del rival; cuando llega a cero explota y <b>pierde la ronda quien la tenga en su lado</b> (el centro de la pantalla marca la frontera). Al final el tic-tac se acelera: ¡cuidado con los últimos segundos!</div>
       <div class="modoIntro"><b>⚡ MODO NÚCLEO:</b> cada jugador tiene un núcleo de energía en un pedestal detrás de su tirachinas, con algo de protección al azar. <b>Gana quien tire primero el núcleo del rival</b> de su pedestal. Con el botón <b>BLOQUE</b> (se recarga cada 7 segundos; en el mando Y o LB/RB, y en el móvil su botón) cae un bloque del cielo delante de tu núcleo para protegerlo.</div>
       <div class="modoIntro"><b>🛡️ MODO DEFENSA:</b> cada jugador tiene su base de malos (torres y cantidad al azar, en espejo para que sea justo) detrás de su tirachinas, y puede haber obstáculos en medio. Tienes que destruir todos los malos del rival antes de que él destruya los tuyos; los malos aguantan varios golpes y se ve su vida en la barrita. Delante de tu base tienes un <b>láser</b> que se carga solo (unos 11 segundos): cuando el botón LÁSER se ilumine, púlsalo y la base queda cerrada 3 segundos; cualquier robot del rival que intente cruzarlo se desintegra. Úsalo cuando veas venir un tiro. En el móvil hay un botón de láser; con mando, botón Y o los gatillos de arriba (LB/RB).</div>
@@ -438,6 +439,9 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <div class="dQRj" data-j="0"><b style="color:#3cf08a">JUGADOR 1</b><div class="qr" id="qr0"></div><div class="cod" id="cod0">····</div><div class="est" id="est0">Preparando…</div></div>
       <div class="dQRj" data-j="1"><b style="color:#ffb347">JUGADOR 2</b><div class="qr" id="qr1"></div><div class="cod" id="cod1">····</div><div class="est" id="est1">Preparando…</div></div>
     </div>
+    <div class="dMeta"><span>RIVAL</span>
+      <button class="dm drv" data-r="humano" style="width:auto;padding:0 14px">👤 OTRO JUGADOR</button><button class="dm drv" data-r="bot" style="width:auto;padding:0 14px">🤖 BOT</button>
+      <span id="dBotNiv" style="display:none;gap:6px"><button class="dm dnb" data-n="facil" style="width:auto;padding:0 10px">FÁCIL</button><button class="dm dnb" data-n="normal" style="width:auto;padding:0 10px">NORMAL</button><button class="dm dnb" data-n="dificil" style="width:auto;padding:0 10px">DIFÍCIL</button></span></div>
     <div class="dMeta"><span>CÓMO TIRÁIS</span>
       <button class="dm dfo" data-f="libre" style="width:auto;padding:0 14px">POR LIBRE</button><button class="dm dfo" data-f="turnos" style="width:auto;padding:0 14px">POR TURNOS</button></div>
     <div class="dSub" id="dFormaTxt" style="margin:0 auto 4px;font-size:13px;color:#9fdcea"></div>
@@ -476,11 +480,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=55';
-import { Fisica } from './fisica.js?v=55';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=55';
-import * as cuenta from './cuenta.js?v=55';
-const VERSION = '55';
+import { Manos } from './manos.js?v=56';
+import { Fisica } from './fisica.js?v=56';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=56';
+import * as cuenta from './cuenta.js?v=56';
+const VERSION = '56';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -929,7 +933,7 @@ function terminar(gana) {
 
 // carteles de derrota (se elige uno al azar) y se precargan para que salgan al momento
 const CARTELES_PIERDE = ['cartel_pierde_robots', 'cartel_pierde_fallido'];
-setTimeout(() => precargarHQ([...CARTELES_PIERDE, 'candado', 'candado_jefe', 'corona', 'tirachinas_j2', 'copa_duelo', 'modo_local', 'modo_tele', 'modo_batalla', 'modo_defensa', 'modo_bomba', 'modo_nucleo', 'laser_abajo', 'laser_arriba']), 2500);
+setTimeout(() => precargarHQ([...CARTELES_PIERDE, 'candado', 'candado_jefe', 'corona', 'tirachinas_j2', 'copa_duelo', 'modo_local', 'modo_tele', 'modo_batalla', 'modo_defensa', 'modo_bomba', 'modo_nucleo', 'bomba', 'pedestal_nucleo', 'nucleo_j1', 'nucleo_j2', 'laser_abajo', 'laser_arriba']), 2500);
 function pantallaFin(r) {
   const cartel = $('finCartel');
   cartel.src = r.gana ? 'img/cartel_gana.webp?v=1' : rutaImg(CARTELES_PIERDE[Math.floor(Math.random() * CARTELES_PIERDE.length)]);
@@ -1139,7 +1143,7 @@ const COLOR_J = ['#3cf08a', '#ffb347'];
 const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
 const nuevoJug = i => ({ i, fase: 'listo', idx: 0, tipo: null, actual: null, t: 0, tiron: { x: 0, y: 0 }, ptr: null, ini: null,
   m: { ang: 35, pot: 0.75, armado: true, ult: -1, prev: {} }, remoto: null, nombre: 'JUGADOR ' + (i + 1) });
-const D = { modo: 'local', juego: 'batalla', forma: 'libre', turno: 0, meta: 5, semilla: 1, ronda: 0, pts: [0, 0], J: [nuevoJug(0), nuevoJug(1)], estadoRonda: 'jugando', bajas: [0, 0], vuelos: [] };
+const D = { modo: 'local', rival: 'humano', nivelBot: 'normal', juego: 'batalla', forma: 'libre', turno: 0, meta: 5, semilla: 1, ronda: 0, pts: [0, 0], J: [nuevoJug(0), nuevoJug(1)], estadoRonda: 'jugando', bajas: [0, 0], vuelos: [] };
 const adelantado = () => D.juego === 'defensa' || D.juego === 'nucleo';
 const offHonda = () => adelantado() ? DEFENSA.honda - HONDA.x : 0;   // en defensa los tirachinas se adelantan (la base va detrás)
 const hondaX = j => { const x = HONDA.x + offHonda(); return j ? 2 * CENTRO_DUELO - x : x; };
@@ -1155,6 +1159,8 @@ function empezarDuelo() {
   pantallaCompleta(); sonido.iniciar(); sonido.click();
   D.semilla = Math.floor(Math.random() * 1e9); D.ronda = 0; D.pts = [0, 0];
   for (const J of D.J) { J.nombre = J.remoto?.nombre || 'JUGADOR ' + (J.i + 1); }
+  D.bot = D.rival === 'bot' ? { t: 1.5, anim: null, objetivo: null, hab: 1 + Math.random() * 2 } : null;
+  if (D.bot) D.J[1].nombre = '🤖 BOT ' + NIV_BOT[D.nivelBot];
   $('dN0').textContent = D.J[0].nombre; $('dN1').textContent = D.J[1].nombre;
   $('dMeta').textContent = NOMBRE_JUEGO[D.juego] + (D.meta ? `A ${D.meta} VICTORIAS` : 'SIN LÍMITE') + (D.forma === 'turnos' ? ' · POR TURNOS' : '');
   nuevaRonda();
@@ -1179,7 +1185,11 @@ function nuevaRonda() {
     fis.cuerpos((b, u) => { if (u?.k === 'bomba') D.bomba = { b, t: N.mecha, max: N.mecha, tic: 0, x0: b.getPosition().x, y0: b.getPosition().y }; });
     D.bomba.ped = []; fis.cuerpos((b, u) => { if (u?.k === 'bloque' && Math.abs(b.getPosition().x - CENTRO_DUELO) < 0.1) D.bomba.ped.push(b); });
   }
-  if (D.juego === 'nucleo') { fis.cuerpos((b, u) => { if (u?.k === 'energia') { u.lado = b.getPosition().x < CENTRO_DUELO ? 0 : 1; D.cristal[u.lado] = b; } }); pintarLaser(); }
+  if (D.juego === 'nucleo') {
+    fis.cuerpos((b, u) => { if (u?.k === 'energia') { u.lado = b.getPosition().x < CENTRO_DUELO ? 0 : 1; D.cristal[u.lado] = b; } });
+    fis.cuerpos((b, u) => { if (u?.k === 'base' && [NUCLEO.x, 2 * CENTRO_DUELO - NUCLEO.x].some(x => Math.abs(b.getPosition().x - x) < 0.1)) { u.pedNucleo = true; } });
+    pintarLaser();
+  }
   if (def) { fis.cuerpos((b, u) => { if (u?.k === 'malo') { u.lado = b.getPosition().x < CENTRO_DUELO ? 0 : 1; u.mira = u.lado ? -1 : 1; } }); pintarLaser(); }
   else
   // los malos miran a los dos jugadores: la mitad a cada lado, al azar (si son impares, el que sobra, a un lado al azar)
@@ -1190,6 +1200,7 @@ function nuevaRonda() {
   particulas = []; rastroPrevio = []; sacudida = 0;
   for (const J of D.J) Object.assign(J, { fase: 'listo', idx: 0, actual: null, t: 0, tiron: { x: 0, y: 0 }, ptr: null, tipo: tiroDuelo(D.semilla, D.ronda, 0) });
   D.estadoRonda = 'jugando'; D.bajas = [0, 0]; D.vuelos = [];
+  if (D.bot) Object.assign(D.bot, { t: 2.8 + Math.random(), anim: null, objetivo: null });
   if (D.juego !== 'batalla') for (const J of D.J) J.tipo = tiroDuelo(D.semilla, D.ronda, 0);
   if (D.forma === 'turnos') { D.turno = (D.ronda + D.semilla) % 2; D.J[1 - D.turno].fase = 'espera'; setTimeout(avisoTurno, 2900); }
   for (const j of [0, 1]) { $('dB' + j).innerHTML = ''; $('dK' + j).textContent = '0'; }
@@ -1248,8 +1259,92 @@ function ponerTiron(J, dx, dy) {
   J.tiron = { x: dx, y: dy };
 }
 
+/* ===== BOT (jugador 2): apunta con física de tiro parabólico, comprueba que no haya nada en medio y usa poderes y habilidades ===== */
+const BOT_CFG = {
+  facil:   { espera: [2.6, 3.6], errA: 7, errV: 0.11, poder: 0.35, reflejo: 0.3, comprueba: false },
+  normal:  { espera: [1.7, 2.5], errA: 3.2, errV: 0.05, poder: 0.7, reflejo: 0.65, comprueba: true },
+  dificil: { espera: [1.0, 1.6], errA: 1.2, errV: 0.02, poder: 0.95, reflejo: 0.92, comprueba: true },
+};
+function objetivoBot() {
+  const lista = [];
+  if (D.juego === 'bomba') { const B = D.bomba; if (!B || B.b.__muerto) return null; const p = B.b.getPosition(); return { x: p.x + 0.7, y: p.y, cuerpo: B.b, bajo: true }; }
+  if (D.juego === 'nucleo') { const c = D.cristal[0]; if (!c || c.__muerto) return null; const p = c.getPosition(); return { x: p.x, y: p.y + 0.2, cuerpo: c }; }
+  fis.cuerpos((b, u) => { if (u?.k === 'malo' && !b.__muerto && (D.juego !== 'defensa' || u.lado === 0)) lista.push({ b, u }); });
+  if (!lista.length) return null;
+  // prefiere los que tienen menos vida y el jefe; con algo de azar para no tirar siempre al mismo
+  lista.sort((a, c) => (a.u.vida / (a.u.jefe ? 2 : 1)) - (c.u.vida / (c.u.jefe ? 2 : 1)));
+  const e = lista[Math.min(lista.length - 1, Math.floor(Math.random() * Math.min(3, lista.length)))], p = e.b.getPosition();
+  return { x: p.x, y: p.y, cuerpo: e.b };
+}
+// tirón para que el robot pase por (tx, ty) con un ángulo dado; null si no llega
+function tironPara(tx, ty, ang) {
+  const f = VMAX / MAX_TIRON, hx = hondaX(1);
+  let t = { x: 1.2, y: -0.8 };
+  for (let i = 0; i < 4; i++) {
+    const x0 = hx + t.x, y0 = HONDA.y + t.y, dx = x0 - tx, dy = ty - y0, c = Math.cos(ang), tg = Math.tan(ang);
+    const den = 2 * c * c * (dx * tg - dy); if (den <= 0 || dx <= 0) return null;
+    const v = Math.sqrt(10 * dx * dx / den); if (!isFinite(v) || v > VMAX * 0.98) return null;
+    t = { x: v * c / f, y: -v * Math.sin(ang) / f };
+  }
+  return t;
+}
+// ¿la trayectoria llega al objetivo sin chocar antes con otra cosa?
+function caminoLibre(t, obj) {
+  const f = VMAX / MAX_TIRON, vx = -t.x * f, vy = -t.y * f; let x = hondaX(1) + t.x, y = HONDA.y + t.y, libre = true;
+  for (let i = 1; i < 60 && libre; i++) {
+    const dt = 0.05, x2 = x + vx * dt, y2 = y + (vy - 10 * (i - 0.5) * dt) * dt;
+    if (Math.hypot(x2 - obj.x, y2 - obj.y) < 0.9) return true;
+    fis.mundo.rayCast(pl.Vec2(x, y), pl.Vec2(x2, y2), (fx, p, n, fr) => {
+      const b = fx.getBody(), u = b.getUserData();
+      if (!u || u.k === 'tiro' || u.k === 'pared' || b === obj.cuerpo) return -1;
+      libre = false; return 0;
+    });
+    x = x2; y = y2; if (y < 0) return false;
+  }
+  return libre;
+}
+function actualizarBot(dt) {
+  const B = D.bot, J = D.J[1], C = BOT_CFG[D.nivelBot] || BOT_CFG.normal;
+  if (!B || D.estadoRonda !== 'jugando') return;
+  // habilidades: láser cuando viene un tiro del rival; bloque cuando está cargado
+  if (D.juego === 'defensa' && J.laser?.c >= 1 && J.laser.a <= 0) {
+    for (const b of fis.tiros) { const u = b.getUserData(); if (b.__muerto || u.jug !== 0 || u.botVisto) continue;
+      const p = b.getPosition(), v = b.getLinearVelocity();
+      if (v.x > 0 && p.x > laserX(1) - 7 && p.x < laserX(1) - 1) { u.botVisto = true; if (Math.random() < C.reflejo) { activarLaser(J); break; } } }
+  }
+  if (D.juego === 'nucleo' && J.laser?.c >= 1) { B.hab -= dt; if (B.hab <= 0) { B.hab = 1 + Math.random() * 3; if (Math.random() < C.reflejo + 0.2) activarLaser(J); } }
+  // poder en vuelo, cerca del objetivo
+  if (J.fase === 'volando' && J.actual && !J.actual.getUserData().poderUsado && B.objetivo && !B.poderDecidido) {
+    const p = J.actual.getPosition(), d = Math.hypot(p.x - B.objetivo.x, p.y - B.objetivo.y), tipo = J.actual.getUserData().tipo;
+    const cuando = tipo === 't' ? 6 : tipo === 'v' ? 9 : tipo === 'b' ? 1.4 : 2.2;
+    if (d < cuando) { B.poderDecidido = true; if (Math.random() < C.poder) poderJ(J); }
+  }
+  // apuntando: el tirón se va estirando poco a poco (se ve en pantalla) y suelta
+  if (B.anim) {
+    B.anim.t += dt; const k = Math.min(1, B.anim.t / B.anim.dur), e = 1 - Math.pow(1 - k, 3);
+    if (J.fase !== 'apuntando') { B.anim = null; return; }
+    ponerTiron(J, B.anim.to.x * e, B.anim.to.y * e);
+    if (k >= 1) { B.anim = null; dispararJ(J); B.t = C.espera[0] + Math.random() * (C.espera[1] - C.espera[0]); }
+    return;
+  }
+  if (J.fase !== 'listo') return;
+  B.t -= dt; if (B.t > 0) return;
+  const obj = objetivoBot(); if (!obj) { B.t = 0.5; return; }
+  // prueba varios ángulos: primero rasos o altos según el modo, y se queda con el primero que llega limpio
+  const angs = obj.bajo ? [14, 20, 26, 32, 40, 48] : Math.random() < 0.5 ? [36, 30, 44, 52, 24, 60, 66] : [58, 64, 50, 44, 36, 70, 28];
+  let mejor = null;
+  for (const a of angs) { const t = tironPara(obj.x, obj.y, a * Math.PI / 180); if (!t) continue; if (!mejor) mejor = t; if (!C.comprueba || caminoLibre(t, obj)) { mejor = t; break; } }
+  if (!mejor) { B.t = 0.6; return; }
+  // error humano según la dificultad
+  const ea = (Math.random() - 0.5) * 2 * C.errA * Math.PI / 180, ev = 1 + (Math.random() - 0.5) * 2 * C.errV;
+  const L = Math.hypot(mejor.x, mejor.y) * ev, an = Math.atan2(mejor.y, mejor.x) + ea;
+  B.objetivo = obj; B.poderDecidido = false;
+  J.fase = 'apuntando'; J.m.ult = -1; J.tiron = { x: 0, y: 0 };
+  B.anim = { t: 0, dur: 0.55 + Math.random() * 0.3, to: { x: Math.cos(an) * L, y: Math.sin(an) * L } };
+}
 function actualizarDuelo(dt) {
   fis.paso(dt);
+  if (D.bot) actualizarBot(dt);
   for (const J of D.J) {
     if (J.fase !== 'volando') continue;
     J.t += dt;
@@ -1334,6 +1429,13 @@ function actualizarBomba(dt) {
 function dibujarEspeciales() {
   if (!fis) return;
   fis.cuerpos((b, u) => {
+    if (u?.pedNucleo) {
+      const im = imagenX('pedestal_nucleo'), p = b.getPosition(); if (!im.complete || !im.naturalWidth) return;
+      const H = (u.h + 0.55) * S, e = H / 1408 * (1086 / im.naturalWidth), W0 = im.naturalWidth * e, H0 = im.naturalHeight * e;
+      ctx.drawImage(im, X(p.x) - 542 / 1086 * W0, Y(0) - 1433 / 1448 * H0, W0, H0);
+    }
+  });
+  fis.cuerpos((b, u) => {
     if (!u || b.__muerto) return;
     const p = b.getPosition();
     if (u.k === 'bomba') {
@@ -1344,8 +1446,12 @@ function dibujarEspeciales() {
       ctx.rotate(-b.getAngle());
       const imB = BOMBA_IMG ? imagenX('bomba') : null;
       if (imB && imB.complete && imB.naturalWidth) {   // bomba dibujada (imagen): late en rojo al final
-        const d = r * 2.9; if (t < 5) { ctx.shadowColor = '#ff2d4d'; ctx.shadowBlur = 10 + 20 * lat; }
-        ctx.drawImage(imB, -d / 2, -d / 2 - r * 0.25, d, d); ctx.restore();
+        const e = r / 440 * (imB.naturalWidth / 1254 > 0 ? 1254 / imB.naturalWidth : 1), W0 = imB.naturalWidth * e, H0 = imB.naturalHeight * e;
+        if (t < 5) { ctx.shadowColor = '#ff2d4d'; ctx.shadowBlur = 10 + 20 * lat; }
+        ctx.drawImage(imB, -627 / 1254 * W0, -790 / 1254 * H0, W0, H0); ctx.restore();
+        // chispa de la mecha (en la punta de la mecha de la imagen)
+        if (Math.random() < 0.5) { const a = b.getAngle(), lx = (1010 - 627) / 440 * u.r, ly = (790 - 175) / 440 * u.r, c = Math.cos(a), s2 = Math.sin(a);
+          particulas.push({ k: 'chispa', x: p.x + lx * c - ly * s2, y: p.y + lx * s2 + ly * c, vx: (Math.random() - 0.5) * 3, vy: Math.random() * 3, vida: 0.35, max: 0.35, color: '#ffd84a', tam: 2 }); }
       } else {
       const cg = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r); cg.addColorStop(0, '#5c6680'); cg.addColorStop(1, '#141a28');
       ctx.fillStyle = cg; ctx.strokeStyle = '#05070c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke();
@@ -1364,6 +1470,14 @@ function dibujarEspeciales() {
       const col = COLOR_J[u.lado ?? 0], w = u.w * S, h = u.h * S;
       ctx.save(); ctx.translate(X(p.x), Y(p.y)); ctx.rotate(-b.getAngle());
       const pul = 0.6 + 0.4 * Math.sin(tiempo * 4 + (u.lado || 0));
+      const imN = imagenX(u.lado ? 'nucleo_j2' : 'nucleo_j1');
+      if (imN.complete && imN.naturalWidth) {
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, h * 1.1); g.addColorStop(0, hexA(col, 0.4 * pul)); g.addColorStop(1, hexA(col, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, h * 1.1, 0, 7); ctx.fill();
+        const e = h * 1.08 / 1417 * (1086 / imN.naturalWidth), W0 = imN.naturalWidth * e, H0 = imN.naturalHeight * e;
+        ctx.drawImage(imN, -542 / 1086 * W0, -726 / 1448 * H0, W0, H0); ctx.restore();
+        if (Math.random() < 0.15) particulas.push({ k: 'chispa', x: p.x + (Math.random() - 0.5) * u.w, y: p.y + u.h * 0.5, vx: 0, vy: 1.5, vida: 0.6, max: 0.6, color: col, tam: 2 });
+        return;
+      }
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, h * 1.1); g.addColorStop(0, hexA(col, 0.45 * pul)); g.addColorStop(1, hexA(col, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, h * 1.1, 0, 7); ctx.fill();
       // cristal hexagonal
       ctx.beginPath(); ctx.moveTo(0, -h / 2); ctx.lineTo(w / 2, -h * 0.22); ctx.lineTo(w / 2, h * 0.22); ctx.lineTo(0, h / 2); ctx.lineTo(-w / 2, h * 0.22); ctx.lineTo(-w / 2, -h * 0.22); ctx.closePath();
@@ -1505,7 +1619,7 @@ function emisorLaser(x, y, w, arriba, col, k, listo, on) {
   return arriba ? y + h * 0.9 : y - h * 0.9;
 }
 let LASER_IMG = true;
-let BOMBA_IMG = false;   // se pone a true cuando esté la imagen de la bomba
+let BOMBA_IMG = true;   // se pone a true cuando esté la imagen de la bomba
 // un malo muerto vuela hasta el lado de quien lo ha matado (como las fichas comidas en el ajedrez)
 function bajaDuelo(u, x, y) {
   const j = D.juego === 'defensa' && u.lado != null ? 1 - u.lado : u.asesino;   // en defensa, cada malo muerto es un punto del rival
@@ -1570,7 +1684,7 @@ function salirDuelo() {
 /* --- dedo o ratón: cada jugador en su mitad de la pantalla (vale multitáctil: los dos a la vez) --- */
 addEventListener('pointerdown', ev => {
   if (estado !== 'duelo' || (ev.target.closest && ev.target.closest('button, a, input, .pantalla, .cvent'))) return;
-  const J = D.J[ev.clientX < W / 2 ? 0 : 1];
+  const J = D.J[D.bot || ev.clientX < W / 2 ? 0 : 1];
   if (J.fase === 'listo' && D.estadoRonda === 'jugando') { J.fase = 'apuntando'; J.ptr = ev.pointerId; J.ini = [ev.clientX, ev.clientY]; J.tiron = { x: 0, y: 0 }; J.m.ult = -1; }
   else if (J.fase === 'volando') poderJ(J);
 });
@@ -1584,7 +1698,7 @@ addEventListener('pointerup', soltarPtr); addEventListener('pointercancel', solt
 /* --- mandos: el primero es del jugador 1 y el segundo del jugador 2 --- */
 function leerMandosDuelo(dt) {
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-  pads.slice(0, 2).forEach((g, k) => {
+  pads.slice(0, D.bot ? 1 : 2).forEach((g, k) => {
     const J = D.J[k], M = J.m;
     const B = i => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > 0.5));
     const ax = Math.abs(g.axes[0] || 0) > 0.25 ? g.axes[0] : 0, ay = Math.abs(g.axes[1] || 0) > 0.25 ? g.axes[1] : 0;
@@ -1715,7 +1829,7 @@ document.querySelectorAll('.dModo').forEach(b => b.onclick = () => {
   sonido.click(); D.modo = b.dataset.m;
   document.querySelectorAll('.dModo').forEach(x => x.classList.toggle('on', x === b));
   $('dQR').style.display = D.modo === 'tele' ? 'flex' : 'none';
-  if (D.modo === 'tele') { if (!('RTCPeerConnection' in window)) { aviso('Este navegador no permite conectar móviles'); return; } for (const j of [0, 1]) if (!D.J[j].remoto?.conectado) setTimeout(() => crearSala(j), j * 600); }
+  if (D.modo === 'tele') { if (!('RTCPeerConnection' in window)) { aviso('Este navegador no permite conectar móviles'); return; } for (const j of [0, 1]) if (!D.J[j].remoto?.conectado && !(j === 1 && D.rival === 'bot')) setTimeout(() => crearSala(j), j * 600); }
   else cerrarSalas();
 });
 // tipo de juego: batalla (malos en medio) o defensa (cada uno su base y su láser)
@@ -1728,17 +1842,31 @@ const JUEGO_TXT = {
 function ponerJuego(g) { D.juego = g; guardar('dueloJuego', g); document.querySelectorAll('.dJuego').forEach(x => x.classList.toggle('on', x.dataset.g === g)); $('dJuegoTxt').innerHTML = JUEGO_TXT[g]; }
 document.querySelectorAll('.dJuego').forEach(b => b.onclick = () => { sonido.click(); ponerJuego(b.dataset.g); });
 ponerJuego(cargar('dueloJuego', 'batalla'));
+// rival: otra persona o el bot (que siempre es el jugador 2)
+const NIV_BOT = { facil: 'FÁCIL', normal: 'NORMAL', dificil: 'DIFÍCIL' };
+function ponerRival(r) {
+  D.rival = r; guardar('dueloRival', r);
+  document.querySelectorAll('.drv').forEach(x => x.classList.toggle('on', x.dataset.r === r));
+  $('dBotNiv').style.display = r === 'bot' ? 'inline-flex' : 'none';
+  document.querySelector('.dQRj[data-j="1"]').style.display = r === 'bot' ? 'none' : '';
+  if (r === 'bot') cerrarSala(1); else if (D.modo === 'tele' && !D.J[1].remoto) setTimeout(() => crearSala(1), 300);
+}
+function ponerNivelBot(n) { D.nivelBot = n; guardar('dueloNivelBot', n); document.querySelectorAll('.dnb').forEach(x => x.classList.toggle('on', x.dataset.n === n)); }
+document.querySelectorAll('.drv').forEach(b => b.onclick = () => { sonido.click(); ponerRival(b.dataset.r); });
+document.querySelectorAll('.dnb').forEach(b => b.onclick = () => { sonido.click(); ponerNivelBot(b.dataset.n); });
+ponerNivelBot(cargar('dueloNivelBot', 'normal'));
 // por libre (cada uno tira cuando quiere) o por turnos (uno y uno: solo se carga el tirachinas del que le toca)
 const FORMA_TXT = { libre: 'Cada uno tira cuando quiere, a lo loco', turnos: 'Uno y uno: solo se carga el tirachinas del que le toca' };
 function ponerForma(f) { D.forma = f; guardar('dueloForma', f); document.querySelectorAll('.dfo').forEach(x => x.classList.toggle('on', x.dataset.f === f)); $('dFormaTxt').textContent = FORMA_TXT[f]; }
 document.querySelectorAll('.dfo').forEach(b => b.onclick = () => { sonido.click(); ponerForma(b.dataset.f); });
 ponerForma(cargar('dueloForma', 'libre'));
+ponerRival(cargar('dueloRival', 'humano'));
 document.querySelectorAll('.dm[data-v]').forEach(b => b.onclick = () => { sonido.click(); D.meta = +b.dataset.v; guardar('dueloMeta', D.meta); document.querySelectorAll('.dm[data-v]').forEach(x => x.classList.toggle('on', x === b)); });
 { const mg = cargar('dueloMeta', 5); D.meta = mg; document.querySelectorAll('.dm[data-v]').forEach(x => x.classList.toggle('on', +x.dataset.v === mg)); }
 $('bDuelo').onclick = () => { sonido.iniciar(); sonido.click(); mostrar('dueloCfg'); };
 $('bDueloVolver').onclick = () => { sonido.click(); cerrarSalas(); mostrar('menu'); };
 $('bDueloJugar').onclick = () => empezarDuelo();
-for (const j of [0, 1]) $('dL' + j).addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); activarLaser(D.J[j]); });
+for (const j of [0, 1]) $('dL' + j).addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); if (!(j === 1 && D.bot)) activarLaser(D.J[j]); });
 $('bRevancha').onclick = () => empezarDuelo();
 $('bDueloMenu').onclick = () => { sonido.click(); salirDuelo(); };
 $('bDMenu').onclick = () => { sonido.click(); finDuelo(); };
@@ -2104,6 +2232,7 @@ function dibujarJuego() {
 function dibujarPiezas() {
   if (fis) fis.cuerpos((b, u) => {
     if (!u || b.__muerto) return;
+    if (u.pedNucleo) { const im = imagenX('pedestal_nucleo'); if (im.complete && im.naturalWidth) return; }
     if (u.k === 'bloque') dibujarBloque(b, u);
     else if (u.k === 'malo') dibujarMalo(b, u);
     else if (u.k === 'nucleo') dibujarNucleo(b, u);

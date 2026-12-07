@@ -331,7 +331,7 @@ export function construir(nivel) {
     caja(x, y, s = 1, m = 'cr') { P.push({ k: 'bloque', x, y: y + s / 2, w: s, h: s, m }); return y + s; },
     muro(x, y, h, m = 'me') { P.push({ k: 'bloque', x, y: y + h / 2, w: 0.8, h, m }); return y + h; },
     bomba(x, y, r = 0.85) { P.push({ k: 'bomba', x, y: y + r, r }); return y + 2 * r; },
-    energia(x, y) { P.push({ k: 'energia', x, y: y + 0.75, w: 0.9, h: 1.5 }); return y + 1.5; },
+    energia(x, y) { P.push({ k: 'energia', x, y: y + 1, w: 1.1, h: 2 }); return y + 2; },
     rueda(x, y, r = 0.6, m = 'me') { P.push({ k: 'rueda', x, y: y + r, r, m }); return y + 2 * r; },
     marco(x, y, w = 3, h = 2.5, m = 'cr', doble = false) {
       b.poste(x - w / 2 + 0.2, y, h, m);
