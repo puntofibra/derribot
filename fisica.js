@@ -74,7 +74,7 @@ export class Fisica {
       ud = { k: 'bloque', m: p.m, r: p.r, vida: M.vida, pts: M.pts };
     } else if (p.k === 'malo') {
       b.createFixture(pl.Circle(p.r), { density: 0.8, friction: 0.7, restitution: 0.2 });
-      ud = { k: 'malo', r: p.r, jefe: !!p.jefe, vida: p.jefe ? 9 : 2.2, pts: p.jefe ? 15000 : 5000 };
+      ud = { k: 'malo', r: p.r, jefe: !!p.jefe, vida: p.jefe ? 13 : 3.4, pts: p.jefe ? 15000 : 5000 };
     } else if (p.k === 'nucleo') {
       b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 0.9, friction: 0.6 });
       ud = { k: 'nucleo', w: p.w, h: p.h, vida: 1.6, pts: 1000 };

@@ -1,0 +1,272 @@
+{
+ "0": {
+  "num": 1,
+  "nombre": "Despegue",
+  "estable": true,
+  "ok": true,
+  "n": 1,
+  "tiros": "nnn",
+  "antes": "nnn"
+ },
+ "1": {
+  "num": 2,
+  "nombre": "Dos torres",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "nvnn",
+  "antes": "nvn"
+ },
+ "2": {
+  "num": 3,
+  "nombre": "Rascacielos",
+  "estable": true,
+  "ok": true,
+  "n": 1,
+  "tiros": "tvn",
+  "antes": "tvn"
+ },
+ "3": {
+  "num": 4,
+  "nombre": "Primer contacto",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "vbt",
+  "antes": "vbtn"
+ },
+ "4": {
+  "num": 5,
+  "nombre": "Pirámide",
+  "estable": true,
+  "ok": true,
+  "n": 1,
+  "tiros": "tt",
+  "antes": "ttn"
+ },
+ "5": {
+  "num": 6,
+  "nombre": "Lluvia de cristal",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "tnt",
+  "antes": "tnt"
+ },
+ "6": {
+  "num": 7,
+  "nombre": "El puente",
+  "estable": true,
+  "ok": true,
+  "n": 3,
+  "tiros": "ntnn",
+  "antes": "ntn"
+ },
+ "7": {
+  "num": 8,
+  "nombre": "Núcleos",
+  "estable": true,
+  "ok": true,
+  "n": 3,
+  "tiros": "nbnn",
+  "antes": "nbn"
+ },
+ "8": {
+  "num": 9,
+  "nombre": "Gemelas",
+  "estable": true,
+  "ok": true,
+  "n": 1,
+  "tiros": "vv",
+  "antes": "vvnb"
+ },
+ "9": {
+  "num": 10,
+  "nombre": "El Rey Virus",
+  "estable": true,
+  "ok": true,
+  "n": 3,
+  "tiros": "nbtv",
+  "antes": "nbtv"
+ },
+ "10": {
+  "num": 11,
+  "nombre": "Corriente",
+  "estable": true,
+  "ok": true,
+  "n": 1,
+  "tiros": "nn",
+  "antes": "nnt"
+ },
+ "11": {
+  "num": 12,
+  "nombre": "Escalera",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "ttn",
+  "antes": "ttnv"
+ },
+ "12": {
+  "num": 13,
+  "nombre": "Fortaleza",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "nbt",
+  "antes": "nbtv"
+ },
+ "13": {
+  "num": 14,
+  "nombre": "Ruedas locas",
+  "estable": true,
+  "ok": true,
+  "n": 3,
+  "tiros": "nbtn",
+  "antes": "nbtnb"
+ },
+ "14": {
+  "num": 15,
+  "nombre": "Doble núcleo",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "nbv",
+  "antes": "nbvn"
+ },
+ "15": {
+  "num": 16,
+  "nombre": "Isla flotante",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "ttv",
+  "antes": "ttvb"
+ },
+ "16": {
+  "num": 17,
+  "nombre": "Muralla",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "vbt",
+  "antes": "vbtn"
+ },
+ "17": {
+  "num": 18,
+  "nombre": "Torre del vigía",
+  "estable": true,
+  "ok": true,
+  "n": 1,
+  "tiros": "nv",
+  "antes": "nvtb"
+ },
+ "18": {
+  "num": 19,
+  "nombre": "El castillo",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "tbv",
+  "antes": "tbvnt"
+ },
+ "19": {
+  "num": 20,
+  "nombre": "Rey Virus II",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "bvt",
+  "antes": "bvtbn"
+ },
+ "20": {
+  "num": 21,
+  "nombre": "Acero",
+  "estable": true,
+  "ok": true,
+  "n": 1,
+  "tiros": "bb",
+  "antes": "bbn"
+ },
+ "21": {
+  "num": 22,
+  "nombre": "Búnker",
+  "estable": true,
+  "ok": true,
+  "n": 1,
+  "tiros": "bb",
+  "antes": "bbvn"
+ },
+ "22": {
+  "num": 23,
+  "nombre": "Engranajes",
+  "estable": true,
+  "ok": true,
+  "n": 6,
+  "tiros": "nbtvnbn",
+  "antes": "nbtvnb"
+ },
+ "23": {
+  "num": 24,
+  "nombre": "Laberinto",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "vbb",
+  "antes": "vbbt"
+ },
+ "24": {
+  "num": 25,
+  "nombre": "Plataformas",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "tvb",
+  "antes": "tvbn"
+ },
+ "25": {
+  "num": 26,
+  "nombre": "Ciudadela",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "bvt",
+  "antes": "bvtbn"
+ },
+ "26": {
+  "num": 27,
+  "nombre": "Cámara acorazada",
+  "estable": true,
+  "ok": true,
+  "n": 1,
+  "tiros": "bb",
+  "antes": "bbtv"
+ },
+ "27": {
+  "num": 28,
+  "nombre": "Torres gemelas",
+  "estable": true,
+  "ok": true,
+  "n": 3,
+  "tiros": "vbvb",
+  "antes": "vbvbt"
+ },
+ "28": {
+  "num": 29,
+  "nombre": "Gran muralla",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "bvb",
+  "antes": "bvbtn"
+ },
+ "29": {
+  "num": 30,
+  "nombre": "Emperador Virus",
+  "estable": true,
+  "ok": true,
+  "n": 2,
+  "tiros": "bbv",
+  "antes": "bbvtbn"
+ }
+}

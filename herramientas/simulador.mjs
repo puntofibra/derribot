@@ -44,7 +44,7 @@ function resolver(nivel, maxTiros) {
     for (const ang of ANG) for (const L of LS) { const d = { tipo: tiros[i], ang, L }; cands.push({ d, m: jugar(nivel, [...disp, d]) }); }
     cands.sort((a, b) => a.m - b.m);
     let mejor = null, mejorS = 1e9;
-    for (const c of cands.slice(0, 4)) {
+    for (const c of cands.slice(0, 3)) {
       const vars = [[3, 0], [-3, 0], [0, 0.07], [0, -0.07]];
       let suma = c.m;
       for (const [da, dl] of vars) suma += jugar(nivel, [...disp, { tipo: c.d.tipo, ang: c.d.ang + da, L: Math.min(1, c.d.L + dl) }]);
@@ -58,21 +58,23 @@ function resolver(nivel, maxTiros) {
   return { ok: fin === 0, n: disp.length, disp };
 }
 
-const modo = process.argv[2];
-const out = process.argv[3];
+// holgura de tiros sobre los que necesita el simulador (juega como una persona buena, con ±3° de error)
+const holgura = num => num <= 3 ? 2 : num <= 80 ? 1 : 0;
+const modo = process.argv[2], out = process.argv[3];
 const res = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out)) : {};
-if (modo === 'mano') {
-  for (let i = 0; i < 30; i++) {
+const guarda = () => fs.writeFileSync(out, JSON.stringify(res, null, 1));
+if (modo.startsWith('mano')) {
+  const [d, h] = modo.slice(4).split('-').map(Number);
+  for (let i = d; i <= h; i++) {
     if (res[i]) continue;
-    const N = NIVELES[i], est = estable(N);
-    const orig = N.tiros; N.tiros = (orig + orig + orig).slice(0, 7);
-    const r = est ? resolver(N, 7) : { ok: false };
-    N.tiros = orig;
-    res[i] = { nombre: N.nombre, estable: est, ok: r.ok, n: r.n, tiros: orig.length, sec: (orig + orig + orig).slice(0, 7) };
-    fs.writeFileSync(out, JSON.stringify(res, null, 1)); console.log(i + 1, JSON.stringify(res[i]));
+    const N = NIVELES[i], est = estable(N), orig = N.tiros, sec = (orig + orig + orig).slice(0, 7);
+    N.tiros = sec; const r = est ? resolver(N, 7) : { ok: false }; N.tiros = orig;
+    const num = i + 1, n = r.ok ? r.n : 7;
+    res[i] = { num, nombre: N.nombre, estable: est, ok: r.ok, n, tiros: sec.slice(0, Math.max(2, Math.min(7, n + holgura(num)))), antes: orig };
+    guarda(); console.log(num, JSON.stringify(res[i]));
   }
-} else {
-  const [desde, hasta] = modo.split('-').map(Number);
+} else if (modo.startsWith('gen')) {
+  const [desde, hasta] = modo.slice(3).split('-').map(Number);
   for (let num = desde; num <= hasta; num++) {
     if (res[num]) continue;
     const tema = Math.floor((num - 31) / 10), dif = Math.min(1, 0.3 + (num - 31) / 70 * 0.7);
@@ -81,12 +83,11 @@ if (modo === 'mano') {
       const semilla = num * 1000 + k;
       const N = generarNivel(semilla, tema, dif, 7);
       if (!estable(N)) continue;
-      const r = resolver(N, 5);
+      const r = resolver(N, 6);
       if (!r.ok || r.n < minN) continue;
-      const holgura = num < 50 ? 2 : 1;
-      res[num] = [semilla, Math.min(6, r.n + holgura), N.nombre, r.n];
+      res[num] = [semilla, Math.min(6, r.n + holgura(num)), N.nombre, r.n];
       break;
     }
-    fs.writeFileSync(out, JSON.stringify(res, null, 1)); console.log(num, JSON.stringify(res[num]));
+    guarda(); console.log(num, JSON.stringify(res[num]));
   }
 }
