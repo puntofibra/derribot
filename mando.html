@@ -28,6 +28,16 @@ input:focus{border-color:var(--c)}
 /* mando */
 #pMando{justify-content:flex-start;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
 .barra{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bCerrar{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,90,110,.75);background:rgba(30,6,12,.85);color:#ff7a8c;font:900 22px/1 Orbitron,sans-serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(255,77,109,.35);padding:0}
+#confirma{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(1,3,10,.8);backdrop-filter:blur(3px)}
+#confirma.ver{display:grid}
+#confirma .caja{width:min(86vw,360px);padding:22px 18px;border-radius:20px;border:2px solid rgba(255,90,110,.6);background:rgba(6,10,22,.96);text-align:center;font-family:Orbitron;box-shadow:0 0 40px rgba(255,77,109,.25)}
+#confirma h2{margin:0 0 8px;font-size:20px;letter-spacing:.08em;color:#fff}
+#confirma p{margin:0 0 18px;color:#9fdcea;font:500 14px/1.4 Inter,system-ui,sans-serif}
+#confirma .fila2{display:flex;gap:10px}
+#confirma button{flex:1;padding:14px 8px;border-radius:14px;border:0;font:900 14px Orbitron,sans-serif;letter-spacing:.08em;cursor:pointer}
+#confirma .si{background:linear-gradient(180deg,#ff8a9b,#ff4d6d);color:#2a0008}
+#confirma .no{background:rgba(255,255,255,.1);color:#e9fbff;border:1px solid rgba(255,255,255,.25)}
 .marcador{font-family:Orbitron;font-weight:900;font-size:22px;letter-spacing:.04em}
 .marcador small{display:block;font-size:10px;letter-spacing:.2em;color:#9fdcea;font-weight:700}
 .info{font-family:Orbitron;font-size:12px;letter-spacing:.12em;color:#9fdcea;text-align:center;min-height:16px}
@@ -73,6 +83,7 @@ input:focus{border-color:var(--c)}
   <div class="barra">
     <div class="chapa" id="chapa2">JUGADOR</div>
     <div class="marcador"><small>MARCADOR</small><span id="marcador">0 — 0</span></div>
+    <button class="bCerrar" id="bCerrar" aria-label="Cerrar mando">✕</button>
   </div>
   <div class="info" id="info">ESPERANDO A QUE EMPIECE LA PARTIDA…</div>
   <div id="pad">
@@ -90,9 +101,14 @@ input:focus{border-color:var(--c)}
 </div>
 
 <div id="aviso"></div>
+<div id="confirma"><div class="caja">
+  <h2>¿CERRAR EL MANDO?</h2>
+  <p>Te desconectas de la tele y dejas de jugar.</p>
+  <div class="fila2"><button class="no" id="cNo">SEGUIR</button><button class="si" id="cSi">CERRAR</button></div>
+</div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=48';
+import { api } from './cuenta.js?v=49';
 const $ = id => document.getElementById(id);
 /* ===== imágenes pesadas: primero la versión ligera (sale al momento) y, si la buena llega a tiempo, se cambia sola.
    Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
@@ -165,8 +181,21 @@ function ponerColor() {
   const t = (nombre || 'JUGADOR ' + (J + 1)).toUpperCase();
   $('chapa').textContent = $('chapa2').textContent = t;
 }
+// cerrar el mando con la X (pide confirmación): avisa a la tele, corta la conexión y sale de pantalla completa
+let cerradoAMano = false;
+$('bCerrar').onclick = ev => { ev.stopPropagation(); vib(20); $('confirma').classList.add('ver'); };
+$('cNo').onclick = () => $('confirma').classList.remove('ver');
+$('confirma').onclick = ev => { if (ev.target.id === 'confirma') $('confirma').classList.remove('ver'); };
+$('cSi').onclick = () => {
+  cerradoAMano = true; $('confirma').classList.remove('ver');
+  enviar({ t: 'adios' });
+  setTimeout(() => { try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} }, 150);
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  ver('pFin'); $('finTitulo').textContent = 'MANDO CERRADO'; $('finNota').innerHTML = 'Ya puedes cerrar esta pestaña.<br>Para volver a jugar, escanea otra vez el QR de la tele.';
+  try { window.close(); } catch (e) {}
+};
 function abierto() { vib(60); ver('pMando'); ajustar(); enviar({ t: 'hola', n: nombre }); }
-function cerrado() { ver('pFin'); $('finTitulo').textContent = 'DESCONECTADO'; $('finNota').textContent = 'Se ha cortado la conexión con la tele. Vuelve a escanear el QR para seguir.'; }
+function cerrado() { if (cerradoAMano) return; ver('pFin'); $('finTitulo').textContent = 'DESCONECTADO'; $('finNota').textContent = 'Se ha cortado la conexión con la tele. Vuelve a escanear el QR para seguir.'; }
 function enviar(o) { try { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(o)); } catch (e) {} }
 function mensaje(m) {
   if (m.t === 'st') {
