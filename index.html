@@ -142,6 +142,30 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #dueloHud .dbot .ico{width:44px;height:44px}
 #dueloBanner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:22;pointer-events:none;opacity:0;transition:.35s cubic-bezier(.2,1.6,.4,1);text-align:center;font-family:Orbitron;font-weight:900;background:rgba(4,16,30,.88);border:2px solid #ffd84a;border-radius:22px;padding:18px 30px;box-shadow:0 0 40px rgba(255,216,74,.4);max-width:90vw}
 #dueloBanner.ver{opacity:1;transform:translate(-50%,-50%) scale(1)}
+/* marcador entre rondas */
+#dMarcador{position:fixed;inset:0;z-index:23;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(ellipse at center,rgba(4,10,24,.82),rgba(1,3,10,.94));backdrop-filter:blur(3px)}
+#dMarcador.ver{opacity:1}
+#dMarcador .dmC{text-align:center;font-family:Orbitron;font-weight:900;color:#fff}
+#dMarcador .dmTit{font-size:16px;letter-spacing:.3em;color:#9fdcea;opacity:0;transform:translateY(-14px);transition:.5s .15s}
+#dMarcador.ver .dmTit{opacity:1;transform:none}
+#dMarcador .dmFila{display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,70px);margin:18px 0}
+#dMarcador .dmJ{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:clamp(140px,22vw,280px);padding:18px 18px 16px;border-radius:24px;border:2px solid var(--jc);background:linear-gradient(180deg,color-mix(in srgb,var(--jc) 18%,rgba(4,12,26,.9)),rgba(4,12,26,.9));box-shadow:0 0 30px color-mix(in srgb,var(--jc) 30%,transparent);transition:.6s cubic-bezier(.2,1.4,.4,1)}
+#dMarcador .dmJ.izq{transform:translateX(-60vw)}#dMarcador .dmJ.der{transform:translateX(60vw)}
+#dMarcador.ver .dmJ{transform:none}
+#dMarcador .dmJ b{font-size:clamp(14px,1.8vw,20px);letter-spacing:.1em;color:var(--jc)}
+#dMarcador .dmP{font-size:clamp(60px,10vw,120px);line-height:1;text-shadow:0 0 24px var(--jc);display:inline-block}
+#dMarcador .dmP.sube{animation:dmSube .7s cubic-bezier(.2,1.8,.4,1)}
+@keyframes dmSube{0%{transform:scale(.4) rotate(-12deg);filter:brightness(3)}60%{transform:scale(1.35) rotate(4deg)}100%{transform:none}}
+#dMarcador .dmJ.gana{box-shadow:0 0 50px var(--jc),inset 0 0 30px color-mix(in srgb,var(--jc) 30%,transparent)}
+#dMarcador .pips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:240px}
+#dMarcador .pips i{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,var(--jc) 60%,transparent);background:rgba(255,255,255,.05);transition:.3s}
+#dMarcador .pips i.on{background:var(--jc);box-shadow:0 0 10px var(--jc);border-color:#fff}
+#dMarcador .pips i.nueva{animation:dmSube .7s cubic-bezier(.2,1.8,.4,1)}
+#dMarcador .dmVs{font-size:28px;color:#ffd84a;text-shadow:0 0 18px rgba(255,216,74,.6)}
+#dMarcador .dmLider{font-size:clamp(16px,2.2vw,24px);letter-spacing:.12em;min-height:30px;opacity:0;transform:scale(.7);transition:.4s cubic-bezier(.2,1.6,.4,1)}
+#dMarcador .dmLider.ver{opacity:1;transform:none}
+#dMarcador .dmCuenta{margin-top:16px;font-size:clamp(40px,7vw,80px);color:#ffd84a;min-height:1.2em;text-shadow:0 0 30px rgba(255,216,74,.6)}
+#dMarcador .dmCuenta.pulso{animation:dmSube .5s cubic-bezier(.2,1.8,.4,1)}
 #dueloBanner big{display:block;font-size:30px;letter-spacing:.06em}#dueloBanner small{display:block;font-size:14px;color:#bfe9f3;margin-top:6px;letter-spacing:.08em;font-family:Rajdhani,sans-serif;font-weight:700}
 @media (max-height:560px){.dModo{padding:8px}.dIco{height:40px!important}.dQRj .qr{width:120px;height:120px}.dSub{font-size:13px;margin:2px auto 6px}#dueloHud .dj span{font-size:28px}}
 .difs{display:grid;grid-template-columns:repeat(2,minmax(150px,240px));gap:12px;justify-content:center}
@@ -471,6 +495,16 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
   <div class="dbot"><button class="ico" id="bDSonido" title="Sonido"><img id="icoDSonido" src="img/ico_sonido.webp?v=1" alt=""></button><button class="ico" id="bDMenu" title="Terminar"><img src="img/ico_menu.webp?v=1" alt=""></button></div>
 </div>
 <div id="dueloBanner"></div>
+<div id="dMarcador"><div class="dmC">
+  <div class="dmTit" id="dmTit">FIN DE LA RONDA 1</div>
+  <div class="dmFila">
+    <div class="dmJ izq" id="dmJ0" style="--jc:#3cf08a"><b id="dmN0">JUGADOR 1</b><span class="dmP" id="dmP0">0</span><div class="pips" id="dmV0"></div></div>
+    <div class="dmVs">VS</div>
+    <div class="dmJ der" id="dmJ1" style="--jc:#ffb347"><b id="dmN1">JUGADOR 2</b><span class="dmP" id="dmP1">0</span><div class="pips" id="dmV1"></div></div>
+  </div>
+  <div class="dmLider" id="dmLider"></div>
+  <div class="dmCuenta" id="dmCuenta"></div>
+</div></div>
 <div id="cargando" class="pantalla ver"><div class="caja"><div class="anillo"></div><div id="cargaTxt">Cargando gráficos…</div></div></div>
 <div id="girar" class="pantalla"><div class="tel">📱</div><div>Gira el móvil para jugar en horizontal</div></div>
 <div id="aviso"></div>
@@ -480,11 +514,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=62';
-import { Fisica } from './fisica.js?v=62';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=62';
-import * as cuenta from './cuenta.js?v=62';
-const VERSION = '62';
+import { Manos } from './manos.js?v=63';
+import { Fisica } from './fisica.js?v=63';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=63';
+import * as cuenta from './cuenta.js?v=63';
+const VERSION = '63';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1661,10 +1695,54 @@ function finRonda(decidida, gDef, txtFin) {
   if (g != null) { sonido.ganar(); bannerDuelo(`¡${D.J[g].nombre} SE LLEVA LA RONDA!`, meta ? txtB + ' · ¡y gana la partida!' : txtB, COLOR_J[g], 2600); }
   else bannerDuelo('¡EMPATE EN BAJAS!', 'Nadie suma esta ronda', '#9fdcea', 2400);
   for (const J of D.J) mandar(J, { t: 'ronda', gana: g, pts: D.pts, bajas: D.bajas });
-  setTimeout(() => { if (estado !== 'duelo') return; if (meta) finDuelo(); else nuevaRonda(); }, 2900);
+  setTimeout(() => { if (estado !== 'duelo') return; if (meta) finDuelo(); else marcadorEntreRondas(g); }, 2600);
+}
+// marcador entre rondas: tarjetas que entran, el punto del ganador salta, quién va en cabeza y cuenta atrás 3, 2, 1
+function marcadorEntreRondas(g) {
+  const M = $('dMarcador'), antes = D.pts.slice(); if (g != null) antes[g]--;
+  $('dmTit').textContent = `FIN DE LA RONDA ${D.ronda}` + (D.meta ? ` · A ${D.meta} VICTORIAS` : '');
+  for (const j of [0, 1]) {
+    $('dmN' + j).textContent = D.J[j].nombre; $('dmP' + j).textContent = antes[j]; $('dmP' + j).classList.remove('sube'); $('dmJ' + j).classList.remove('gana');
+    const pv = $('dmV' + j); pv.innerHTML = D.meta ? Array.from({ length: D.meta }, (_, k) => `<i class="${k < antes[j] ? 'on' : ''}"></i>`).join('') : '';
+  }
+  $('dmLider').classList.remove('ver'); $('dmLider').textContent = ''; $('dmCuenta').textContent = '';
+  $('dueloBanner').classList.remove('ver');
+  M.classList.add('ver'); sonido.tono(220, 0.4, { tipo: 'sawtooth', f2: 660, vol: 0.06, filtro: 'lowpass', ff: 1600 });
+  for (const J of D.J) mandar(J, { t: 'marcador', pts: D.pts, ronda: D.ronda, meta: D.meta });
+  const T = (ms, f) => setTimeout(() => { if (estado === 'duelo') f(); }, ms);
+  // el punto del que gana la ronda
+  T(900, () => {
+    if (g == null) return;
+    const el = $('dmP' + g); el.textContent = D.pts[g]; void el.offsetWidth; el.classList.add('sube'); $('dmJ' + g).classList.add('gana');
+    const pip = $('dmV' + g).children[D.pts[g] - 1]; if (pip) { pip.classList.add('on', 'nueva'); }
+    sonido.ganar(); chispasPantalla(g);
+  });
+  // quién va ganando
+  T(1600, () => {
+    const [a, b] = D.pts, L = $('dmLider');
+    let txt, col = '#fff';
+    if (a === b) txt = `¡EMPATE A ${a}!`;
+    else { const l = a > b ? 0 : 1; col = COLOR_J[l]; txt = D.meta && D.pts[l] === D.meta - 1 ? `¡${D.J[l].nombre} A UNA VICTORIA DE GANAR!` : `VA EN CABEZA ${D.J[l].nombre}`; }
+    if (D.meta && a === D.meta - 1 && b === D.meta - 1) { txt = '¡RONDA DECISIVA!'; col = '#ff4d6d'; }
+    L.textContent = txt; L.style.color = col; L.classList.add('ver'); sonido.tono(880, 0.12, { tipo: 'triangle', vol: 0.08 });
+  });
+  // la siguiente pantalla se monta detrás (quieta) y cuenta atrás
+  T(2500, () => { nuevaRonda(); D.estadoRonda = 'cuenta'; $('dueloHud').classList.add('ver'); });
+  ['RONDA ' + (D.ronda + 1), '3', '2', '1', '¡YA!'].forEach((t, i) => T(2500 + i * 620, () => {
+    const c = $('dmCuenta'); c.textContent = t; c.classList.remove('pulso'); void c.offsetWidth; c.classList.add('pulso');
+    sonido.tono(t === '¡YA!' ? 1320 : i === 0 ? 523 : 660, t === '¡YA!' ? 0.35 : 0.12, { tipo: t === '¡YA!' ? 'sawtooth' : 'triangle', vol: 0.1, filtro: 'lowpass', ff: 3000 });
+  }));
+  T(2500 + 4 * 620 + 350, () => { M.classList.remove('ver'); D.estadoRonda = 'jugando'; if (D.forma === 'turnos') avisoTurno(); enviarEstadoMandos(); });
+}
+function chispasPantalla(g) {   // confeti de chispas del color del ganador en la tarjeta
+  const r = $('dmJ' + g).getBoundingClientRect(), c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight;
+  c.style.cssText = 'position:fixed;inset:0;z-index:24;pointer-events:none'; document.body.appendChild(c);
+  const k = c.getContext('2d'), P = Array.from({ length: 70 }, () => ({ x: r.left + r.width / 2, y: r.top + r.height * 0.45, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 12 - 2, v: 1 }));
+  let n = 0; const paso = () => { k.clearRect(0, 0, c.width, c.height); for (const p of P) { p.x += p.vx; p.y += p.vy; p.vy += 0.45; p.v -= 0.018; k.globalAlpha = Math.max(0, p.v); k.fillStyle = Math.random() < 0.3 ? '#fff' : COLOR_J[g]; k.fillRect(p.x, p.y, 4, 4); }
+    if (++n < 60) requestAnimationFrame(paso); else c.remove(); }; paso();
 }
 function finDuelo() {
-  estado = 'menu';
+  estado = 'menu'; $('dMarcador').classList.remove('ver');
   $('dueloHud').classList.remove('ver');
   const [a, b] = D.pts, g = a === b ? null : a > b ? 0 : 1;
   $('dfTitulo').textContent = g == null ? '¡EMPATE!' : `¡GANA ${D.J[g].nombre}!`;
@@ -1677,7 +1755,7 @@ function finDuelo() {
 }
 function salirDuelo() {
   estado = 'menu'; fase = 'listo'; tipoActual = null;
-  $('dueloHud').classList.remove('ver'); $('dueloBanner').classList.remove('ver');
+  $('dueloHud').classList.remove('ver'); $('dueloBanner').classList.remove('ver'); $('dMarcador').classList.remove('ver');
   cerrarSalas(); fis = null; particulas = []; refrescarMenu(); mostrar('menu');
 }
 

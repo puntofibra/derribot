@@ -149,10 +149,10 @@ body.defensa .bLaser{display:block}
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=62';
+import { api } from './cuenta.js?v=63';
 const $ = id => document.getElementById(id);
 // versión del mando: si hay una más nueva publicada, se recarga sola (solo antes de conectarse, nunca en mitad de una partida)
-const VERSION = '62';
+const VERSION = '63';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }), v = (await r.json()).v;
@@ -301,6 +301,9 @@ function mensaje(m) {
     if (m.gana === J) { aviso('¡RONDA PARA TI! 🏆', `${b[J]} — ${b[1 - J]} en bajas`, COLOR[J]); vib([80, 60, 160]); }
     else if (m.gana == null) aviso('¡EMPATE EN BAJAS!', 'Nadie suma');
     else { aviso('RONDA PARA TU RIVAL', `${b[J]} — ${b[1 - J]} en bajas · ¡a por la siguiente!`, '#9fdcea'); vib(200); }
+  } else if (m.t === 'marcador') {
+    const a = m.pts[J], b = m.pts[1 - J];
+    aviso(`MARCADOR ${a} — ${b}`, a > b ? '¡Vas ganando!' : a < b ? 'Vas perdiendo… ¡a remontar!' : '¡Empate!', a >= b ? COLOR[J] : '#9fdcea', 3200);
   } else if (m.t === 'fin') {
     $('pfTit').textContent = m.gana === J ? '¡HAS GANADO! 🏆' : m.gana == null ? '¡EMPATE!' : 'HA GANADO TU RIVAL';
     $('pfRes').textContent = `RESULTADO ${m.pts[J]} — ${m.pts[1 - J]}`;
