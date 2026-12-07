@@ -394,7 +394,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     </div>
     <div class="modoInfo" data-m="duelo">
       <div class="modoIntro"><b>⚔️ MODO BATALLA:</b> un tirachinas a cada lado y los enemigos en medio, colocados en espejo para que los dos tengáis la misma dificultad. Los robots son infinitos y salen los mismos para los dos. Antes de empezar elegís cómo tirar: <b>por libre</b> (cada uno tira cuando quiere, a lo loco) o <b>por turnos</b> (uno y uno: solo se carga el tirachinas del que le toca, más ordenado). <b>Gana la ronda quien elimine más enemigos</b>: cada enemigo vale 1 y el jefe 3, y el total de cada pantalla es siempre impar, así que nunca hay empate. Cada muerte es de quien le da el golpe final (también si cae por tu derrumbe o tu explosión); si le cae algo encima, es del último que le pegó. Arriba, en tu lado, se van juntando los enemigos que eliminas, como las fichas comidas en el ajedrez. Si uno ya no puede remontar, la ronda acaba antes. Gana la partida quien llegue antes a las victorias elegidas (3, 5, 10 o sin límite).</div>
-      <div class="modoIntro"><b>🤖 CONTRA EL BOT:</b> en todos los modos puedes jugar contra otra persona o contra el bot (en RIVAL). El bot es el jugador 2 y tiene tres niveles: <b>fácil</b> (tarda y falla bastante), <b>normal</b> y <b>difícil</b> (apunta casi perfecto, esquiva los obstáculos, usa los poderes en el momento justo y su láser reacciona a tus tiros). Contra el bot, el jugador 1 puede tirar desde cualquier parte de la pantalla.</div>
+      <div class="modoIntro"><b><img src="img/bot_lite.webp?v=1" alt="" style="height:1.5em;vertical-align:middle;margin-right:4px">CONTRA EL BOT:</b> en todos los modos puedes jugar contra otra persona o contra el bot (en RIVAL). El bot es el jugador 2 y tiene tres niveles: <b>fácil</b> (tarda y falla bastante), <b>normal</b> y <b>difícil</b> (apunta casi perfecto, esquiva los obstáculos, usa los poderes en el momento justo y su láser reacciona a tus tiros). Contra el bot, el jugador 1 puede tirar desde cualquier parte de la pantalla.</div>
       <div class="modoIntro"><b>💣 MODO BOMBA:</b> en medio hay una bomba con cuenta atrás (se ve encima de ella). A golpes de robot la empujas hacia el campo del rival; cuando llega a cero explota y <b>pierde la ronda quien la tenga en su lado</b> (el centro de la pantalla marca la frontera). Al final el tic-tac se acelera: ¡cuidado con los últimos segundos!</div>
       <div class="modoIntro"><b>⚡ MODO NÚCLEO:</b> cada jugador tiene 3 núcleos de energía en pedestales detrás de su tirachinas: dos bajos y uno alto, en posiciones al azar y cada uno con una protección distinta (tejado de metal, caja, escudo o jaula), que aguantan mucho. Un núcleo cae cuando baja de su pedestal y se apaga. <b>Gana quien tire primero los 3 núcleos del rival</b>. Con el botón <b>BLOQUE</b> (se recarga cada 7 segundos; en el mando Y o LB/RB, y en el móvil su botón) cae un bloque del cielo delante de tu núcleo para protegerlo.</div>
       <div class="modoIntro"><b>🛡️ MODO DEFENSA:</b> cada jugador tiene su base de enemigos (torres y cantidad al azar, en espejo para que sea justo) detrás de su tirachinas, y puede haber obstáculos en medio. Tienes que destruir todos los enemigos del rival antes de que él destruya los tuyos; los enemigos aguantan varios golpes y se ve su vida en la barrita. Delante de tu base tienes un <b>láser</b> que se carga solo (unos 11 segundos): cuando el botón LÁSER se ilumine, púlsalo y la base queda cerrada 3 segundos; cualquier robot del rival que intente cruzarlo se desintegra. Úsalo cuando veas venir un tiro. En el móvil hay un botón de láser; con mando, botón Y o los gatillos de arriba (LB/RB); en el ordenador, también el botón derecho del ratón (en tu mitad de la pantalla).</div>
@@ -464,7 +464,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <div class="dQRj" data-j="1"><b style="color:#ffb347">JUGADOR 2</b><div class="qr" id="qr1"></div><div class="cod" id="cod1">····</div><div class="est" id="est1">Preparando…</div></div>
     </div>
     <div class="dMeta"><span>RIVAL</span>
-      <button class="dm drv" data-r="humano" style="width:auto;padding:0 14px">👤 OTRO JUGADOR</button><button class="dm drv" data-r="bot" style="width:auto;padding:0 14px">🤖 BOT</button>
+      <button class="dm drv" data-r="humano" style="width:auto;padding:0 14px">👤 OTRO JUGADOR</button><button class="dm drv" data-r="bot" style="width:auto;padding:0 14px"><img src="img/bot_lite.webp?v=1" alt="" style="height:1.5em;vertical-align:middle;margin-right:4px">BOT</button>
       <span id="dBotNiv" style="display:none;gap:6px"><button class="dm dnb" data-n="facil" style="width:auto;padding:0 10px">FÁCIL</button><button class="dm dnb" data-n="normal" style="width:auto;padding:0 10px">NORMAL</button><button class="dm dnb" data-n="dificil" style="width:auto;padding:0 10px">DIFÍCIL</button></span></div>
     <div class="dMeta"><span>CÓMO TIRÁIS</span>
       <button class="dm dfo" data-f="libre" style="width:auto;padding:0 14px">POR LIBRE</button><button class="dm dfo" data-f="turnos" style="width:auto;padding:0 14px">POR TURNOS</button></div>
@@ -514,11 +514,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=66';
-import { Fisica } from './fisica.js?v=66';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=66';
-import * as cuenta from './cuenta.js?v=66';
-const VERSION = '66';
+import { Manos } from './manos.js?v=67';
+import { Fisica } from './fisica.js?v=67';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=67';
+import * as cuenta from './cuenta.js?v=67';
+const VERSION = '67';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1194,8 +1194,8 @@ function empezarDuelo() {
   D.semilla = Math.floor(Math.random() * 1e9); D.ronda = 0; D.pts = [0, 0];
   for (const J of D.J) { J.nombre = J.remoto?.nombre || 'JUGADOR ' + (J.i + 1); }
   D.bot = D.rival === 'bot' ? { t: 1.5, anim: null, objetivo: null, hab: 1 + Math.random() * 2 } : null;
-  if (D.bot) D.J[1].nombre = '🤖 BOT ' + NIV_BOT[D.nivelBot];
-  $('dN0').textContent = D.J[0].nombre; $('dN1').textContent = D.J[1].nombre;
+  if (D.bot) D.J[1].nombre = 'BOT ' + NIV_BOT[D.nivelBot];
+  $('dN0').textContent = D.J[0].nombre; $('dN1').innerHTML = (D.bot ? '<img src="img/bot_lite.webp?v=1" alt="" style="height:1.5em;vertical-align:middle;margin-right:4px">' : '') + D.J[1].nombre.replace(/</g, '&lt;');
   $('dMeta').textContent = NOMBRE_JUEGO[D.juego] + (D.meta ? `A ${D.meta} VICTORIAS` : 'SIN LÍMITE') + (D.forma === 'turnos' ? ' · POR TURNOS' : '');
   nuevaRonda();
   setTimeout(() => D.juego === 'defensa'
@@ -1715,7 +1715,7 @@ function marcadorEntreRondas(g) {
   const M = $('dMarcador'), antes = D.pts.slice(); if (g != null) antes[g]--;
   $('dmTit').textContent = `FIN DE LA RONDA ${D.ronda}` + (D.meta ? ` · A ${D.meta} VICTORIAS` : '');
   for (const j of [0, 1]) {
-    $('dmN' + j).textContent = D.J[j].nombre; $('dmP' + j).textContent = antes[j]; $('dmP' + j).classList.remove('sube'); $('dmJ' + j).classList.remove('gana');
+    $('dmN' + j).innerHTML = (j === 1 && D.bot ? '<img src="img/bot_lite.webp?v=1" alt="" style="height:1.5em;vertical-align:middle;margin-right:4px">' : '') + D.J[j].nombre.replace(/</g, '&lt;'); $('dmP' + j).textContent = antes[j]; $('dmP' + j).classList.remove('sube'); $('dmJ' + j).classList.remove('gana');
     const pv = $('dmV' + j); pv.innerHTML = D.meta ? Array.from({ length: D.meta }, (_, k) => `<i class="${k < antes[j] ? 'on' : ''}"></i>`).join('') : '';
   }
   $('dmLider').classList.remove('ver'); $('dmLider').textContent = ''; $('dmCuenta').textContent = '';
@@ -1934,7 +1934,9 @@ function dibujarHondaJ(J) {
   ctx.restore();
   // nombre encima de su tirachinas
   ctx.save(); ctx.font = '900 14px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = COLOR_J[j]; ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
-  ctx.fillText(J.nombre + (J.remoto?.conectado ? ' 📱' : ''), X(hondaX(j)), Y(5.4)); ctx.restore();
+  ctx.fillText(J.nombre + (J.remoto?.conectado ? ' 📱' : ''), X(hondaX(j)), Y(5.4));
+  if (j === 1 && D.bot) { const im = imagenX('bot'), w = ctx.measureText(J.nombre).width; if (im.complete && im.naturalWidth) ctx.drawImage(im, X(hondaX(j)) - w / 2 - 30, Y(5.4) - 21, 26, 26); }
+  ctx.restore();
 }
 
 /* --- pantalla de configuración --- */
