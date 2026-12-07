@@ -26,8 +26,8 @@ export class Fisica {
     const fp = { friction: 0.2, restitution: 0.7, filterCategoryBits: CAT_PARED, filterMaskBits: CAT_MALO };
     pared.createFixture(pl.Edge(pl.Vec2(1, 0), pl.Vec2(1, 60)), fp);
     pared.createFixture(pl.Edge(pl.Vec2(38, 0), pl.Vec2(38, 60)), fp);
-    pared.createFixture(pl.Box(0.28, 1.85, pl.Vec2(6.4, 1.85), 0), Object.assign({}, fp, { restitution: 0.6 }));
-    if (nivel.duelo) pared.createFixture(pl.Box(0.28, 1.85, pl.Vec2(39 - 6.4, 1.85), 0), Object.assign({}, fp, { restitution: 0.6 }));   // segundo tirachinas
+    for (const px of nivel.postes || (nivel.duelo ? [6.4, 39 - 6.4] : [6.4]))   // en 2 jugadores, uno por tirachinas
+      pared.createFixture(pl.Box(0.28, 1.85, pl.Vec2(px, 1.85), 0), Object.assign({}, fp, { restitution: 0.6 }));
     pared.setUserData({ k: 'pared' });
 
     this.duelo = !!nivel.duelo;   // 2 jugadores: malos mucho más duros (5-7 golpes buenos)

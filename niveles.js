@@ -423,6 +423,41 @@ export function generarDuelo(ronda, semillaPartida) {
     },
   };
 }
+/*
+ * MODO DEFENSA (2 jugadores): cada uno defiende su base, detrás de su tirachinas, y ataca la del rival.
+ * Se genera la base del jugador 2 (a la derecha, de x = 29,2 a 37,2) y se copia en espejo para el 1.
+ * En medio puede haber obstáculos sin malos (también en espejo).
+ */
+export const DEFENSA = { honda: 13.6, laser: 10.4, base: [29.6, 37.4] };
+export function generarDefensa(ronda, semillaPartida) {
+  const semilla = (semillaPartida * 6151 + ronda * 92821) >>> 0;
+  const rnd = azarSemilla(semilla);
+  const T = TEMAS[(ronda - 1) % TEMAS.length];
+  const dif = Math.min(1, 0.3 + ronda * 0.06);
+  const piezas = rnd() * 1e9 | 0, obst = rnd() * 1e9 | 0;
+  return {
+    nombre: 'DEFENSA', duelo: true, defensa: true, ronda, dif,
+    postes: [DEFENSA.honda, 2 * CENTRO_DUELO - DEFENSA.honda],
+    montar(b) {
+      const espejo = x => 2 * CENTRO_DUELO - x, bm = {};
+      for (const k of Object.keys(b)) bm[k] = (x, ...resto) => { const y = b[k](x, ...resto); b[k](espejo(x), ...resto); return y; };
+      let n = 0; const m0 = bm.malo, j0 = bm.jefe;
+      bm.malo = (...a) => { n++; return m0(...a); }; bm.jefe = (...a) => { n++; return j0(...a); };
+      // la base: mismas estructuras que los niveles normales (torres, búnkeres, pirámides…), cantidad de malos al azar
+      montarGenerado(bm, azarSemilla(piezas), T, dif, false, { x0: DEFENSA.base[0], fin: DEFENSA.base[1] });
+      // mínimo entre 3 y 6 malos por base (al azar): los que falten, sueltos por el suelo de la base
+      const rr = azarSemilla(piezas + 7), minimo = 3 + Math.floor(rr() * 4);
+      for (let i = 0; n < minimo && i < 6; i++) bm.malo(DEFENSA.base[0] + 0.6 + rr() * (DEFENSA.base[1] - DEFENSA.base[0] - 1.2), 4 + i * 1.2);
+      // obstáculos en medio (nunca con malos)
+      const r = azarSemilla(obst), m = () => elige(r, { cr: 2, en: 1, me: 1 });
+      const tipo = Math.floor(r() * 4);
+      if (tipo === 0) { const h = 3 + r() * 3; b.muro(CENTRO_DUELO, 0, h, m()); }
+      else if (tipo === 1) { const h = 2.5 + r() * 2.5; b.base(CENTRO_DUELO, 0, 1, h); b.tabla(CENTRO_DUELO, h, 4.4, m()); }
+      else if (tipo === 2) { const x = 16.8 + r() * 1.2, h = 2.4 + r() * 3; bm.muro(x, 0, h, m()); }
+      else { const x = 17 + r() * 0.6, y = bm.marco(x, 0, 2.2, 1.8, m()); bm.tabla(x, y, 2.2, m()); b.muro(CENTRO_DUELO, 0, 2 + r() * 2, m()); }
+    },
+  };
+}
 // robots que salen en el modo 2 jugadores: la misma secuencia infinita para los dos
 export function tiroDuelo(semillaPartida, ronda, k) {
   const rnd = azarSemilla((semillaPartida * 31 + ronda * 977 + Math.floor(k / 4) * 13) >>> 0);

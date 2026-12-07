@@ -29,6 +29,13 @@ input:focus{border-color:var(--c)}
 #pMando{justify-content:flex-start;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
 .barra{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bCerrar{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,90,110,.75);background:rgba(30,6,12,.85);color:#ff7a8c;font:900 22px/1 Orbitron,sans-serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(255,77,109,.35);padding:0}
+.bLaser{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:6;width:92px;height:92px;border-radius:50%;border:0;padding:0;display:none;cursor:pointer;
+  background:conic-gradient(var(--c) calc(var(--k,0)*1turn),rgba(255,255,255,.12) 0);box-shadow:0 0 20px rgba(0,0,0,.7)}
+.bLaser i{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#24324a,#070c18);display:grid;place-items:center;font:900 13px/1.15 Orbitron,sans-serif;letter-spacing:.06em;color:#9fb3c8;font-style:normal}
+.bLaser.listo i{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 60%,color-mix(in srgb,var(--c) 50%,#000));color:#03140a;animation:latidoL .7s ease-in-out infinite}
+.bLaser.activo i{background:#fff;color:#03140a}
+@keyframes latidoL{50%{transform:scale(1.08)}}
+body.defensa .bLaser{display:block}
 #confirma{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(1,3,10,.8);backdrop-filter:blur(3px)}
 #confirma.ver{display:grid}
 #confirma .caja{width:min(86vw,360px);padding:22px 18px;border-radius:20px;border:2px solid rgba(255,90,110,.6);background:rgba(6,10,22,.96);text-align:center;font-family:Orbitron;box-shadow:0 0 40px rgba(255,77,109,.25)}
@@ -101,6 +108,7 @@ input:focus{border-color:var(--c)}
 </div>
 
 <div id="aviso"></div>
+<button class="bLaser" id="bLaser"><i id="bLaserTxt">LÁSER</i></button>
 <div id="confirma"><div class="caja">
   <h2>¿CERRAR EL MANDO?</h2>
   <p>Te desconectas de la tele y dejas de jugar.</p>
@@ -108,7 +116,7 @@ input:focus{border-color:var(--c)}
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=49';
+import { api } from './cuenta.js?v=50';
 const $ = id => document.getElementById(id);
 /* ===== imágenes pesadas: primero la versión ligera (sale al momento) y, si la buena llega a tiempo, se cambia sola.
    Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
@@ -137,6 +145,7 @@ const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.
 const COLOR = ['#3cf08a', '#ffb347'];
 const TIPOS = { n: { nombre: 'LUCAS', color: '#7ff2ff', poder: 'GOLPE FUERTE' }, t: { nombre: 'TRIPLE', color: '#ffd84a', poder: 'SE DIVIDE EN 3' },
   b: { nombre: 'BOMBA', color: '#ff4d6d', poder: 'EXPLOTA' }, v: { nombre: 'TURBO', color: '#b6ff3d', poder: 'ACELERÓN' } };
+let laserE = null;   // láser del modo defensa (carga y tiempo encendido, se anima aquí entre mensajes)
 let pc = null, dc = null, J = 0, est = { fase: 'listo', tipo: 'n', poder: false, pts: [0, 0] }, nombre = '';
 const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 const ver = id => document.querySelectorAll('.pant').forEach(p => p.classList.toggle('ver', p.id === id));
@@ -194,6 +203,20 @@ $('cSi').onclick = () => {
   ver('pFin'); $('finTitulo').textContent = 'MANDO CERRADO'; $('finNota').innerHTML = 'Ya puedes cerrar esta pestaña.<br>Para volver a jugar, escanea otra vez el QR de la tele.';
   try { window.close(); } catch (e) {}
 };
+$('bLaser').addEventListener('pointerdown', ev => {
+  ev.preventDefault(); ev.stopPropagation();
+  if (!laserE || laserE.a > 0 || laserCarga() < 1) { vib(15); return; }
+  enviar({ t: 'laserE' }); vib([60, 30, 120]); laserE.a = laserE.dura; laserE.c = 0; laserE.t0 = performance.now();
+});
+const laserCarga = () => { if (!laserE) return 0; const dt = (performance.now() - laserE.t0) / 1000; return laserE.a > 0 ? 0 : Math.min(1, laserE.c + dt / laserE.carga); };
+function pintarBotonLaser() {
+  if (!laserE || !document.body.classList.contains('defensa')) return;
+  const dt = (performance.now() - laserE.t0) / 1000, on = laserE.a - dt > 0, c = laserCarga(), b = $('bLaser');
+  b.style.setProperty('--k', on ? (laserE.a - dt) / laserE.dura : c);
+  b.classList.toggle('activo', on); b.classList.toggle('listo', !on && c >= 1);
+  $('bLaserTxt').innerHTML = on ? 'LÁSER<br>ON' : c >= 1 ? 'LÁSER<br>¡YA!' : 'LÁSER<br>' + Math.floor(c * 100) + '%';
+}
+setInterval(pintarBotonLaser, 100);
 function abierto() { vib(60); ver('pMando'); ajustar(); enviar({ t: 'hola', n: nombre }); }
 function cerrado() { if (cerradoAMano) return; ver('pFin'); $('finTitulo').textContent = 'DESCONECTADO'; $('finNota').textContent = 'Se ha cortado la conexión con la tele. Vuelve a escanear el QR para seguir.'; }
 function enviar(o) { try { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(o)); } catch (e) {} }
@@ -214,6 +237,8 @@ function mensaje(m) {
     if (m.poder) { const T = TIPOS[m.tipo] || TIPOS.n; pd.style.setProperty('--pc', T.color); $('poderTxt').textContent = T.poder; $('poderBoton').src = rutaImg('poder_' + (TIPOS[m.tipo] ? m.tipo : 'n')); pd.classList.add('ver'); }
     else pd.classList.remove('ver');
     $('ayudaPad').style.display = m.fase === 'volando' ? 'none' : '';
+    document.body.classList.toggle('defensa', m.juego === 'defensa' && !!m.jugando);
+    if (m.lz) { const listoAntes = laserE && laserE.a <= 0 && laserE.c >= 1; laserE = Object.assign({ t0: performance.now() }, m.lz); if (!listoAntes && laserE.a <= 0 && laserE.c >= 1) vib([30, 40, 30]); }
     $('ayudaPad').textContent = m.fase === 'espera' ? 'TURNO DE TU RIVAL… ESPERA' : 'ARRASTRA EL ROBOT HACIA ATRÁS Y SUELTA';
     if (antes === 'espera' && m.fase === 'listo') { aviso('¡TE TOCA!', '', COLOR[J]); vib([40, 40, 80]); }
   } else if (m.t === 'ronda') {
