@@ -331,7 +331,7 @@ export function construir(nivel) {
     caja(x, y, s = 1, m = 'cr') { P.push({ k: 'bloque', x, y: y + s / 2, w: s, h: s, m }); return y + s; },
     muro(x, y, h, m = 'me') { P.push({ k: 'bloque', x, y: y + h / 2, w: 0.8, h, m }); return y + h; },
     bomba(x, y, r = 0.85) { P.push({ k: 'bomba', x, y: y + r, r }); return y + 2 * r; },
-    energia(x, y) { P.push({ k: 'energia', x, y: y + 1, w: 1.1, h: 2 }); return y + 2; },
+    energia(x, y, w = 1.1, h = 2) { P.push({ k: 'energia', x, y: y + h / 2, w, h }); return y + h; },
     rueda(x, y, r = 0.6, m = 'me') { P.push({ k: 'rueda', x, y: y + r, r, m }); return y + 2 * r; },
     marco(x, y, w = 3, h = 2.5, m = 'cr', doble = false) {
       b.poste(x - w / 2 + 0.2, y, h, m);
@@ -480,30 +480,38 @@ export function generarBomba(ronda, semillaPartida) {
     },
   };
 }
-/* MODO NÚCLEO (2 jugadores): cada uno protege un núcleo de energía en su pedestal; gana quien tire el del rival. */
-export const NUCLEO = { x: 33.4 };
+/* MODO NÚCLEO (2 jugadores): cada uno protege TRES núcleos de energía (dos bajos y uno alto, en posiciones al azar),
+   cada uno con una protección distinta al azar; gana quien tire antes los tres del rival. */
+export const NUCLEO = { huecos: [30.1, 33.1, 36.1] };
 export function generarNucleo(ronda, semillaPartida) {
   const rnd = azarSemilla((semillaPartida * 7727 + ronda * 33461) >>> 0);
-  const ped = 2 + rnd() * 2.2, prot = Math.floor(rnd() * 4), m = () => elige(rnd, { cr: 2, en: 2, me: 1 });
+  const alto = Math.floor(rnd() * 3);                                  // cuál de los tres va en alto
+  const estilos = [0, 1, 2, 3].sort(() => rnd() - 0.5);
+  const nucleos = NUCLEO.huecos.map((x, i) => ({ x: x + (rnd() - 0.5) * 0.3, ped: i === alto ? 3.2 + rnd() * 1 : 0.7 + rnd() * 0.9, estilo: i === alto ? (rnd() < 0.5 ? 0 : 2) : estilos[i] }));
+  const frente = Math.floor(rnd() * 3), m = () => elige(rnd, { cr: 1, en: 2, me: 2 });
   return {
-    nombre: 'NÚCLEO', duelo: true, nucleo: true, ronda,
+    nombre: 'NÚCLEO', duelo: true, nucleo: true, ronda, nucleos,
     postes: [DEFENSA.honda, 2 * CENTRO_DUELO - DEFENSA.honda],
     montar(b) {
       const espejo = x => 2 * CENTRO_DUELO - x, bm = {};
       for (const k of Object.keys(b)) bm[k] = (x, ...resto) => { const y = b[k](x, ...resto); b[k](espejo(x), ...resto); return y; };
-      bm.base(NUCLEO.x, 0, 1.8, ped); bm.energia(NUCLEO.x, ped);
-      const techo = ped + 2.5;
-      // SIEMPRE: tejado de metal encima del núcleo (sobre dos columnas) y muro delante
-      bm.poste(NUCLEO.x - 1.35, 0, techo, 'me', 0.5); bm.poste(NUCLEO.x + 1.35, 0, techo, 'me', 0.5);
-      bm.tabla(NUCLEO.x, techo, 3.6, 'me', 0.5);
-      bm.muro(30.4, 0, techo - 0.6, 'me');
-      // y una segunda línea al azar (también en espejo)
-      if (prot === 0) { bm.muro(29.3, 0, ped + 1, m()); }
-      else if (prot === 1) { let y = 0; for (let i = 0; i < 3; i++) y = bm.caja(29.4, y, 1, m()); }
-      else if (prot === 2) { const y = bm.marco(29.2, 0, 1.8, 2.2, m()); bm.caja(29.2, y, 0.9, m()); }
-      else { bm.poste(28.9, 0, 3.2, m()); bm.poste(29.8, 0, 3.2, m()); bm.tabla(29.35, 3.2, 1.6, m()); }
-      // encima del tejado, algo que absorba los tiros bombeados
-      if (rnd() < 0.7) bm.caja(NUCLEO.x + (rnd() - 0.5), techo + 0.5, 1, rnd() < 0.5 ? 'en' : 'cr');
+      for (const N of nucleos) {
+        const { x, ped } = N, top = ped + 1.6;
+        bm.base(x, 0, 1.2, ped); bm.energia(x, ped, 0.9, 1.6);
+        if (N.estilo === 0) {          // tejado de metal sobre dos columnas
+          bm.poste(x - 1.25, 0, top + 0.6, 'me', 0.45); bm.poste(x + 1.25, 0, top + 0.6, 'me', 0.45); bm.tabla(x, top + 0.6, 3, 'me', 0.45);
+        } else if (N.estilo === 1) {   // caja: paredes de energía a los lados, tapa y algo encima
+          bm.muro(x - 1.1, 0, top + 0.5, 'en'); bm.muro(x + 1.1, 0, top + 0.5, 'en'); const y = bm.tabla(x, top + 0.5, 3, 'en', 0.45); bm.caja(x, y, 0.9, 'cr');
+        } else if (N.estilo === 2) {   // escudo: muro alto delante y visera hacia atrás
+          bm.muro(x - 1.15, 0, top + 1, 'me'); bm.poste(x + 1.2, 0, top + 0.6, 'en', 0.4); bm.tabla(x, top + 1, 2.9, 'me', 0.4);
+        } else {                        // jaula: marco de metal desde el suelo con caja encima
+          const y = bm.marco(x, 0, 2.7, top + 0.5, 'me'); bm.caja(x, y, 1, 'en');
+        }
+      }
+      // primera línea delante de toda la base (al azar)
+      if (frente === 0) bm.muro(28.1, 0, 2.2 + rnd(), m());
+      else if (frente === 1) { let y = 0; for (let i = 0; i < 2; i++) y = bm.caja(28.2, y, 1, m()); }
+      else bm.poste(28.1, 0, 2.6, m(), 0.5);
     },
   };
 }

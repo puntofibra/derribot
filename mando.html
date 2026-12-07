@@ -150,10 +150,10 @@ body.defensa .bLaser{display:block}
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=64';
+import { api } from './cuenta.js?v=65';
 const $ = id => document.getElementById(id);
 // versión del mando: si hay una más nueva publicada, se recarga sola (solo antes de conectarse, nunca en mitad de una partida)
-const VERSION = '64';
+const VERSION = '65';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }), v = (await r.json()).v;
@@ -284,8 +284,8 @@ function mensaje(m) {
     else {
       const b = m.bajas || [0, 0], tu = b[J], el = b[1 - J];
       if (m.bomba) i.innerHTML = m.bomba.lado === J ? `💣 <b style="color:#ff4d6d">¡LA BOMBA ESTÁ EN TU CAMPO!</b> ${m.bomba.t} s` : `💣 En el campo del rival · ${m.bomba.t} s`;
-      else if (m.juego === 'nucleo') i.innerHTML = '⚡ TIRA EL NÚCLEO DEL RIVAL · PROTEGE EL TUYO';
-      else if (m.juego === 'defensa' && m.vivos) i.innerHTML = `TU BASE: <b style="color:var(--c)">${m.vivos[J]}</b> MALOS · RIVAL: ${m.vivos[1 - J]}`;
+      else if (m.juego === 'nucleo') i.innerHTML = m.nucleos ? `⚡ TUS NÚCLEOS: <b style="color:var(--c)">${m.nucleos[J]}</b> · RIVAL: ${m.nucleos[1 - J]}` : '⚡ TIRA LOS NÚCLEOS DEL RIVAL';
+      else if (m.juego === 'defensa' && m.vivos) i.innerHTML = `TU BASE: <b style="color:var(--c)">${m.vivos[J]}</b> ENEMIGOS · RIVAL: ${m.vivos[1 - J]}`;
       else i.innerHTML = `BAJAS: <b style="color:var(--c)">TÚ ${tu}</b> · RIVAL ${el} · QUEDAN ${m.resto ?? m.malos} PTS`;
       i.className = tu > el ? 'info' : 'info';
     }

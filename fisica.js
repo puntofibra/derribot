@@ -30,7 +30,8 @@ export class Fisica {
       pared.createFixture(pl.Box(0.28, 1.85, pl.Vec2(px, 1.85), 0), Object.assign({}, fp, { restitution: 0.6 }));
     pared.setUserData({ k: 'pared' });
 
-    this.duelo = !!nivel.duelo;   // 2 jugadores: malos mucho más duros (5-7 golpes buenos)
+    this.duelo = !!nivel.duelo;
+    this.blindado = !!nivel.nucleo;   // modo núcleo: las protecciones aguantan mucho más   // 2 jugadores: malos mucho más duros (5-7 golpes buenos)
     for (const p of construir(nivel)) this._crearPieza(p);
     this.bloquesIni = this.bloques();
 
@@ -84,7 +85,7 @@ export class Fisica {
     if (p.k === 'bloque') {
       const M = MAT[p.m];
       b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: M.dens, friction: M.fric, restitution: 0.05 });
-      ud = { k: 'bloque', m: p.m, w: p.w, h: p.h, vida: M.vida * Math.max(0.6, Math.sqrt(p.w * p.h / 1)), pts: M.pts };
+      ud = { k: 'bloque', m: p.m, w: p.w, h: p.h, vida: M.vida * Math.max(0.6, Math.sqrt(p.w * p.h / 1)) * (this.blindado ? 2.6 : 1), pts: M.pts };
     } else if (p.k === 'rueda') {
       const M = MAT[p.m];
       b.createFixture(pl.Circle(p.r), { density: M.dens, friction: 0.5, restitution: 0.15 });
