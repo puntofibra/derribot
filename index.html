@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>DERRIBOT — Derriba las torres con tus manos</title>
-<meta name="description" content="Lanza a Lucas con un tirachinas holográfico controlado con las manos y derriba las torres de los virus.">
+<meta name="description" content="Lanza a Lucas con un tirachinas holográfico controlado con las manos o con el dedo y derriba las torres de los robots malos.">
 <meta name="theme-color" content="#02040c">
 <link rel="manifest" href="manifest.json">
 <script>/* captura el aviso de "se puede instalar" aunque llegue antes de que cargue el juego */
@@ -201,7 +201,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <button class="ico" id="bMenu" title="Menú"><img src="img/ico_menu.webp?v=1" alt=""></button>
     </div>
   </div>
-  <div id="pista">🤏 <b>Pellizca</b> en el aire y tira hacia atrás</div>
+  <div id="pista"></div>
 </div>
 
 <div id="menu" class="pantalla">
@@ -287,11 +287,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=28';
-import { Fisica } from './fisica.js?v=28';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=28';
-import * as cuenta from './cuenta.js?v=28';
-const VERSION = '28';
+import { Manos } from './manos.js?v=29';
+import { Fisica } from './fisica.js?v=29';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=29';
+import * as cuenta from './cuenta.js?v=29';
+const VERSION = '29';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -744,9 +744,10 @@ function actualizarJuego(dt) {
 function pista() {
   const p = $('pista');
   if (fase === 'listo' && tipoActual) p.innerHTML = manos.camara ? `🤏 <b>Pellizca</b> en el aire y tira hacia atrás para lanzar a <b style="color:${TIROS[tipoActual].color}">${TIROS[tipoActual].nombre}</b>` : `Arrastra hacia atrás y suelta para lanzar a <b style="color:${TIROS[tipoActual].color}">${TIROS[tipoActual].nombre}</b>`;
-  else if (fase === 'apuntando') p.innerHTML = `🖐️ <b>Abre los dedos</b> para lanzar`;
+  else if (fase === 'apuntando') p.innerHTML = manos.camara ? `🖐️ <b>Abre los dedos</b> para lanzar` : `👆 <b>Suelta</b> para lanzar`;
   else if (fase === 'volando' && actual && !actual.getUserData().poderUsado) p.innerHTML = `${manos.camara ? '✊ <b>Puño</b> o 🤏 pellizco' : '👆 <b>Toca</b>'} → ${TIROS[actual.getUserData().tipo].poder}`;
-  else p.innerHTML = `🙌 Junta las manos para reiniciar`;
+  else p.innerHTML = manos.camara ? `🙌 Junta las manos para reiniciar` : '';
+  p.style.opacity = p.innerHTML ? '' : '0';
 }
 
 /* ================= GESTOS ================= */
@@ -1355,7 +1356,7 @@ $('bInstalar').onclick = async () => {
 };
 $('bCompartir').onclick = async () => {
   sonido.iniciar(); sonido.click();
-  const datos = { title: 'DERRIBOT', text: '¡Derriba las torres de los virus con tus manos! 🤏🚀', url: 'https://puntofibra.github.io/derribot/' };
+  const datos = { title: 'DERRIBOT', text: '¡Derriba las torres de los robots malos con tus manos o con el dedo! 🤏🚀', url: 'https://puntofibra.github.io/derribot/' };
   try {
     if (navigator.share) await navigator.share(datos);
     else { await navigator.clipboard.writeText(datos.url); aviso('Enlace copiado: ' + datos.url); }
