@@ -32,6 +32,10 @@ input:focus{border-color:var(--c)}
 .bLaser{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:6;width:92px;height:92px;border-radius:50%;border:0;padding:0;display:none;cursor:pointer;
   background:conic-gradient(var(--c) calc(var(--k,0)*1turn),rgba(255,255,255,.12) 0);box-shadow:0 0 20px rgba(0,0,0,.7)}
 .bLaser i{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#24324a,#070c18);display:grid;place-items:center;font:900 13px/1.15 Orbitron,sans-serif;letter-spacing:.06em;color:#9fb3c8;font-style:normal}
+.bLaser::before{content:'';position:absolute;inset:7px;border-radius:50%;background:url(img/boton_laser_lite.webp?v=1) center/112% no-repeat;filter:grayscale(1) brightness(.45)}
+.bLaser.listo::before{filter:none;animation:latidoL .7s ease-in-out infinite}.bLaser.activo::before{filter:brightness(1.6)}
+body.j2 .bLaser.listo::before{filter:hue-rotate(-80deg) saturate(1.3)}body.j2 .bLaser.activo::before{filter:hue-rotate(-80deg) brightness(1.6)}
+.bLaser i{z-index:1;background:none!important;color:#fff!important;text-shadow:0 0 4px #000,0 0 8px #000}
 .bLaser.listo i{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 60%,color-mix(in srgb,var(--c) 50%,#000));color:#03140a;animation:latidoL .7s ease-in-out infinite}
 .bLaser.activo i{background:#fff;color:#03140a}
 @keyframes latidoL{50%{transform:scale(1.08)}}
@@ -116,7 +120,7 @@ body.defensa .bLaser{display:block}
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=50';
+import { api } from './cuenta.js?v=51';
 const $ = id => document.getElementById(id);
 /* ===== imágenes pesadas: primero la versión ligera (sale al momento) y, si la buena llega a tiempo, se cambia sola.
    Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
@@ -186,6 +190,7 @@ async function conectar() {
   } catch (e) { ver('pEntrar'); $('errEntrar').textContent = e.message || String(e); }
 }
 function ponerColor() {
+  document.body.classList.toggle('j2', J === 1);
   document.documentElement.style.setProperty('--c', COLOR[J]);
   const t = (nombre || 'JUGADOR ' + (J + 1)).toUpperCase();
   $('chapa').textContent = $('chapa2').textContent = t;

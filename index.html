@@ -79,12 +79,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .dSub{color:#bfe9f3;font-size:16px;max-width:760px;margin:6px auto 12px}
 .dJuegos{display:flex;gap:10px;justify-content:center;margin:8px 0 2px}
 .dJuego{width:min(300px,42vw);padding:8px 12px;border-radius:16px;background:rgba(4,16,30,.75);border:2px solid rgba(57,230,255,.35);color:#e9fbff;cursor:pointer;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;transition:.15s}
-.dJuego span{grid-row:1/3;font-size:30px}.dJuego b{font-family:Orbitron;letter-spacing:.12em;font-size:16px}.dJuego small{color:#9fdcea;font-size:12px}
+.dJuego img{grid-row:1/3;height:74px;width:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}.dJuego b{font-family:Orbitron;letter-spacing:.12em;font-size:16px}.dJuego small{color:#9fdcea;font-size:12px}
 .dJuego.on{border-color:#ffd84a;box-shadow:0 0 22px rgba(255,216,74,.35);background:rgba(40,32,6,.7)}
 .dLaser{position:absolute;top:44%;width:86px;height:86px;border-radius:50%;pointer-events:auto;border:0;padding:0;cursor:pointer;display:none;
   background:conic-gradient(var(--lc) calc(var(--k)*1turn),rgba(255,255,255,.1) 0);box-shadow:0 0 18px rgba(0,0,0,.6)}
 .dLaser i{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#24324a,#070c18);display:grid;place-items:center;font:900 13px Orbitron,sans-serif;letter-spacing:.08em;color:#9fb3c8;font-style:normal;line-height:1.1}
-.dLaser.listo i{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--lc) 75%,#fff),var(--lc) 60%,color-mix(in srgb,var(--lc) 50%,#000));color:#03140a;animation:latido .7s ease-in-out infinite}
+.dLaser::before{content:'';position:absolute;inset:7px;border-radius:50%;background:url(img/boton_laser_lite.webp?v=1) center/112% no-repeat;filter:grayscale(1) brightness(.45);z-index:0}
+.dLaser.der::before{filter:grayscale(1) brightness(.45)}
+.dLaser.listo::before{filter:none;animation:latido .7s ease-in-out infinite}.dLaser.der.listo::before{filter:hue-rotate(-80deg) saturate(1.3)}
+.dLaser.activo::before{filter:brightness(1.6)}.dLaser.der.activo::before{filter:hue-rotate(-80deg) brightness(1.6)}
+.dLaser i{z-index:1;background:none!important;text-shadow:0 0 4px #000,0 0 8px #000;color:#fff!important}
+.dLaser.listo i{color:#fff}
 .dLaser.activo i{background:#fff;color:#03140a}
 .dLaser.izq{left:14px}.dLaser.der{right:14px}
 #dueloHud.defensa .dLaser{display:block}
@@ -414,8 +419,8 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
   <div class="caja">
     <h2>👥 2 JUGADORES</h2>
     <div class="dJuegos">
-      <button class="dJuego on" data-g="batalla"><span>⚔️</span><b>BATALLA</b><small>Los malos en medio: gana quien mate más</small></button>
-      <button class="dJuego" data-g="defensa"><span>🛡️</span><b>DEFENSA</b><small>Cada uno defiende su base con un láser</small></button>
+      <button class="dJuego on" data-g="batalla"><img data-img="modo_batalla" src="img/modo_batalla_lite.webp?v=1" alt=""><b>BATALLA</b><small>Los malos en medio: gana quien mate más</small></button>
+      <button class="dJuego" data-g="defensa"><img data-img="modo_defensa" src="img/modo_defensa_lite.webp?v=1" alt=""><b>DEFENSA</b><small>Cada uno defiende su base con un láser</small></button>
     </div>
     <div class="dSub" id="dJuegoTxt"></div>
     <div class="dModos">
@@ -464,11 +469,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=50';
-import { Fisica } from './fisica.js?v=50';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=50';
-import * as cuenta from './cuenta.js?v=50';
-const VERSION = '50';
+import { Manos } from './manos.js?v=51';
+import { Fisica } from './fisica.js?v=51';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=51';
+import * as cuenta from './cuenta.js?v=51';
+const VERSION = '51';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -917,7 +922,7 @@ function terminar(gana) {
 
 // carteles de derrota (se elige uno al azar) y se precargan para que salgan al momento
 const CARTELES_PIERDE = ['cartel_pierde_robots', 'cartel_pierde_fallido'];
-setTimeout(() => precargarHQ([...CARTELES_PIERDE, 'candado', 'candado_jefe', 'corona', 'tirachinas_j2', 'copa_duelo', 'modo_local', 'modo_tele']), 2500);
+setTimeout(() => precargarHQ([...CARTELES_PIERDE, 'candado', 'candado_jefe', 'corona', 'tirachinas_j2', 'copa_duelo', 'modo_local', 'modo_tele', 'modo_batalla', 'modo_defensa', 'laser_abajo', 'laser_arriba']), 2500);
 function pantallaFin(r) {
   const cartel = $('finCartel');
   cartel.src = r.gana ? 'img/cartel_gana.webp?v=1' : rutaImg(CARTELES_PIERDE[Math.floor(Math.random() * CARTELES_PIERDE.length)]);
@@ -1307,8 +1312,8 @@ function dibujarLaseres() {
   for (const J of D.J) {
     const L = J.laser; if (!L) continue;
     const x = X(laserX(J.i)), col = COLOR_J[J.i], w = S * 1.25, k = L.a > 0 ? 1 : L.c, listo = L.a <= 0 && L.c >= 1;
-    const yA = topPx + w * 0.55, yB = botPx - w * 0.85;   // bocas del emisor de arriba y del de abajo
     ctx.save();
+    const yB = emisorLaser(x, botPx, w, false, col, k, listo, L.a > 0), yA = emisorLaser(x, topPx, w, true, col, k, listo, L.a > 0);   // bocas de los dos emisores
     if (L.a > 0) {
       const t = LASER_DURA - L.a, arr = Math.min(1, t / 0.14), fin = L.a < 0.35 ? (Math.random() < 0.35 ? 0.25 : 1) * (L.a / 0.35 * 0.6 + 0.4) : 1;
       const yT = yB - (yB - yA) * arr;
@@ -1338,16 +1343,33 @@ function dibujarLaseres() {
       ctx.setLineDash([4, 10]); ctx.lineDashOffset = -tiempo * 40; ctx.strokeStyle = hexA(col, 0.25 + 0.2 * Math.sin(tiempo * 8)); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(x, yA); ctx.lineTo(x, yB); ctx.stroke(); ctx.setLineDash([]);
     }
-    emisorLaser(x, botPx, w, false, col, k, listo, L.a > 0);
-    emisorLaser(x, topPx, w, true, col, k, listo, L.a > 0);
     ctx.restore();
   }
 }
+// zona con dibujo de cada imagen (en tanto por uno) y altura de la boca del láser dentro de ella
+const EMISOR = { laser_abajo: { bb: [44, 306, 1211, 1009], boca: 0.11 }, laser_arriba: { bb: [29, 245, 1225, 973], boca: 0.91 } };
 function emisorLaser(x, y, w, arriba, col, k, listo, on) {
-  const im = LASER_IMG ? imagenX(arriba ? 'laser_arriba' : 'laser_abajo') : null, h = w * 0.95;
+  const n = arriba ? 'laser_arriba' : 'laser_abajo', im = LASER_IMG ? imagenX(n) : null, h = w * 0.95;
+  if (im && im.complete && im.naturalWidth) {
+    const E = EMISOR[n], f = im.naturalWidth / 1254, [x0, y0, x1, y1] = E.bb.map(v => v * f), dw = w * 1.7, dh = dw * (y1 - y0) / (x1 - x0);
+    const top = arriba ? y : y - dh, boca = top + dh * E.boca;
+    ctx.save();
+    if (col !== COLOR_J[0]) ctx.filter = 'hue-rotate(-80deg) saturate(1.3)';   // el del jugador 2, naranja
+    if (on || listo) { ctx.shadowColor = col; ctx.shadowBlur = on ? 28 : 12 + 8 * Math.sin(tiempo * 9); }
+    ctx.drawImage(im, x0, y0, x1 - x0, y1 - y0, x - dw / 2, top, dw, dh);
+    ctx.filter = 'none'; ctx.shadowBlur = 0;
+    // brillo de la boca según la carga
+    const br = on ? 1 : listo ? 0.7 + 0.3 * Math.sin(tiempo * 9) : 0.1 + k * 0.4, gr = ctx.createRadialGradient(x, boca, 0, x, boca, dw * 0.22);
+    gr.addColorStop(0, hexA('#ffffff', br * 0.8)); gr.addColorStop(0.5, hexA(col, br * 0.6)); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, boca, dw * 0.22, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+    // anillo de carga debajo del emisor de abajo
+    if (!arriba && !on) { const yy = y - dh * 0.45; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.arc(x, yy, dw * 0.62, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke();
+      ctx.strokeStyle = listo ? '#fff' : col; ctx.shadowColor = col; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(x, yy, dw * 0.62, Math.PI * 1.2, Math.PI * (1.2 + 0.6 * k)); ctx.stroke(); }
+    ctx.restore();
+    return boca;
+  }
   ctx.save(); ctx.translate(x, y); if (arriba) ctx.scale(1, -1);
-  if (im && im.complete && im.naturalWidth) ctx.drawImage(im, -w * 0.7, -h * 1.15, w * 1.4, w * 1.4 * im.height / im.width);
-  else {
+  {
     // emisor dibujado: pedestal metálico con boca de cristal
     ctx.lineWidth = 3; ctx.strokeStyle = '#05070c'; ctx.lineJoin = 'round';
     const mg = ctx.createLinearGradient(-w / 2, 0, w / 2, 0); mg.addColorStop(0, '#8d97a8'); mg.addColorStop(0.5, '#e4e9f1'); mg.addColorStop(1, '#7b8495');
@@ -1364,8 +1386,9 @@ function emisorLaser(x, y, w, arriba, col, k, listo, on) {
   if (!arriba && !on) { ctx.shadowBlur = 0; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(0, -h * 0.25, w * 0.62, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
     ctx.strokeStyle = listo ? '#fff' : col; ctx.beginPath(); ctx.arc(0, -h * 0.25, w * 0.62, Math.PI * 1.15, Math.PI * (1.15 + 0.7 * k)); ctx.stroke(); }
   ctx.restore();
+  return arriba ? y + h * 0.9 : y - h * 0.9;
 }
-let LASER_IMG = false;   // se pone a true cuando estén las imágenes de los emisores
+let LASER_IMG = true;
 // un malo muerto vuela hasta el lado de quien lo ha matado (como las fichas comidas en el ajedrez)
 function bajaDuelo(u, x, y) {
   const j = D.juego === 'defensa' && u.lado != null ? 1 - u.lado : u.asesino;   // en defensa, cada malo muerto es un punto del rival
