@@ -480,11 +480,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=59';
-import { Fisica } from './fisica.js?v=59';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=59';
-import * as cuenta from './cuenta.js?v=59';
-const VERSION = '59';
+import { Manos } from './manos.js?v=60';
+import { Fisica } from './fisica.js?v=60';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=60';
+import * as cuenta from './cuenta.js?v=60';
+const VERSION = '60';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1765,7 +1765,7 @@ async function crearSala(j) {
     const r = await cuenta.api('salaCrear', { sdp: R.pc.localDescription.sdp, j });
     if (!r.ok) throw new Error(r.error);
     R.code = r.code;
-    const url = new URL('mando.html?sala=' + r.code, location.href).href;
+    const url = new URL('mando.html?sala=' + r.code + '&v=' + VERSION, location.href).href;   // con la versión: el móvil nunca abre un mando viejo de la caché
     drawQR($('qr' + j), url, innerHeight < 560 ? 110 : innerHeight < 800 ? 140 : 180);
     $('cod' + j).textContent = r.code; est.textContent = 'Escanea con tu móvil';
     let ocupado = false;
