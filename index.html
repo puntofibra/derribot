@@ -70,6 +70,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #niveles{background:rgba(2,4,14,.88);align-items:flex-start}
 #difAle{background:rgba(2,4,14,.9)}
 #dueloCfg,#dueloFin{background:rgba(2,4,14,.9)}
+.dTurno{position:fixed;bottom:34%;padding:8px 16px;border:2px solid;border-radius:14px;background:rgba(2,6,14,.82);font:900 18px Orbitron,sans-serif;letter-spacing:.08em;opacity:0;pointer-events:none;transform:scale(.7);transition:opacity .25s,transform .25s}
+.dTurno.ver{opacity:1;transform:scale(1);animation:dTurnoF 1.8s ease 0s 1 forwards}
+@keyframes dTurnoF{0%,70%{opacity:1}100%{opacity:0}}
 #dueloCfg .caja{padding-top:8px}
 #dueloCfg h2{margin:0}
 @media (max-height:800px){#dueloCfg .dIco{height:54px}#dueloCfg .dSub{font-size:14px;margin:2px auto 6px}#dueloCfg .dModo{padding:8px 10px}#dueloCfg .dModo span{font-size:20px}#dueloCfg .btn{padding:14px 26px}}
@@ -347,7 +350,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       </div>
     </div>
     <div class="modoInfo" data-m="duelo">
-      <div class="modoIntro">Un tirachinas a cada lado y los malos en medio, colocados en espejo para que los dos tengáis la misma dificultad. Los robots son infinitos y salen los mismos para los dos. Cada uno tira cuando quiere, sin turnos. <b>Gana la ronda quien mate más malos</b>: cada malo vale 1 y el jefe 3, y el total de cada pantalla es siempre impar, así que nunca hay empate. Cada muerte es de quien le da el golpe final (también si cae por tu derrumbe o tu explosión); si se muere solo, de quien más vida le quitó. Arriba, en tu lado, se van juntando los malos que matas, como las fichas comidas en el ajedrez. Si uno ya no puede remontar, la ronda acaba antes. Gana la partida quien llegue antes a las victorias elegidas (3, 5, 10 o sin límite).</div>
+      <div class="modoIntro">Un tirachinas a cada lado y los malos en medio, colocados en espejo para que los dos tengáis la misma dificultad. Los robots son infinitos y salen los mismos para los dos. Antes de empezar elegís cómo tirar: <b>por libre</b> (cada uno tira cuando quiere, a lo loco) o <b>por turnos</b> (uno y uno: solo se carga el tirachinas del que le toca, más ordenado). <b>Gana la ronda quien mate más malos</b>: cada malo vale 1 y el jefe 3, y el total de cada pantalla es siempre impar, así que nunca hay empate. Cada muerte es de quien le da el golpe final (también si cae por tu derrumbe o tu explosión); si se muere solo, de quien más vida le quitó. Arriba, en tu lado, se van juntando los malos que matas, como las fichas comidas en el ajedrez. Si uno ya no puede remontar, la ronda acaba antes. Gana la partida quien llegue antes a las victorias elegidas (3, 5, 10 o sin límite).</div>
       <div class="gestos">
         <div class="gesto"><div class="e">📱</div><b>MISMO MÓVIL O PC</b><span>Jugador 1 en la mitad izquierda y jugador 2 en la derecha. Arrastra y suelta en tu mitad; se puede tirar a la vez.</span></div>
         <div class="gesto"><div class="e">🎮</div><b>DOS MANDOS</b><span>El primer mando es el jugador 1 y el segundo, el 2. Mismos botones que en el modo mando.</span></div>
@@ -398,7 +401,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <div id="dueloCfg" class="pantalla">
   <div class="caja">
     <h2>👥 2 JUGADORES</h2>
-    <div class="dSub">Un tirachinas a cada lado y los malos en medio, con la misma dificultad para los dos. Robots infinitos (los mismos para ambos) y cada uno tira cuando quiere. <b>Gana la ronda quien mate más malos</b> (el jefe vale 3; nunca hay empate) y se pasa a una pantalla nueva.</div>
+    <div class="dSub">Un tirachinas a cada lado y los malos en medio, con la misma dificultad para los dos. Robots infinitos (los mismos para ambos) y tiráis por libre o por turnos. <b>Gana la ronda quien mate más malos</b> (el jefe vale 3; nunca hay empate) y se pasa a una pantalla nueva.</div>
     <div class="dModos">
       <button class="dModo on" data-m="local"><img class="dIco" data-img="modo_local" src="img/modo_local_lite.webp?v=1" alt=""><b>EN ESTE DISPOSITIVO</b><small>Cada uno en su mitad de la pantalla (dedo o ratón), o con un mando cada uno</small></button>
       <button class="dModo" data-m="tele"><img class="dIco" data-img="modo_tele" src="img/modo_tele_lite.webp?v=1" alt=""><b>EN LA TELE CON MÓVILES</b><small>Cada jugador escanea su QR y su móvil se convierte en su mando</small></button>
@@ -407,6 +410,9 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <div class="dQRj" data-j="0"><b style="color:#3cf08a">JUGADOR 1</b><div class="qr" id="qr0"></div><div class="cod" id="cod0">····</div><div class="est" id="est0">Preparando…</div></div>
       <div class="dQRj" data-j="1"><b style="color:#ffb347">JUGADOR 2</b><div class="qr" id="qr1"></div><div class="cod" id="cod1">····</div><div class="est" id="est1">Preparando…</div></div>
     </div>
+    <div class="dMeta"><span>CÓMO TIRÁIS</span>
+      <button class="dm dfo" data-f="libre" style="width:auto;padding:0 14px">POR LIBRE</button><button class="dm dfo" data-f="turnos" style="width:auto;padding:0 14px">POR TURNOS</button></div>
+    <div class="dSub" id="dFormaTxt" style="margin:0 auto 4px;font-size:13px;color:#9fdcea"></div>
     <div class="dMeta"><span>PARTIDA A</span>
       <button class="dm" data-v="3">3</button><button class="dm on" data-v="5">5</button><button class="dm" data-v="10">10</button><button class="dm" data-v="0">∞</button>
       <span>VICTORIAS</span></div>
@@ -425,6 +431,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 </div>
 <div id="dueloHud">
   <div class="dj"><b id="dN0" style="color:#3cf08a">JUGADOR 1</b><div class="dfila"><span id="dP0">0</span><div class="dkill"><em id="dK0">0</em><small>BAJAS</small></div></div><div class="bajas" id="dB0"></div><i id="dC0"></i></div>
+  <div id="dTurno" class="dTurno"></div>
   <div class="dc"><small id="dRonda">RONDA 1</small><span id="dMalos">QUEDAN 0 MALOS</span><small id="dMeta">A 5 VICTORIAS</small></div>
   <div class="dj der"><b id="dN1" style="color:#ffb347">JUGADOR 2</b><div class="dfila"><div class="dkill"><em id="dK1">0</em><small>BAJAS</small></div><span id="dP1">0</span></div><div class="bajas" id="dB1"></div><i id="dC1"></i></div>
   <div class="dbot"><button class="ico" id="bDSonido" title="Sonido"><img id="icoDSonido" src="img/ico_sonido.webp?v=1" alt=""></button><button class="ico" id="bDMenu" title="Terminar"><img src="img/ico_menu.webp?v=1" alt=""></button></div>
@@ -439,11 +446,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=47';
-import { Fisica } from './fisica.js?v=47';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=47';
-import * as cuenta from './cuenta.js?v=47';
-const VERSION = '47';
+import { Manos } from './manos.js?v=48';
+import { Fisica } from './fisica.js?v=48';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=48';
+import * as cuenta from './cuenta.js?v=48';
+const VERSION = '48';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1093,7 +1100,7 @@ const COLOR_J = ['#3cf08a', '#ffb347'];
 const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
 const nuevoJug = i => ({ i, fase: 'listo', idx: 0, tipo: null, actual: null, t: 0, tiron: { x: 0, y: 0 }, ptr: null, ini: null,
   m: { ang: 35, pot: 0.75, armado: true, ult: -1, prev: {} }, remoto: null, nombre: 'JUGADOR ' + (i + 1) });
-const D = { modo: 'local', meta: 5, semilla: 1, ronda: 0, pts: [0, 0], J: [nuevoJug(0), nuevoJug(1)], estadoRonda: 'jugando', bajas: [0, 0], vuelos: [] };
+const D = { modo: 'local', forma: 'libre', turno: 0, meta: 5, semilla: 1, ronda: 0, pts: [0, 0], J: [nuevoJug(0), nuevoJug(1)], estadoRonda: 'jugando', bajas: [0, 0], vuelos: [] };
 const hondaX = j => j ? 2 * CENTRO_DUELO - HONDA.x : HONDA.x;
 
 function empezarDuelo() {
@@ -1102,7 +1109,7 @@ function empezarDuelo() {
   D.semilla = Math.floor(Math.random() * 1e9); D.ronda = 0; D.pts = [0, 0];
   for (const J of D.J) { J.nombre = J.remoto?.nombre || 'JUGADOR ' + (J.i + 1); }
   $('dN0').textContent = D.J[0].nombre; $('dN1').textContent = D.J[1].nombre;
-  $('dMeta').textContent = D.meta ? `A ${D.meta} VICTORIAS` : 'SIN LÍMITE';
+  $('dMeta').textContent = (D.meta ? `A ${D.meta} VICTORIAS` : 'SIN LÍMITE') + (D.forma === 'turnos' ? ' · POR TURNOS' : '');
   nuevaRonda();
   setTimeout(() => bannerDuelo('¡A DERRIBAR!', 'Gana la ronda quien mate más malos · el jefe vale 3', '#ffd84a', 2600), 300);
 }
@@ -1120,6 +1127,7 @@ function nuevaRonda() {
   particulas = []; rastroPrevio = []; sacudida = 0;
   for (const J of D.J) Object.assign(J, { fase: 'listo', idx: 0, actual: null, t: 0, tiron: { x: 0, y: 0 }, ptr: null, tipo: tiroDuelo(D.semilla, D.ronda, 0) });
   D.estadoRonda = 'jugando'; D.bajas = [0, 0]; D.vuelos = [];
+  if (D.forma === 'turnos') { D.turno = (D.ronda + D.semilla) % 2; D.J[1 - D.turno].fase = 'espera'; setTimeout(avisoTurno, 2900); }
   for (const j of [0, 1]) { $('dB' + j).innerHTML = ''; $('dK' + j).textContent = '0'; }
   estado = 'duelo'; tipoActual = null;
   mostrar(null); $('hud').classList.remove('ver'); $('dueloHud').classList.add('ver');
@@ -1132,6 +1140,13 @@ function pintarMarcador() {
   const n = fis ? fis.malosVivos() : 0, v = valorVivo(), el = $('dMalos');
   el.textContent = n === 1 ? `¡ÚLTIMO MALO! (${v} PT${v > 1 ? 'S' : ''})` : `QUEDAN ${n} MALOS · ${v} PTS`;
   el.classList.toggle('ultimo', n === 1);
+}
+function avisoTurno() {
+  if (estado !== 'duelo' || D.forma !== 'turnos' || D.estadoRonda !== 'jugando') return;
+  const J = D.J[D.turno], el = $('dTurno');
+  el.textContent = 'TURNO DE ' + J.nombre; el.style.color = COLOR_J[J.i]; el.style.borderColor = COLOR_J[J.i];
+  el.style.left = J.i ? '' : '4%'; el.style.right = J.i ? '4%' : '';
+  el.classList.remove('ver'); void el.offsetWidth; el.classList.add('ver');
 }
 function bannerDuelo(txt, sub, color, ms = 2400) {
   const b = $('dueloBanner');
@@ -1172,8 +1187,12 @@ function actualizarDuelo(dt) {
     J.t += dt;
     const a = J.actual, u = a && a.getUserData();
     // recarga: cuando su robot ya ha chocado (o tras 3 s); los dos tiran por libre
-    if (!a || a.__muerto || (u.chocado && fis.t - u.tChoque > 0.5) || J.t > 3.2) {
-      J.fase = 'listo'; J.actual = null; J.tipo = tiroDuelo(D.semilla, D.ronda, J.idx); J.m.ult = -1;
+    if (!a || a.__muerto || (u.chocado && fis.t - u.tChoque > (D.forma === 'turnos' ? 1.2 : 0.5)) || J.t > 3.2) {
+      J.actual = null; J.tipo = tiroDuelo(D.semilla, D.ronda, J.idx); J.m.ult = -1;
+      if (D.forma === 'turnos') {      // pasa el turno: se vacía este tirachinas y se carga el del rival
+        J.fase = 'espera'; const O = D.J[1 - J.i]; D.turno = O.i;
+        O.fase = 'listo'; O.m.ult = -1; avisoTurno();
+      } else J.fase = 'listo';
       sonido.cargar(); enviarEstadoMandos();
     }
   }
@@ -1372,7 +1391,7 @@ function dibujarHondaJ(J) {
   const tx = apunta ? (j ? -J.tiron.x : J.tiron.x) : 0, ty = apunta ? J.tiron.y : Math.sin(tiempo * 3 + j) * 0.05;
   ctx.save();
   if (j) { ctx.translate(2 * X(CENTRO_DUELO), 0); ctx.scale(-1, 1); }
-  const pos = J.tipo && J.fase !== 'volando' ? [X(HONDA.x + tx), Y(HONDA.y + ty)] : null;
+  const pos = J.tipo && J.fase !== 'volando' && J.fase !== 'espera' ? [X(HONDA.x + tx), Y(HONDA.y + ty)] : null;
   const delante = dibujarHonda(apunta ? pos : null, j && imagenX('tirachinas_j2').complete && imagenX('tirachinas_j2').naturalWidth ? imagenX('tirachinas_j2') : IMG.tirachinas);
   if (pos) { if (apunta) dibujarTrayectoria({ x: tx, y: J.tiron.y }); dibujarRobot(pos[0], pos[1], J.tipo, 0, 1, [1, 0]); }
   delante();
@@ -1394,8 +1413,13 @@ document.querySelectorAll('.dModo').forEach(b => b.onclick = () => {
   if (D.modo === 'tele') { if (!('RTCPeerConnection' in window)) { aviso('Este navegador no permite conectar móviles'); return; } for (const j of [0, 1]) if (!D.J[j].remoto?.conectado) setTimeout(() => crearSala(j), j * 600); }
   else cerrarSalas();
 });
-document.querySelectorAll('.dm').forEach(b => b.onclick = () => { sonido.click(); D.meta = +b.dataset.v; guardar('dueloMeta', D.meta); document.querySelectorAll('.dm').forEach(x => x.classList.toggle('on', x === b)); });
-{ const mg = cargar('dueloMeta', 5); D.meta = mg; document.querySelectorAll('.dm').forEach(x => x.classList.toggle('on', +x.dataset.v === mg)); }
+// por libre (cada uno tira cuando quiere) o por turnos (uno y uno: solo se carga el tirachinas del que le toca)
+const FORMA_TXT = { libre: 'Cada uno tira cuando quiere, a lo loco', turnos: 'Uno y uno: solo se carga el tirachinas del que le toca' };
+function ponerForma(f) { D.forma = f; guardar('dueloForma', f); document.querySelectorAll('.dfo').forEach(x => x.classList.toggle('on', x.dataset.f === f)); $('dFormaTxt').textContent = FORMA_TXT[f]; }
+document.querySelectorAll('.dfo').forEach(b => b.onclick = () => { sonido.click(); ponerForma(b.dataset.f); });
+ponerForma(cargar('dueloForma', 'libre'));
+document.querySelectorAll('.dm[data-v]').forEach(b => b.onclick = () => { sonido.click(); D.meta = +b.dataset.v; guardar('dueloMeta', D.meta); document.querySelectorAll('.dm[data-v]').forEach(x => x.classList.toggle('on', x === b)); });
+{ const mg = cargar('dueloMeta', 5); D.meta = mg; document.querySelectorAll('.dm[data-v]').forEach(x => x.classList.toggle('on', +x.dataset.v === mg)); }
 $('bDuelo').onclick = () => { sonido.iniciar(); sonido.click(); mostrar('dueloCfg'); };
 $('bDueloVolver').onclick = () => { sonido.click(); cerrarSalas(); mostrar('menu'); };
 $('bDueloJugar').onclick = () => empezarDuelo();

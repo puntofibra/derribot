@@ -92,7 +92,7 @@ input:focus{border-color:var(--c)}
 <div id="aviso"></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=47';
+import { api } from './cuenta.js?v=48';
 const $ = id => document.getElementById(id);
 /* ===== imágenes pesadas: primero la versión ligera (sale al momento) y, si la buena llega a tiempo, se cambia sola.
    Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
@@ -185,6 +185,8 @@ function mensaje(m) {
     if (m.poder) { const T = TIPOS[m.tipo] || TIPOS.n; pd.style.setProperty('--pc', T.color); $('poderTxt').textContent = T.poder; $('poderBoton').src = rutaImg('poder_' + (TIPOS[m.tipo] ? m.tipo : 'n')); pd.classList.add('ver'); }
     else pd.classList.remove('ver');
     $('ayudaPad').style.display = m.fase === 'volando' ? 'none' : '';
+    $('ayudaPad').textContent = m.fase === 'espera' ? 'TURNO DE TU RIVAL… ESPERA' : 'ARRASTRA EL ROBOT HACIA ATRÁS Y SUELTA';
+    if (antes === 'espera' && m.fase === 'listo') { aviso('¡TE TOCA!', '', COLOR[J]); vib([40, 40, 80]); }
   } else if (m.t === 'ronda') {
     const b = m.bajas || [0, 0];
     if (m.gana === J) { aviso('¡RONDA PARA TI! 🏆', `${b[J]} — ${b[1 - J]} en bajas`, COLOR[J]); vib([80, 60, 160]); }
@@ -220,7 +222,7 @@ const dirJ = () => J ? -1 : 1;   // el jugador 2 dispara hacia la izquierda: su 
 $('pad').addEventListener('pointerdown', ev => {
   ev.preventDefault();
   if (est.poder) { enviar({ t: 'pw' }); vib(70); $('poder').classList.remove('ver'); est.poder = false; return; }
-  if (est.fase === 'volando' || !est.jugando) return;
+  if (est.fase === 'volando' || est.fase === 'espera' || !est.jugando) return;
   try { $('pad').setPointerCapture(ev.pointerId); } catch (e) {}
   arrastre = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, dx: 0, dy: 0 };
 });
@@ -255,7 +257,7 @@ function pintar(t) {
     const T2 = imagenX('tirachinas_j2'), T = J && T2.width ? T2 : IM.tirachinas, h = R * 2.3, w = T.width ? h * T.width / T.height : h * 0.4;
     const izq = [base[0] - w * 0.36, base[1] - R * 0.08], der = [base[0] + w * 0.42, base[1] - R * 0.14];
     if (T.complete && T.width) g.drawImage(T, base[0] - w * 0.47, base[1] - R * 0.5, w, h);
-    const tipo = est.fase === 'volando' ? null : est.tipo;
+    const tipo = est.fase === 'volando' || est.fase === 'espera' ? null : est.tipo;
     const pdx = arrastre ? arrastre.dx * sx : 0, pdy = arrastre ? arrastre.dy : Math.sin(t / 300) * 3;
     const pos = [base[0] + pdx, base[1] + pdy];
     g.lineCap = 'round';
