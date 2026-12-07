@@ -120,7 +120,7 @@ body.defensa .bLaser{display:block}
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=58';
+import { api } from './cuenta.js?v=59';
 const $ = id => document.getElementById(id);
 /* ===== imágenes pesadas: primero la versión ligera (sale al momento) y, si la buena llega a tiempo, se cambia sola.
    Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
@@ -211,7 +211,7 @@ $('cSi').onclick = () => {
 $('bLaser').addEventListener('pointerdown', ev => {
   ev.preventDefault(); ev.stopPropagation();
   if (!laserE || laserE.a > 0 || laserCarga() < 1) { vib(15); return; }
-  enviar({ t: 'laserE' }); vib([60, 30, 120]); laserE.a = laserE.dura; laserE.c = 0; laserE.t0 = performance.now();
+  enviar({ t: 'lz' }); vib([60, 30, 120]); laserE.a = laserE.dura; laserE.c = 0; laserE.t0 = performance.now();
 });
 const laserCarga = () => { if (!laserE) return 0; const dt = (performance.now() - laserE.t0) / 1000; return laserE.a > 0 ? 0 : Math.min(1, laserE.c + dt / laserE.carga); };
 function pintarBotonLaser() {
