@@ -485,9 +485,10 @@ export function generarBomba(ronda, semillaPartida) {
 export const NUCLEO = { huecos: [31, 35.2] };
 export function generarNucleo(ronda, semillaPartida) {
   const rnd = azarSemilla((semillaPartida * 7727 + ronda * 33461) >>> 0);
-  const alto = Math.floor(rnd() * 2);                                  // cuál de los dos va en alto
+  // alturas: uno bajo delante y uno alto detrás, dos bajos o dos altos (el alto nunca delante: taparía al de atrás)
+  const combo = [[0, 1], [0, 0], [1, 1]][Math.floor(rnd() * 3)];
   const estilos = [0, 1, 2, 3].sort(() => rnd() - 0.5);
-  const nucleos = NUCLEO.huecos.map((x, i) => ({ x: x + (rnd() - 0.5) * 0.8, ped: i === alto ? 3.2 + rnd() * 1 : 0.7 + rnd() * 0.9, estilo: i === alto ? (rnd() < 0.5 ? 0 : 2) : estilos[i] }));
+  const nucleos = NUCLEO.huecos.map((x, i) => { const alto = combo[i]; return { x: x + (rnd() - 0.5) * 0.8, ped: alto ? 3.2 + rnd() * 1 : 0.7 + rnd() * 0.9, estilo: alto ? (rnd() < 0.5 ? 0 : 2) : estilos[i] }; });
   const frente = Math.floor(rnd() * 3), m = () => elige(rnd, { cr: 1, en: 2, me: 2 });
   return {
     nombre: 'NÚCLEO', duelo: true, nucleo: true, ronda, nucleos,
