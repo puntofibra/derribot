@@ -198,6 +198,15 @@ export class Manos {
       }
     }
     const r = this._res;
+    // en algunos móviles la GPU no da error pero tampoco encuentra nunca la mano: si en 10 s no ha visto ninguna, se prueba con la CPU
+    if (this.listo && !this.remoto && this.delegado === 'GPU' && !this._vioMano && !this._cambiando && this._crear) {
+      this._tGPU ||= ahora;
+      if (r && r.landmarks && r.landmarks.length) this._vioMano = true;
+      else if (ahora - this._tGPU > 10000) {
+        this._cambiando = true; this.delegado = 'CPU';
+        this._crear('CPU').then(d => { try { this.detector.close(); } catch (_) {} this.detector = d; this._cambiando = false; }).catch(() => { this._cambiando = false; });
+      }
+    }
     if (this.listo && r && r.landmarks) {
       const usados = {};
       r.landmarks.forEach((lm, i) => {

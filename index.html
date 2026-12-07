@@ -326,6 +326,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="puntos"><small>PUNTOS</small><span id="hudPuntos">0</span></div>
     <div class="botones">
       <button class="ico" id="bReiniciar" title="Reiniciar nivel"><img src="img/ico_reiniciar.webp?v=1" alt=""></button>
+      <button class="ico" id="bEspejoHud" title="Modo espejo (lanzar hacia el otro lado)" style="font:900 22px Orbitron,sans-serif;color:#8dffbf">⇄</button>
       <button class="ico off" id="bCamara" title="Jugar con las manos (cámara) — doble toque: cambiar de cámara"><img src="img/ico_camara.webp?v=1" alt=""></button>
       <button class="ico" id="bSonido" title="Sonido"><img id="icoSonido" src="img/ico_sonido.webp?v=1" alt=""></button>
       <button class="ico" id="bMenu" title="Menú"><img src="img/ico_menu.webp?v=1" alt=""></button>
@@ -359,6 +360,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="fila">
       <button class="btn sec" id="bInstalar" style="display:none"><img src="img/ico_instalar.webp?v=1" alt="" style="height:1.4em">INSTALAR</button>
       <button class="btn sec" id="bCompartir"><img src="img/ico_compartir.webp?v=1" alt="" style="height:1.4em">COMPARTIR</button>
+      <button class="btn sec" id="bCreador">🌐 WEB DEL CREADOR</button>
     </div>
   </div>
 </div>
@@ -556,11 +558,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=78';
-import { Fisica } from './fisica.js?v=78';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=78';
-import * as cuenta from './cuenta.js?v=78';
-const VERSION = '78';
+import { Manos } from './manos.js?v=79';
+import { Fisica } from './fisica.js?v=79';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=79';
+import * as cuenta from './cuenta.js?v=79';
+const VERSION = '79';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -606,8 +608,10 @@ const conexionLenta = () => { const c = navigator.connection; return !!(c && (c.
 // rendimiento: en teles (Samsung Tizen, LG webOS…) y equipos que no van fluidos, gráficos ligeros
 // (sin sombras brillantes, menos resolución interna, menos partículas e imágenes ligeras). Se activa solo si el juego va a tirones.
 const esTele = /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|CrKey|Android TV/i.test(navigator.userAgent);
-let graficosLigeros = (() => { try { const v = localStorage.getItem('derribot_graficos'); return v ? v === 'ligeros' : esTele; } catch (e) { return esTele; } })();
-let modoLigero = graficosLigeros || (() => { try { return localStorage.getItem('derribot_ligero') === '1'; } catch (e) { return false; } })() || conexionLenta();
+// (las marcas antiguas que se guardaban solas se borran: solo cuenta lo que el jugador elige a mano en el menú)
+try { localStorage.removeItem('derribot_graficos'); localStorage.removeItem('derribot_ligero'); } catch (e) {}
+let graficosLigeros = (() => { try { const v = localStorage.getItem('derribot_graficos2'); return v ? v === 'ligeros' : esTele; } catch (e) { return esTele; } })();
+let modoLigero = graficosLigeros || conexionLenta();
 const rutaImg = n => IMG_HQ[n] ? `img/${n}.png?v=1` : `img/${n}_lite.webp?v=1`;
 function imagenX(n) { if (!IMGX[n]) { IMGX[n] = new Image(); IMGX[n].src = rutaImg(n); } return IMGX[n]; }
 function precargarHQ(lista) {
@@ -616,7 +620,7 @@ function precargarHQ(lista) {
   for (const n of lista) {
     const im = new Image(), t0 = performance.now();
     im.onload = () => {
-      if (performance.now() - t0 > 5000) { modoLigero = true; try { localStorage.setItem('derribot_ligero', '1'); } catch (e) {} return; }
+      if (performance.now() - t0 > 5000) { modoLigero = true; return; }   // solo en esta sesión
       IMG_HQ[n] = true; IMGX[n] = im;
       document.querySelectorAll(`img[data-img="${n}"]`).forEach(e => { e.src = im.src; });
     };
@@ -854,7 +858,7 @@ let tVuelo = 0, tQuieto = 0, tFinPend = -1, rastroPrevio = [], resultado = null;
 let particulas = [], sacudida = 0, tiempo = 0, verCam = cargar('vercam2', false);
 
 // en móviles la GPU a veces no detecta nada sin dar error: allí se usa la CPU
-const manos = new Manos({ video: $('cam'), maxManos: 2, suavizado: 0.5, gpu: !matchMedia('(pointer:coarse)').matches });
+const manos = new Manos({ video: $('cam'), maxManos: 2, suavizado: 0.5, gpu: true });   // GPU también en móviles: si no va, pasa sola a CPU
 window.__manos = manos;
 
 function eventoFisica(e) {
@@ -1116,11 +1120,15 @@ manos.on('pinzaInicio', m => {
 manos.on('pinzaFin', m => { if (estado === 'jugando' && fase === 'apuntando' && apunta && m.id === apunta.id) disparar(); });
 manos.on('punoInicio', m => { if (estado === 'jugando' && fase === 'volando') usarPoder(); });
 // toque o clic durante el vuelo: el poder salta al instante, por rápido que sea el toque
-addEventListener('pointerdown', ev => {
+const toquePoder = ev => {
   if (estado !== 'jugando' || fase !== 'volando') return;   // el poder vale con un toque o clic en cualquier modo (también con el holograma)
-  if (ev.target.closest && ev.target.closest('button, a, input, .no-mano')) return;
+  if (ev.target && ev.target.closest && ev.target.closest('button, a, input, .no-mano')) return;
+  if (performance.now() - (toquePoder.t || 0) < 150) return; toquePoder.t = performance.now();
   usarPoder();
-});
+};
+// en fase de captura y también con mousedown: así responde aunque el ratón se haya quedado pegado al borde de la pantalla
+addEventListener('pointerdown', toquePoder, true); addEventListener('mousedown', toquePoder, true);
+addEventListener('keydown', ev => { if (ev.code === 'Space' && estado === 'jugando' && fase === 'volando') { ev.preventDefault(); usarPoder(); } });
 manos.on('juntarManos', () => { if (estado === 'jugando') { sonido.click(); empezarNivel(); } });
 
 /* ================= MANDO ================= */
@@ -2535,17 +2543,19 @@ let tAnt = performance.now();
 // mide si va fluido mientras se juega: si va por debajo de ~38 fotogramas por segundo, pasa a gráficos ligeros
 const fluidez = { n: 0, t: 0, malas: 0 };
 function medirFluidez(ms) {
-  if (graficosLigeros || (estado !== 'jugando' && estado !== 'duelo') || document.hidden || ms > 250) return;
+  // no se mide con el holograma encendido (lo lento ahí es detectar la mano, no los gráficos)
+  if (graficosLigeros || manos.camara || (estado !== 'jugando' && estado !== 'duelo') || document.hidden || ms > 250) return;
   fluidez.n++; fluidez.t += ms;
   if (fluidez.t > 4000) {
     const fps = fluidez.n * 1000 / fluidez.t; fluidez.n = fluidez.t = 0;
-    fluidez.malas = fps < 38 ? fluidez.malas + 1 : 0;
-    if (fluidez.malas >= 2) ponerGraficos(true, true);
+    fluidez.malas = fps < 30 ? fluidez.malas + 1 : 0;
+    if (fluidez.malas >= 3) ponerGraficos(true, true);
   }
 }
 function ponerGraficos(ligeros, auto = false) {
-  graficosLigeros = ligeros; try { localStorage.setItem('derribot_graficos', ligeros ? 'ligeros' : 'pro'); } catch (e) {}
-  if (ligeros) modoLigero = true;
+  graficosLigeros = ligeros;
+  if (!auto) try { localStorage.setItem('derribot_graficos2', ligeros ? 'ligeros' : 'pro'); } catch (e) {}   // lo automático no se guarda
+  if (ligeros && !auto) modoLigero = true;
   ajustar(); refrescarMenu();
   if (auto) aviso('⚡ Gráficos ligeros activados para que vaya fluido en este dispositivo');
 }
@@ -2722,7 +2732,9 @@ async function ponerManos(on) {
 $('bJugar').onclick = () => jugar();
 $('bFinRanking').onclick = () => { sonido.click(); cuenta.verRanking(); };
 $('bManos').onclick = () => { sonido.iniciar(); sonido.click(); ponerManos(!manos.camara); };
+$('bCreador').onclick = () => { sonido.click(); window.open('https://puntofibra.github.io/web/', '_blank', 'noopener'); };
 $('bGraficos').onclick = () => { sonido.iniciar(); sonido.click(); ponerGraficos(!graficosLigeros); aviso(graficosLigeros ? 'Gráficos ligeros: más fluido en teles y equipos sencillos' : 'Gráficos PRO: todos los efectos'); };
+$('bEspejoHud').onclick = ev => { ev.stopPropagation(); sonido.click(); espejo = !espejo; guardar('espejo', espejo); refrescarMenu(); aviso(espejo ? 'Modo espejo: lanzas de derecha a izquierda' : 'Modo normal: lanzas de izquierda a derecha'); };
 $('bEspejo').onclick = () => { sonido.iniciar(); sonido.click(); espejo = !espejo; guardar('espejo', espejo); refrescarMenu(); aviso(espejo ? 'Modo espejo: lanzas de derecha a izquierda' : 'Modo normal: lanzas de izquierda a derecha'); };
 $('bNiveles').onclick = () => { sonido.iniciar(); sonido.click(); pintarNiveles(); mostrar('niveles'); };
 $('bNivelesVolver').onclick = () => { sonido.click(); refrescarMenu(); mostrar('menu'); };
