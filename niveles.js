@@ -491,13 +491,19 @@ export function generarNucleo(ronda, semillaPartida) {
     montar(b) {
       const espejo = x => 2 * CENTRO_DUELO - x, bm = {};
       for (const k of Object.keys(b)) bm[k] = (x, ...resto) => { const y = b[k](x, ...resto); b[k](espejo(x), ...resto); return y; };
-      bm.base(NUCLEO.x, 0, 1.4, ped); bm.energia(NUCLEO.x, ped);
-      // protección inicial al azar (también en espejo)
-      if (prot === 0) bm.muro(30.6, 0, ped + 1.2, m());
-      else if (prot === 1) { bm.poste(30.2, 0, ped + 0.6, m()); bm.poste(31.2, 0, ped + 0.6, m()); bm.tabla(30.7, ped + 0.6, 1.6, m()); }
-      else if (prot === 2) { let y = 0; for (let i = 0; i < 3; i++) y = bm.caja(30.8, y, 1, m()); }
-      else { const y = bm.marco(31, 0, 2.2, Math.max(1.6, ped - 0.2), m()); bm.caja(31, y, 0.9, m()); }
-      if (rnd() < 0.6) { const y = bm.marco(36.3, 0, 1.8, ped + 0.4, 'cr'); }   // y a veces algo detrás
+      bm.base(NUCLEO.x, 0, 1.8, ped); bm.energia(NUCLEO.x, ped);
+      const techo = ped + 2.5;
+      // SIEMPRE: tejado de metal encima del núcleo (sobre dos columnas) y muro delante
+      bm.poste(NUCLEO.x - 1.35, 0, techo, 'me', 0.5); bm.poste(NUCLEO.x + 1.35, 0, techo, 'me', 0.5);
+      bm.tabla(NUCLEO.x, techo, 3.6, 'me', 0.5);
+      bm.muro(30.4, 0, techo - 0.6, 'me');
+      // y una segunda línea al azar (también en espejo)
+      if (prot === 0) { bm.muro(29.3, 0, ped + 1, m()); }
+      else if (prot === 1) { let y = 0; for (let i = 0; i < 3; i++) y = bm.caja(29.4, y, 1, m()); }
+      else if (prot === 2) { const y = bm.marco(29.2, 0, 1.8, 2.2, m()); bm.caja(29.2, y, 0.9, m()); }
+      else { bm.poste(28.9, 0, 3.2, m()); bm.poste(29.8, 0, 3.2, m()); bm.tabla(29.35, 3.2, 1.6, m()); }
+      // encima del tejado, algo que absorba los tiros bombeados
+      if (rnd() < 0.7) bm.caja(NUCLEO.x + (rnd() - 0.5), techo + 0.5, 1, rnd() < 0.5 ? 'en' : 'cr');
     },
   };
 }

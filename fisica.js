@@ -50,6 +50,7 @@ export class Fisica {
       if (I < 0.4) return;
       const a = c.getFixtureA().getBody(), b = c.getFixtureB().getBody();
       const ua = a.getUserData(), ub = b.getUserData();
+      if ((ua.suave || ub.suave) && ua.k !== 'tiro' && ub.k !== 'tiro') return;   // bloques protectores soltados: al caer no rompen nada ni se rompen
       // autoría (modo 2 jugadores): el golpe pasa de un cuerpo a otro, así se sabe quién ha matado a cada malo
       const ja = this._autor(ua), jb = this._autor(ub);
       if (ja != null && ub.vida != null) ub.toque = { j: ja, t: this.t };
@@ -98,7 +99,7 @@ export class Fisica {
       b.setAngularDamping(1.2); b.setLinearDamping(0.25);
       ud = { k: 'bomba', r: p.r };
     } else if (p.k === 'energia') {        // modo núcleo: cristal de energía encima de su pedestal; no se rompe, hay que tirarlo
-      b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 0.5, friction: 0.5, restitution: 0.1 });
+      b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 1.4, friction: 0.9, restitution: 0.05 });
       ud = { k: 'energia', w: p.w, h: p.h, ped: p.y - p.h / 2 };
     } else if (p.k === 'nucleo') {
       b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 0.9, friction: 0.6 });
