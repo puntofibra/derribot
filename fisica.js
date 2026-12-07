@@ -100,7 +100,7 @@ export class Fisica {
       b.setAngularDamping(1.2); b.setLinearDamping(0.25);
       ud = { k: 'bomba', r: p.r };
     } else if (p.k === 'energia') {        // modo núcleo: cristal de energía encima de su pedestal; no se rompe, hay que tirarlo
-      b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 1.4, friction: 0.9, restitution: 0.05 });
+      b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 1.4, friction: 0.9, restitution: 0.05, filterCategoryBits: CAT_MALO });   // choca con los bordes: nunca se sale de la pantalla
       ud = { k: 'energia', w: p.w, h: p.h, ped: p.y - p.h / 2 };
     } else if (p.k === 'nucleo') {
       b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 0.9, friction: 0.6 });
