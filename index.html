@@ -387,8 +387,8 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <h2>👥 2 JUGADORES</h2>
     <div class="dSub">Un tirachinas a cada lado y los malos en medio, con la misma dificultad para los dos. Robots infinitos (los mismos para ambos) y cada uno tira cuando quiere. <b>Gana la ronda quien mate al último malo</b> y se pasa a una pantalla nueva.</div>
     <div class="dModos">
-      <button class="dModo on" data-m="local"><img class="dIco" src="img/modo_local.png?v=1" alt=""><b>EN ESTE DISPOSITIVO</b><small>Cada uno en su mitad de la pantalla (dedo o ratón), o con un mando cada uno</small></button>
-      <button class="dModo" data-m="tele"><img class="dIco" src="img/modo_tele.png?v=1" alt=""><b>EN LA TELE CON MÓVILES</b><small>Cada jugador escanea su QR y su móvil se convierte en su mando</small></button>
+      <button class="dModo on" data-m="local"><img class="dIco" data-img="modo_local" src="img/modo_local_lite.webp?v=1" alt=""><b>EN ESTE DISPOSITIVO</b><small>Cada uno en su mitad de la pantalla (dedo o ratón), o con un mando cada uno</small></button>
+      <button class="dModo" data-m="tele"><img class="dIco" data-img="modo_tele" src="img/modo_tele_lite.webp?v=1" alt=""><b>EN LA TELE CON MÓVILES</b><small>Cada jugador escanea su QR y su móvil se convierte en su mando</small></button>
     </div>
     <div id="dQR" class="dQR" style="display:none">
       <div class="dQRj" data-j="0"><b style="color:#3cf08a">JUGADOR 1</b><div class="qr" id="qr0"></div><div class="cod" id="cod0">····</div><div class="est" id="est0">Preparando…</div></div>
@@ -403,7 +403,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 </div>
 <div id="dueloFin" class="pantalla">
   <div class="caja">
-    <img class="dCopa" src="img/copa_duelo.png?v=1" alt="">
+    <img class="dCopa" data-img="copa_duelo" src="img/copa_duelo_lite.webp?v=1" alt="">
     <h2 id="dfTitulo">¡GANA JUGADOR 1!</h2>
     <div class="dfMarcador"><span id="dfN1" style="color:#3cf08a">JUGADOR 1</span><b id="dfP">3 — 1</b><span id="dfN2" style="color:#ffb347">JUGADOR 2</span></div>
     <div class="dSub" id="dfNota"></div>
@@ -426,11 +426,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=41';
-import { Fisica } from './fisica.js?v=41';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=41';
-import * as cuenta from './cuenta.js?v=41';
-const VERSION = '41';
+import { Manos } from './manos.js?v=42';
+import { Fisica } from './fisica.js?v=42';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=42';
+import * as cuenta from './cuenta.js?v=42';
+const VERSION = '42';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -469,6 +469,27 @@ const cargaImagenes = Promise.all(IMAGENES.map(n => new Promise(ok => {
 const etapa = dano => dano < 0.34 ? 0 : dano < 0.67 ? 1 : 2;
 
 /* ================= UTILIDADES ================= */
+/* ===== imágenes pesadas: primero la versión ligera (sale al momento) y, si la buena llega a tiempo, se cambia sola.
+   Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
+const IMG_HQ = {}, IMGX = {};
+const conexionLenta = () => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ''))) || (navigator.deviceMemory && navigator.deviceMemory <= 2); };
+let modoLigero = (() => { try { return localStorage.getItem('derribot_ligero') === '1'; } catch (e) { return false; } })() || conexionLenta();
+const rutaImg = n => IMG_HQ[n] ? `img/${n}.png?v=1` : `img/${n}_lite.webp?v=1`;
+function imagenX(n) { if (!IMGX[n]) { IMGX[n] = new Image(); IMGX[n].src = rutaImg(n); } return IMGX[n]; }
+function precargarHQ(lista) {
+  for (const n of lista) imagenX(n);
+  if (modoLigero) return;
+  for (const n of lista) {
+    const im = new Image(), t0 = performance.now();
+    im.onload = () => {
+      if (performance.now() - t0 > 5000) { modoLigero = true; try { localStorage.setItem('derribot_ligero', '1'); } catch (e) {} return; }
+      IMG_HQ[n] = true; IMGX[n] = im;
+      document.querySelectorAll(`img[data-img="${n}"]`).forEach(e => { e.src = im.src; });
+    };
+    im.src = `img/${n}.png?v=1`;
+  }
+}
+
 const $ = id => document.getElementById(id);
 const guardar = (k, v) => { try { localStorage.setItem('derribot_' + k, JSON.stringify(v)); } catch (e) {} };
 const cargar = (k, d) => { try { const v = localStorage.getItem('derribot_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -821,11 +842,11 @@ function terminar(gana) {
 }
 
 // carteles de derrota (se elige uno al azar) y se precargan para que salgan al momento
-const CARTELES_PIERDE = ['img/cartel_pierde_robots.png?v=1', 'img/cartel_pierde_fallido.png?v=1'];
-setTimeout(() => CARTELES_PIERDE.forEach(u => { const i = new Image(); i.src = u; }), 4000);
+const CARTELES_PIERDE = ['cartel_pierde_robots', 'cartel_pierde_fallido'];
+setTimeout(() => precargarHQ([...CARTELES_PIERDE, 'candado', 'candado_jefe', 'corona', 'tirachinas_j2', 'copa_duelo', 'modo_local', 'modo_tele']), 2500);
 function pantallaFin(r) {
   const cartel = $('finCartel');
-  cartel.src = r.gana ? 'img/cartel_gana.webp?v=1' : CARTELES_PIERDE[Math.floor(Math.random() * CARTELES_PIERDE.length)];
+  cartel.src = r.gana ? 'img/cartel_gana.webp?v=1' : rutaImg(CARTELES_PIERDE[Math.floor(Math.random() * CARTELES_PIERDE.length)]);
   cartel.style.animation = 'none'; void cartel.offsetWidth; cartel.style.animation = '';
   const cont = $('finEstrellas');
   cont.innerHTML = [0, 1, 2].map(i => ESTRELLA(i < r.estrellas, 96)).join('');
@@ -1028,8 +1049,7 @@ function leerMando(dt) {
 
 /* ================= MODO 2 JUGADORES ================= */
 const COLOR_J = ['#3cf08a', '#ffb347'];
-const TIRA_J2 = new Image(); TIRA_J2.src = 'img/tirachinas_j2.png?v=1';   // tirachinas naranja del jugador 2
-for (const n of ['copa_duelo', 'modo_local', 'modo_tele']) new Image().src = `img/${n}.png?v=1`;
+
 const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
 const nuevoJug = i => ({ i, fase: 'listo', idx: 0, tipo: null, actual: null, t: 0, tiron: { x: 0, y: 0 }, ptr: null, ini: null,
   m: { ang: 35, pot: 0.75, armado: true, ult: -1, prev: {} }, remoto: null, nombre: 'JUGADOR ' + (i + 1) });
@@ -1279,7 +1299,7 @@ function dibujarHondaJ(J) {
   ctx.save();
   if (j) { ctx.translate(2 * X(CENTRO_DUELO), 0); ctx.scale(-1, 1); }
   const pos = J.tipo && J.fase !== 'volando' ? [X(HONDA.x + tx), Y(HONDA.y + ty)] : null;
-  const delante = dibujarHonda(apunta ? pos : null, j && TIRA_J2.complete && TIRA_J2.naturalWidth ? TIRA_J2 : IMG.tirachinas);
+  const delante = dibujarHonda(apunta ? pos : null, j && imagenX('tirachinas_j2').complete && imagenX('tirachinas_j2').naturalWidth ? imagenX('tirachinas_j2') : IMG.tirachinas);
   if (pos) { if (apunta) dibujarTrayectoria({ x: tx, y: J.tiron.y }); dibujarRobot(pos[0], pos[1], J.tipo, 0, 1, [1, 0]); }
   delante();
   // los dos siguientes
@@ -1844,7 +1864,7 @@ function pintarNiveles() {
     for (let i = sec.desde; i < hasta; i++) {
       const d = p[i]; if (d) { estrellas += d.estrellas; hechos++; }
       const bloq = !desbloqueado(i), jefe = (i + 1) % 10 === 0;
-      html += `<button class="nv ${bloq ? 'bloq' : ''} ${jefe ? 'jefe' : ''} ${i === siguientePendiente() ? 'actual' : ''}" data-n="${i}">${bloq ? `<img class="cand" src="img/${jefe ? 'candado_jefe' : 'candado'}.png?v=1" alt="Bloqueado">` : `<span class="num">${jefe ? '<img class="cor" src="img/corona.png?v=1" alt="">' : ''}${i + 1}</span>`}${!bloq ? `<span class="es">${[0, 1, 2].map(k => ESTRELLA(d && k < d.estrellas, 13)).join('')}</span>` : ''}</button>`;
+      html += `<button class="nv ${bloq ? 'bloq' : ''} ${jefe ? 'jefe' : ''} ${i === siguientePendiente() ? 'actual' : ''}" data-n="${i}">${bloq ? `<img class="cand" src="${rutaImg(jefe ? 'candado_jefe' : 'candado')}" alt="Bloqueado">` : `<span class="num">${jefe ? `<img class="cor" src="${rutaImg('corona')}" alt="">` : ''}${i + 1}</span>`}${!bloq ? `<span class="es">${[0, 1, 2].map(k => ESTRELLA(d && k < d.estrellas, 13)).join('')}</span>` : ''}</button>`;
     }
     html += '</div>';
   }

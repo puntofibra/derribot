@@ -75,9 +75,9 @@ input:focus{border-color:var(--c)}
   <div class="info" id="info">ESPERANDO A QUE EMPIECE LA PARTIDA…</div>
   <div id="pad">
     <canvas id="lienzo"></canvas>
-    <img id="marco" src="img/marco_mando.png?v=1" alt="">
+    <img id="marco" data-img="marco_mando" src="img/marco_mando_lite.webp?v=1" alt="">
     <div class="ayudaPad" id="ayudaPad">ARRASTRA EL ROBOT HACIA ATRÁS Y SUELTA</div>
-    <div id="poder"><img class="boton" id="poderBoton" src="img/poder_t.png?v=1" alt=""><div class="txt">¡TOCA!</div><div class="txt" id="poderTxt">MAGIA</div></div>
+    <div id="poder"><img class="boton" id="poderBoton" src="img/poder_t_lite.webp?v=1" alt=""><div class="txt">¡TOCA!</div><div class="txt" id="poderTxt">MAGIA</div></div>
   </div>
 </div>
 
@@ -90,8 +90,29 @@ input:focus{border-color:var(--c)}
 <div id="aviso"></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=41';
+import { api } from './cuenta.js?v=42';
 const $ = id => document.getElementById(id);
+/* ===== imágenes pesadas: primero la versión ligera (sale al momento) y, si la buena llega a tiempo, se cambia sola.
+   Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
+const IMG_HQ = {}, IMGX = {};
+const conexionLenta = () => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ''))) || (navigator.deviceMemory && navigator.deviceMemory <= 2); };
+let modoLigero = (() => { try { return localStorage.getItem('derribot_ligero') === '1'; } catch (e) { return false; } })() || conexionLenta();
+const rutaImg = n => IMG_HQ[n] ? `img/${n}.png?v=1` : `img/${n}_lite.webp?v=1`;
+function imagenX(n) { if (!IMGX[n]) { IMGX[n] = new Image(); IMGX[n].src = rutaImg(n); } return IMGX[n]; }
+function precargarHQ(lista) {
+  for (const n of lista) imagenX(n);
+  if (modoLigero) return;
+  for (const n of lista) {
+    const im = new Image(), t0 = performance.now();
+    im.onload = () => {
+      if (performance.now() - t0 > 5000) { modoLigero = true; try { localStorage.setItem('derribot_ligero', '1'); } catch (e) {} return; }
+      IMG_HQ[n] = true; IMGX[n] = im;
+      document.querySelectorAll(`img[data-img="${n}"]`).forEach(e => { e.src = im.src; });
+    };
+    im.src = `img/${n}.png?v=1`;
+  }
+}
+
 const P = new URLSearchParams(location.search);
 const CODE = (P.get('sala') || '').toUpperCase().replace(/[^A-Z]/g, '');
 const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
@@ -156,7 +177,7 @@ function mensaje(m) {
     else { i.textContent = `RONDA ${m.ronda} · QUEDAN ${m.malos} MALOS` + (m.meta ? ` · A ${m.meta}` : ''); i.className = 'info'; }
     if (antes !== 'listo' && m.fase === 'listo') vib(25);
     const pd = $('poder');
-    if (m.poder) { const T = TIPOS[m.tipo] || TIPOS.n; pd.style.setProperty('--pc', T.color); $('poderTxt').textContent = T.poder; $('poderBoton').src = `img/poder_${TIPOS[m.tipo] ? m.tipo : 'n'}.png?v=1`; pd.classList.add('ver'); }
+    if (m.poder) { const T = TIPOS[m.tipo] || TIPOS.n; pd.style.setProperty('--pc', T.color); $('poderTxt').textContent = T.poder; $('poderBoton').src = rutaImg('poder_' + (TIPOS[m.tipo] ? m.tipo : 'n')); pd.classList.add('ver'); }
     else pd.classList.remove('ver');
     $('ayudaPad').style.display = m.fase === 'volando' ? 'none' : '';
   } else if (m.t === 'ronda') {
@@ -176,8 +197,7 @@ function mensaje(m) {
 const lz = $('lienzo'), g = lz.getContext('2d');
 let LW = 0, LH = 0, DPR = 1, base = [0, 0], R = 100, arrastre = null, vuelo = null, ultEnvio = 0;
 const IM = {}; for (const n of ['tirachinas', 'tiro_n_0', 'tiro_t_0', 'tiro_b_0', 'tiro_v_0']) { IM[n] = new Image(); IM[n].src = `img/${n}.webp?v=1`; }
-IM.tirachinas_j2 = new Image(); IM.tirachinas_j2.src = 'img/tirachinas_j2.png?v=1';
-for (const t of 'ntbv') new Image().src = `img/poder_${t}.png?v=1`;   // precarga de los botones de magia
+precargarHQ(['marco_mando', 'tirachinas_j2', 'poder_n', 'poder_t', 'poder_b', 'poder_v']);
 function ajustar() {
   const r = $('pad').getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1);
   LW = r.width; LH = r.height; lz.width = LW * DPR; lz.height = LH * DPR;
@@ -220,7 +240,7 @@ function pintar(t) {
     const sx = dirJ();
     g.save(); g.translate(base[0], 0); g.scale(sx, 1); g.translate(-base[0], 0);
     // tirachinas
-    const T = J && IM.tirachinas_j2.width ? IM.tirachinas_j2 : IM.tirachinas, h = R * 2.3, w = T.width ? h * T.width / T.height : h * 0.4;
+    const T2 = imagenX('tirachinas_j2'), T = J && T2.width ? T2 : IM.tirachinas, h = R * 2.3, w = T.width ? h * T.width / T.height : h * 0.4;
     const izq = [base[0] - w * 0.36, base[1] - R * 0.08], der = [base[0] + w * 0.42, base[1] - R * 0.14];
     if (T.complete && T.width) g.drawImage(T, base[0] - w * 0.47, base[1] - R * 0.5, w, h);
     const tipo = est.fase === 'volando' ? null : est.tipo;
