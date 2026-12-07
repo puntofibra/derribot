@@ -36,6 +36,8 @@ input:focus{border-color:var(--c)}
 #pad{position:relative;flex:1;width:100%;margin-top:8px;overflow:hidden;border-radius:30px;
   background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--c) 14%,transparent),transparent 60%),linear-gradient(180deg,rgba(8,26,44,.92),rgba(4,12,24,.96))}
 #marco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c) 40%,transparent))}
+#pad.sinMarco{border:2px solid color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 0 36px color-mix(in srgb,var(--c) 25%,transparent),inset 0 0 50px rgba(0,0,0,.6)}
+#pad.sinMarco #marco{display:none}
 #lienzo{position:absolute;inset:0;width:100%;height:100%}
 .ayudaPad{position:absolute;left:14%;right:14%;bottom:15%;z-index:3;line-height:1.4;text-align:center;font-family:Orbitron;font-size:13px;letter-spacing:.1em;color:#bfe9f3;pointer-events:none;text-shadow:0 2px 6px #000}
 #poder{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;
@@ -90,7 +92,7 @@ input:focus{border-color:var(--c)}
 <div id="aviso"></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=45';
+import { api } from './cuenta.js?v=46';
 const $ = id => document.getElementById(id);
 /* ===== imágenes pesadas: primero la versión ligera (sale al momento) y, si la buena llega a tiempo, se cambia sola.
    Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
@@ -207,6 +209,11 @@ function ajustar() {
   LW = r.width; LH = r.height; lz.width = LW * DPR; lz.height = LH * DPR;
   R = Math.min(LW, LH) * 0.33;
   base = [LW / 2, LH * 0.40];
+  // el marco vertical no se estira: en horizontal se usa el horizontal (si existe) o un borde sencillo
+  const horiz = LW > LH * 1.05, mh = imagenX('marco_mando_h');
+  if (horiz && mh.naturalWidth) { $('marco').src = mh.src; $('marco').dataset.img = 'marco_mando_h'; $('pad').classList.remove('sinMarco'); }
+  else if (horiz) $('pad').classList.add('sinMarco');
+  else { $('marco').src = rutaImg('marco_mando'); $('marco').dataset.img = 'marco_mando'; $('pad').classList.remove('sinMarco'); }
 }
 const dirJ = () => J ? -1 : 1;   // el jugador 2 dispara hacia la izquierda: su tirachinas se ve reflejado
 $('pad').addEventListener('pointerdown', ev => {

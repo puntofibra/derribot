@@ -30,6 +30,7 @@ export class Fisica {
     if (nivel.duelo) pared.createFixture(pl.Box(0.28, 1.85, pl.Vec2(39 - 6.4, 1.85), 0), Object.assign({}, fp, { restitution: 0.6 }));   // segundo tirachinas
     pared.setUserData({ k: 'pared' });
 
+    this.duelo = !!nivel.duelo;   // 2 jugadores: malos mucho más duros (5-7 golpes buenos)
     for (const p of construir(nivel)) this._crearPieza(p);
     this.bloquesIni = this.bloques();
 
@@ -91,7 +92,7 @@ export class Fisica {
       ud = { k: 'bloque', m: p.m, r: p.r, rueda: true, vida: M.vida * 3.5, pts: M.pts };
     } else if (p.k === 'malo') {
       b.createFixture(pl.Circle(p.r), { density: 0.8, friction: 0.7, restitution: 0.2, filterCategoryBits: CAT_MALO });
-      ud = { k: 'malo', r: p.r, jefe: !!p.jefe, vida: p.jefe ? 22 : 6, pts: p.jefe ? 15000 : 5000 };
+      ud = { k: 'malo', r: p.r, jefe: !!p.jefe, vida: this.duelo ? (p.jefe ? 120 : 42) : (p.jefe ? 22 : 6), pts: p.jefe ? 15000 : 5000 };
     } else if (p.k === 'nucleo') {
       b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 0.9, friction: 0.6 });
       ud = { k: 'nucleo', w: p.w, h: p.h, vida: 1.6, pts: 1000 };
@@ -113,11 +114,11 @@ export class Fisica {
     this._quitarVida(body, u, I * (u.k === 'malo' ? 0.75 : u.rueda ? 0.35 : 0.6), autor);
   }
   // resta vida apuntando cuánta le quita cada jugador; la muerte es de quien da el golpe final
-  // (si el golpe final no es de nadie, de quien más vida le quitó)
+  // (toque de gracia; si el golpe final no es de nadie —algo que le cae solo— es del último jugador que le pegó)
   _quitarVida(body, u, d, autor) {
-    if (autor != null) { u.dano ||= [0, 0]; u.dano[autor] += Math.min(d, Math.max(0, u.vida)); }
+    if (autor != null) { u.dano ||= [0, 0]; u.dano[autor] += Math.min(d, Math.max(0, u.vida)); u.ultimo = autor; }
     u.vida -= d; u.golpe = 1;
-    if (u.vida <= 0) { u.asesino = autor ?? this._masDano(u); this.borrar.add(body); }
+    if (u.vida <= 0) { u.asesino = autor ?? u.ultimo ?? this._masDano(u); this.borrar.add(body); }
   }
   _masDano(u) { if (!u.dano) return u.toque ? u.toque.j : null; return u.dano[0] === u.dano[1] ? (u.toque ? u.toque.j : null) : (u.dano[0] > u.dano[1] ? 0 : 1); }
 
@@ -209,7 +210,7 @@ export class Fisica {
         if (b.isDynamic() && (p.y < -6 || p.x > FUERA_DER || p.x < FUERA_IZQ)) {
           const u = b.getUserData();
           if (u.k === 'tiro') { b.__fuera = true; this.borrar.add(b); }
-          else { if (u.vida != null) { if (u.vida > 0) u.asesino = this._autor(u) ?? this._masDano(u); u.vida = 0; } this.borrar.add(b); }
+          else { if (u.vida != null) { if (u.vida > 0) u.asesino = this._autor(u) ?? u.ultimo ?? this._masDano(u); u.vida = 0; } this.borrar.add(b); }
         }
       }
       this._limpiar();
