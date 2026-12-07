@@ -67,8 +67,8 @@ h1{margin:0;font:900 22px Orbitron,sans-serif;letter-spacing:.12em;color:#39e6ff
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=75';
-import { Manos, CONEXIONES } from './manos.js?v=75';
+import { api } from './cuenta.js?v=76';
+import { Manos, CONEXIONES } from './manos.js?v=76';
 const $ = id => document.getElementById(id);
 const ver = id => document.querySelectorAll('.pant').forEach(p => p.classList.toggle('ver', p.id === id));
 const CODE = new URLSearchParams(location.search).get('sala') || '';
@@ -85,7 +85,7 @@ $('bEmpezar').onclick = async () => {
   ver('pConectando'); $('txtCon').textContent = 'ENCENDIENDO LA CÁMARA…'; $('subCon').textContent = 'Acepta el permiso de cámara';
   try {
     // primero la cámara y la visión artificial (así, al conectar, ya está todo listo)
-    manos = new Manos({ video: $('cam'), maxManos: 2, suavizado: 0, gpu: true, raton: false });
+    manos = new Manos({ video: $('cam'), maxManos: 1, suavizado: 0, gpu: true, raton: false, resolucion: { width: { ideal: 640 }, height: { ideal: 480 } } });   // una mano y menos resolución: detecta mucho más rápido
     await manos.iniciar(t => { if (t) $('subCon').textContent = t; });
     $('txtCon').textContent = 'CONECTANDO CON EL JUEGO…'; $('subCon').textContent = 'Mantén abierta en la pantalla del juego la ventana del código QR';
     const s = await api('salaVer', { code: CODE, rol: 'guest' });
@@ -115,7 +115,7 @@ function bucle() {
   requestAnimationFrame(bucle);
   manos.actualizar();
   const r = manos._res, v = manos.video;
-  if (r && r !== ultimo && performance.now() - ultEnvio > 28) {
+  if (r && r !== ultimo) {
     ultimo = r; ultEnvio = performance.now();
     const m = (r.landmarks || []).map(h => h.map(p => [Math.round(p.x * 1000) / 1000, Math.round(p.y * 1000) / 1000]));
     const h = (r.handednesses || []).map(x => x?.[0]?.categoryName || '');

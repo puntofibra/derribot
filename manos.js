@@ -94,7 +94,7 @@ export class Manos {
 
   /* ---------- cámara delantera (en portátiles facingMode se ignora: se elige por nombre) ---------- */
   async _abrirCamaraDelantera() {
-    const tam = { width: { ideal: 1280 }, height: { ideal: 720 } };
+    const tam = this.op.resolucion || { width: { ideal: 1280 }, height: { ideal: 720 } };
     const abrir = extra => navigator.mediaDevices.getUserMedia({ video: { ...tam, ...extra }, audio: false });
     let guardada = null;
     try { guardada = localStorage.getItem('holomanos_cam'); } catch (e) {}
@@ -153,8 +153,10 @@ export class Manos {
   recibirRemoto(d) {
     if (!this.remoto) return;
     if (d.a) this._va = d.a;
-    this._res = { landmarks: (d.m || []).map(h => h.map(p => ({ x: p[0], y: p[1], z: 0 }))), handednesses: (d.h || []).map(n => [{ categoryName: n }]) };
-    this._remT = performance.now();
+    // ids estables: el móvil a veces confunde mano izquierda y derecha, y eso haría «soltar» el robot
+    const manos = (d.m || []).slice().sort((a, b) => a[0][0] - b[0][0]);
+    this._res = { landmarks: manos.map(h => h.map(p => ({ x: p[0], y: p[1], z: 0 }))), handednesses: manos.map((_, i) => [{ categoryName: 'movil' + i }]) };
+    this._remT = performance.now(); this._remNuevo = true;
   }
 
   /* ---------- coordenadas: de la imagen de la cámara a la pantalla (modo "cover") ---------- */
@@ -175,7 +177,14 @@ export class Manos {
     this._t = t;
     const lista = [];
 
-    if (this.remoto && performance.now() - (this._remT || 0) > 500) this._res = null;   // el móvil ha dejado de mandar
+    if (this.remoto && performance.now() - (this._remT || 0) > 700) this._res = null;   // el móvil ha dejado de mandar
+    // con la cámara del móvil los datos llegan a menos fotogramas: solo se analiza cuando llega una muestra nueva
+    // (si no, una muestra mala repetida varias veces contaría como varios fotogramas y soltaría el robot sin querer)
+    if (this.remoto && this._res && !this._remNuevo && this.manos.length) {
+      for (const m of this.manos) if (this._est[m.id]) this._est[m.id].visto = t;
+      this._emit('fotograma', this.manos); return this.manos;
+    }
+    this._remNuevo = false;
     if (this.listo && !this.remoto && this.video.readyState >= 2 && this.video.currentTime !== this._ultVT) {
       this._ultVT = this.video.currentTime;
       try { this._res = this.detector.detectForVideo(this.video, ahora); this._errores = 0; }
@@ -213,7 +222,7 @@ export class Manos {
     const vistos = new Set(lista.map(m => m.id));
     for (const id in this._est) {
       const e = this._est[id];
-      if (!vistos.has(id) && t - e.visto > 0.25) {
+      if (!vistos.has(id) && t - e.visto > (this.remoto ? 0.6 : 0.25)) {
         if (e.pinza) this._emit('pinzaFin', Object.assign({}, e.ultima, { pinza: false, perdida: true }));
         if (e.puno) this._emit('punoFin', e.ultima);
         this._emit('manoSale', e.ultima);
@@ -243,12 +252,19 @@ export class Manos {
     const pinzaD = dist(P[4], P[8]) / palma;
 
     // puño: los cuatro dedos doblados (el pulgar se lee mal con la cámara y no se exige)
-    const punoAhora = r.slice(1).every((v, i) => v < EXT[i + 1] * 0.85);
+    let punoAhora = r.slice(1).every((v, i) => v < EXT[i + 1] * 0.85);
+    // con la cámara del móvil, pellizcar con los otros dedos doblados se confundía con el puño: se exige también el índice doblado
+    if (this.remoto && punoAhora && (r[0] > 0.85 || e.pinza)) punoAhora = false;
     if (punoAhora) { e.nPuno++; } else { e.nPuno = 0; e.nNoPuno++; }
-    const puno = e.puno ? punoAhora || e.nPuno > 0 : e.nPuno >= 2;
+    const puno = e.puno ? punoAhora || e.nPuno > 0 : e.nPuno >= (this.remoto ? 3 : 2);
 
     let pinza;
-    if (puno) pinza = false;
+    if (puno && !(this.remoto && e.pinza)) pinza = false;
+    else if (this.remoto) {
+      // cámara del móvil: para soltar hacen falta dos muestras seguidas con los dedos claramente abiertos
+      if (e.pinza) { e.nSuelta = pinzaD > 0.55 ? (e.nSuelta || 0) + 1 : 0; pinza = e.nSuelta < 2; }
+      else { e.nSuelta = 0; pinza = pinzaD < 0.32 && r[0] > 0.9; }
+    }
     else pinza = e.pinza ? pinzaD < 0.45 : (pinzaD < 0.3 && r[0] > 0.95);
 
     const apunta = !pinza && !puno && ext[0] && !ext[1] && !ext[2] && pinzaD > 0.45;
