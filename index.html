@@ -255,11 +255,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <button class="modo" data-m="mando">🎮 MANDO</button>
     </div>
     <div class="modoInfo" data-m="holo">
-      <div class="modoIntro">Juega <b>sin tocar nada</b>: la cámara ve tus manos y controlas el tirachinas en el aire, como un holograma. Actívalo con <b>🖐️ HOLOGRAMA</b> en el menú o con el botón de la cámara durante la partida (la imagen de la cámara no se ve nunca). En este modo el tirachinas solo se mueve con las manos (el dedo y el ratón no valen) y, como apuntar en el aire es más difícil, ves la trayectoria completa.</div>
+      <div class="modoIntro">Juega <b>sin tocar nada</b>: la cámara ve tus manos y controlas el tirachinas en el aire, como un holograma. Actívalo con <b>🖐️ HOLOGRAMA</b> en el menú o con el botón de la cámara durante la partida (la imagen de la cámara no se ve nunca). En este modo el tirachinas solo se mueve con las manos (el dedo y el ratón no lo mueven, aunque sí puedes tocar para el poder) y, como apuntar en el aire es más difícil, ves la trayectoria completa.</div>
       <div class="gestos">
         <div class="gesto"><div class="e">🤏</div><b>PELLIZCA Y TIRA</b><span>Junta índice y pulgar en el aire y lleva la mano hacia atrás para tensar.</span></div>
         <div class="gesto"><div class="e">🖐️</div><b>SUELTA</b><span>Abre los dedos para lanzar. Cuanto más tires, más fuerte sale.</span></div>
-        <div class="gesto"><div class="e">✊</div><b>PODER</b><span>Mientras vuela, cierra el puño o vuelve a pellizcar.</span></div>
+        <div class="gesto"><div class="e">✊</div><b>PODER</b><span>Mientras vuela, cierra el puño, vuelve a pellizcar o toca la pantalla.</span></div>
         <div class="gesto"><div class="e">🙌</div><b>REINICIAR</b><span>Junta las dos manos abiertas para repetir el nivel.</span></div>
       </div>
       <div class="consejo">💡 Ponte a 1 metro de la cámara, con buena luz y la mano bien a la vista.<br>🔁 ¿Te resulta más cómodo lanzar hacia el otro lado? Activa <b>ESPEJO</b> en el menú y la pantalla se invierte: el tirachinas pasa a la derecha y lanzas de derecha a izquierda.</div>
@@ -338,11 +338,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=38';
-import { Fisica } from './fisica.js?v=38';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=38';
-import * as cuenta from './cuenta.js?v=38';
-const VERSION = '38';
+import { Manos } from './manos.js?v=39';
+import { Fisica } from './fisica.js?v=39';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=39';
+import * as cuenta from './cuenta.js?v=39';
+const VERSION = '39';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -702,8 +702,8 @@ function vigilarGestoPoder() {
   for (const m of manos.manos) {
     if (m.raton) continue;
     const g = gestoPoder[m.id] ||= { abierto: false };
-    if (m.distPinza > 0.38 || m.abierta) g.abierto = true;          // ha separado los dedos
-    if ((g.abierto && m.distPinza < 0.27) || m.puno) { usarPoder(); return; }
+    if (m.distPinza > 0.34 || m.abierta) g.abierto = true;          // ha separado los dedos
+    if ((g.abierto && m.distPinza < 0.29) || m.puno) { usarPoder(); return; }
   }
 }
 
@@ -834,7 +834,7 @@ manos.on('pinzaFin', m => { if (estado === 'jugando' && fase === 'apuntando' && 
 manos.on('punoInicio', m => { if (estado === 'jugando' && fase === 'volando') usarPoder(); });
 // toque o clic durante el vuelo: el poder salta al instante, por rápido que sea el toque
 addEventListener('pointerdown', ev => {
-  if (estado !== 'jugando' || fase !== 'volando' || manos.camara) return;
+  if (estado !== 'jugando' || fase !== 'volando') return;   // el poder vale con un toque o clic en cualquier modo (también con el holograma)
   if (ev.target.closest && ev.target.closest('button, a, input, .no-mano')) return;
   usarPoder();
 });

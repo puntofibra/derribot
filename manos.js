@@ -232,9 +232,10 @@ export class Manos {
     const doblado = r.map((v, i) => v < EXT[i] * 0.78);
     const pinzaD = dist(P[4], P[8]) / palma;
 
-    const punoAhora = doblado.every(Boolean);
+    // puño: los cuatro dedos doblados (el pulgar se lee mal con la cámara y no se exige)
+    const punoAhora = r.slice(1).every((v, i) => v < EXT[i + 1] * 0.85);
     if (punoAhora) { e.nPuno++; } else { e.nPuno = 0; e.nNoPuno++; }
-    const puno = e.puno ? punoAhora || e.nPuno > 0 : e.nPuno >= 3;
+    const puno = e.puno ? punoAhora || e.nPuno > 0 : e.nPuno >= 2;
 
     let pinza;
     if (puno) pinza = false;
