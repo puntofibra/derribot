@@ -116,8 +116,6 @@ body.defensa .bLaser{display:block}
       <h3 id="pcTit">ELEGID LA PARTIDA</h3>
       <div class="lbl">MODO</div>
       <div class="fila3" id="pcJuego"><button class="op" data-c="juego" data-v="batalla">⚔️ BATALLA</button><button class="op" data-c="juego" data-v="defensa">🛡️ DEFENSA</button><button class="op" data-c="juego" data-v="bomba">💣 BOMBA</button><button class="op" data-c="juego" data-v="nucleo">⚡ NÚCLEO</button></div>
-      <div class="lbl">CÓMO TIRÁIS</div>
-      <div class="fila3"><button class="op" data-c="forma" data-v="libre">POR LIBRE</button><button class="op" data-c="forma" data-v="turnos">POR TURNOS</button></div>
       <div class="lbl">VICTORIAS</div>
       <div class="fila3"><button class="op" data-c="meta" data-v="3">3</button><button class="op" data-c="meta" data-v="5">5</button><button class="op" data-c="meta" data-v="10">10</button><button class="op" data-c="meta" data-v="0">∞</button></div>
       <div class="fila3" id="pcBot" style="display:none"><span class="lbl" style="align-self:center">BOT</span><button class="op" data-c="nivelBot" data-v="facil">FÁCIL</button><button class="op" data-c="nivelBot" data-v="normal">NORMAL</button><button class="op" data-c="nivelBot" data-v="dificil">DIFÍCIL</button></div>
@@ -150,10 +148,10 @@ body.defensa .bLaser{display:block}
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=72';
+import { api } from './cuenta.js?v=73';
 const $ = id => document.getElementById(id);
 // versión del mando: si hay una más nueva publicada, se recarga sola (solo antes de conectarse, nunca en mitad de una partida)
-const VERSION = '72';
+const VERSION = '73';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }), v = (await r.json()).v;

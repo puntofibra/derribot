@@ -142,6 +142,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #dueloHud .dbot .ico{width:44px;height:44px}
 #dueloBanner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:22;pointer-events:none;opacity:0;transition:.35s cubic-bezier(.2,1.6,.4,1);text-align:center;font-family:Orbitron;font-weight:900;background:rgba(4,16,30,.88);border:2px solid #ffd84a;border-radius:22px;padding:18px 30px;box-shadow:0 0 40px rgba(255,216,74,.4);max-width:90vw}
 #dueloBanner.ver{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#bSalirJuego{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:26;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,90,110,.75);background:rgba(30,6,12,.85);color:#ff7a8c;font:900 22px/1 Orbitron,sans-serif;display:none;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(255,77,109,.35);padding:0}
+#bSalirJuego.ver{display:grid}
+#salirConf,#juegoCerrado{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(1,3,10,.85);backdrop-filter:blur(4px);text-align:center;font-family:Orbitron}
+#salirConf.ver,#juegoCerrado.ver{display:grid}
+#salirConf .caja{width:min(90vw,460px);padding:24px;border-radius:22px;border:2px solid rgba(255,90,110,.6);background:rgba(6,10,22,.96)}
+#salirConf p,#juegoCerrado p{color:#9fdcea;font-family:Inter,system-ui,sans-serif}
+#salirConf h2{font-size:26px;margin:0 0 6px}
+#juegoCerrado{background:#02040c}
 /* marcador entre rondas */
 #dMarcador{position:fixed;inset:0;z-index:23;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(ellipse at center,rgba(4,10,24,.82),rgba(1,3,10,.94));backdrop-filter:blur(3px)}
 #dMarcador.ver{opacity:1}
@@ -393,7 +401,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       </div>
     </div>
     <div class="modoInfo" data-m="duelo">
-      <div class="modoIntro"><b>⚔️ MODO BATALLA:</b> un tirachinas a cada lado y los enemigos en medio, colocados en espejo para que los dos tengáis la misma dificultad. Los robots son infinitos y salen los mismos para los dos. Antes de empezar elegís cómo tirar: <b>por libre</b> (cada uno tira cuando quiere, a lo loco) o <b>por turnos</b> (uno y uno: solo se carga el tirachinas del que le toca, más ordenado). <b>Gana la ronda quien elimine más enemigos</b>: cada enemigo vale 1 y el jefe 3, y el total de cada pantalla es siempre impar, así que nunca hay empate. Cada muerte es de quien le da el golpe final (también si cae por tu derrumbe o tu explosión); si le cae algo encima, es del último que le pegó. Arriba, en tu lado, se van juntando los enemigos que eliminas, como las fichas comidas en el ajedrez. Si uno ya no puede remontar, la ronda acaba antes. Gana la partida quien llegue antes a las victorias elegidas (3, 5, 10 o sin límite).</div>
+      <div class="modoIntro"><b>⚔️ MODO BATALLA:</b> un tirachinas a cada lado y los enemigos en medio, colocados en espejo para que los dos tengáis la misma dificultad. Los robots son infinitos y salen los mismos para los dos. Los dos tiráis a la vez, cada uno cuando quiere. <b>Gana la ronda quien elimine más enemigos</b>: cada enemigo vale 1 y el jefe 3, y el total de cada pantalla es siempre impar, así que nunca hay empate. Cada muerte es de quien le da el golpe final (también si cae por tu derrumbe o tu explosión); si le cae algo encima, es del último que le pegó. Arriba, en tu lado, se van juntando los enemigos que eliminas, como las fichas comidas en el ajedrez. Si uno ya no puede remontar, la ronda acaba antes. Gana la partida quien llegue antes a las victorias elegidas (3, 5, 10 o sin límite).</div>
       <div class="modoIntro"><b><img src="img/bot_lite.webp?v=1" alt="" style="height:1.5em;vertical-align:middle;margin-right:4px">CONTRA EL BOT:</b> en todos los modos puedes jugar contra otra persona o contra el bot (en RIVAL). El bot es el jugador 2 y tiene tres niveles: <b>fácil</b> (tarda y falla bastante), <b>normal</b> y <b>difícil</b> (apunta casi perfecto, esquiva los obstáculos, usa los poderes en el momento justo y su láser reacciona a tus tiros). Contra el bot, el jugador 1 puede tirar desde cualquier parte de la pantalla.</div>
       <div class="modoIntro"><b>💣 MODO BOMBA:</b> en medio hay una bomba con cuenta atrás (se ve encima de ella). A golpes de robot la empujas hacia el campo del rival; cuando llega a cero explota y <b>pierde la ronda quien la tenga en su lado</b> (el centro de la pantalla marca la frontera). Al final el tic-tac se acelera: ¡cuidado con los últimos segundos!</div>
       <div class="modoIntro"><b>⚡ MODO NÚCLEO:</b> cada jugador tiene 2 núcleos de energía en pedestales detrás de su tirachinas: uno bajo y uno alto, en posiciones al azar y cada uno con una protección distinta (tejado de metal, caja, escudo o jaula), que aguantan bastante. Cuando un núcleo sale de su pilar, el pilar se desvanece para no estorbar; el núcleo solo se apaga cuando toca el suelo (si se queda encima de otra pieza, sigue encendido y hay que tirarlo). <b>Gana quien tire primero los 2 núcleos del rival</b>. Cada 15 segundos cae solo un bloque protector delante de uno de tus núcleos (y otro al rival), sin tener que pulsar nada.</div>
@@ -466,9 +474,9 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="dMeta"><span>RIVAL</span>
       <button class="dm drv" data-r="humano" style="width:auto;padding:0 14px">👤 OTRO JUGADOR</button><button class="dm drv" data-r="bot" style="width:auto;padding:0 14px"><img src="img/bot_lite.webp?v=1" alt="" style="height:1.5em;vertical-align:middle;margin-right:4px">BOT</button>
       <span id="dBotNiv" style="display:none;gap:6px"><button class="dm dnb" data-n="facil" style="width:auto;padding:0 10px">FÁCIL</button><button class="dm dnb" data-n="normal" style="width:auto;padding:0 10px">NORMAL</button><button class="dm dnb" data-n="dificil" style="width:auto;padding:0 10px">DIFÍCIL</button></span></div>
-    <div class="dMeta"><span>CÓMO TIRÁIS</span>
+    <div class="dMeta" style="display:none"><span>CÓMO TIRÁIS</span>
       <button class="dm dfo" data-f="libre" style="width:auto;padding:0 14px">POR LIBRE</button><button class="dm dfo" data-f="turnos" style="width:auto;padding:0 14px">POR TURNOS</button></div>
-    <div class="dSub" id="dFormaTxt" style="margin:0 auto 4px;font-size:13px;color:#9fdcea"></div>
+    <div class="dSub" id="dFormaTxt" style="display:none"></div>
     <div class="dMeta"><span>PARTIDA A</span>
       <button class="dm" data-v="3">3</button><button class="dm on" data-v="5">5</button><button class="dm" data-v="10">10</button><button class="dm" data-v="0">∞</button>
       <span>VICTORIAS</span></div>
@@ -495,6 +503,13 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
   <div class="dbot"><button class="ico" id="bDSonido" title="Sonido"><img id="icoDSonido" src="img/ico_sonido.webp?v=1" alt=""></button><button class="ico" id="bDMenu" title="Terminar"><img src="img/ico_menu.webp?v=1" alt=""></button></div>
 </div>
 <div id="dueloBanner"></div>
+<button id="bSalirJuego" title="Salir del juego">✕</button>
+<div id="salirConf"><div class="caja">
+  <h2>¿SALIR DEL JUEGO?</h2>
+  <p>Se cerrará DERRIBOT. Tu progreso queda guardado.</p>
+  <div class="fila"><button class="btn sec" id="bSalirNo">SEGUIR JUGANDO</button><button class="btn" id="bSalirSi" style="background:linear-gradient(180deg,#ff8a9b,#ff4d6d);color:#2a0008">SALIR</button></div>
+</div></div>
+<div id="juegoCerrado"><div><div style="font-size:54px">👋</div><h2>¡HASTA PRONTO!</h2><p>Ya puedes cerrar esta pestaña.</p><button class="btn" id="bVolverJuego">VOLVER A JUGAR</button></div></div>
 <div id="dMarcador"><div class="dmC">
   <div class="dmTit" id="dmTit">FIN DE LA RONDA 1</div>
   <div class="dmFila">
@@ -514,11 +529,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=72';
-import { Fisica } from './fisica.js?v=72';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=72';
-import * as cuenta from './cuenta.js?v=72';
-const VERSION = '72';
+import { Manos } from './manos.js?v=73';
+import { Fisica } from './fisica.js?v=73';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=73';
+import * as cuenta from './cuenta.js?v=73';
+const VERSION = '73';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1901,7 +1916,6 @@ const pantallaDuelo = () => estado === 'duelo' ? 'juego' : $('dueloFin').classLi
 function ordenMovil(m) {
   const p = pantallaDuelo();
   if (m.c === 'juego' && p === 'cfg' && JUEGO_TXT[m.v]) ponerJuego(m.v);
-  else if (m.c === 'forma' && p === 'cfg' && FORMA_TXT[m.v]) ponerForma(m.v);
   else if (m.c === 'meta' && p === 'cfg') { const b = document.querySelector(`.dm[data-v="${+m.v}"]`); if (b) b.click(); }
   else if (m.c === 'nivelBot' && p === 'cfg' && NIV_BOT[m.v]) ponerNivelBot(m.v);
   else if (m.c === 'jugar' && (p === 'cfg' || p === 'fin')) empezarDuelo();
@@ -1995,7 +2009,7 @@ ponerNivelBot(cargar('dueloNivelBot', 'normal'));
 const FORMA_TXT = { libre: 'Cada uno tira cuando quiere, a lo loco', turnos: 'Uno y uno: solo se carga el tirachinas del que le toca' };
 function ponerForma(f) { setTimeout(enviarEstadoMandos, 0); D.forma = f; guardar('dueloForma', f); document.querySelectorAll('.dfo').forEach(x => x.classList.toggle('on', x.dataset.f === f)); $('dFormaTxt').textContent = FORMA_TXT[f]; }
 document.querySelectorAll('.dfo').forEach(b => b.onclick = () => { sonido.click(); ponerForma(b.dataset.f); });
-ponerForma(cargar('dueloForma', 'libre'));
+ponerForma('libre');   // siempre por libre (los turnos se quitaron)
 ponerRival(cargar('dueloRival', 'humano'));
 document.querySelectorAll('.dm[data-v]').forEach(b => b.onclick = () => { sonido.click(); D.meta = +b.dataset.v; guardar('dueloMeta', D.meta); document.querySelectorAll('.dm[data-v]').forEach(x => x.classList.toggle('on', x === b)); });
 { const mg = cargar('dueloMeta', 5); D.meta = mg; document.querySelectorAll('.dm[data-v]').forEach(x => x.classList.toggle('on', +x.dataset.v === mg)); }
@@ -2500,6 +2514,18 @@ function bucle(ahora) {
 }
 
 /* ================= PANTALLAS Y BOTONES ================= */
+// X para salir del juego: solo en los menús (en las partidas se vuelve al menú con su botón)
+setInterval(() => { $('bSalirJuego').classList.toggle('ver', estado === 'menu' && !$('cargando').classList.contains('ver') && !$('salirConf').classList.contains('ver')); }, 250);
+$('bSalirJuego').onclick = () => { sonido.click(); $('salirConf').classList.add('ver'); };
+$('bSalirNo').onclick = () => { sonido.click(); $('salirConf').classList.remove('ver'); };
+$('bSalirSi').onclick = () => {
+  $('salirConf').classList.remove('ver'); cerrarSalas(); sonido.pausar();
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  try { window.close(); } catch (e) {}
+  // si el navegador no deja cerrar la pestaña (solo se puede en la app instalada), pantalla de despedida
+  setTimeout(() => $('juegoCerrado').classList.add('ver'), 300);
+};
+$('bVolverJuego').onclick = () => { $('juegoCerrado').classList.remove('ver'); sonido.reanudar(); };
 function mostrar(id) {
   for (const p of ['menu', 'ayuda', 'fin', 'cargando', 'niveles', 'difAle', 'dueloCfg', 'dueloFin']) $(p).classList.toggle('ver', p === id);
   cuenta.mostrarChip(id === 'menu');
