@@ -144,6 +144,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #dueloBanner.ver{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #bSalirJuego{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:26;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,90,110,.75);background:rgba(30,6,12,.85);color:#ff7a8c;font:900 22px/1 Orbitron,sans-serif;display:none;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(255,77,109,.35);padding:0}
 #bSalirJuego.ver{display:grid}
+#camElegir{position:fixed;inset:0;z-index:58;display:none;place-items:center;background:rgba(1,3,10,.88);backdrop-filter:blur(4px);text-align:center;font-family:Orbitron}
+#camElegir.ver{display:grid}
+#camElegir .caja{width:min(92vw,520px);padding:20px;border-radius:22px;border:2px solid rgba(57,230,255,.5);background:rgba(6,10,22,.96)}
+#camElegir h2{margin:6px 0;font-size:22px}#camElegir p{color:#9fdcea;font-family:Inter,system-ui,sans-serif}
 #camQR{position:fixed;inset:0;z-index:58;display:none;place-items:center;background:rgba(1,3,10,.88);backdrop-filter:blur(4px);text-align:center;font-family:Orbitron}
 #camQR.ver{display:grid}
 #camQR .caja{width:min(92vw,520px);padding:20px;border-radius:22px;border:2px solid rgba(57,230,255,.5);background:rgba(6,10,22,.96);display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -350,6 +354,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <button class="btn sec" id="bManos">🖐️ HOLOGRAMA: NO</button>
       <button class="btn sec" id="bMusica">MÚSICA: SÍ</button>
       <button class="btn sec" id="bEspejo">ESPEJO: NO</button>
+      <button class="btn sec" id="bGraficos">GRÁFICOS: PRO</button>
     </div>
     <div class="fila">
       <button class="btn sec" id="bInstalar" style="display:none"><img src="img/ico_instalar.webp?v=1" alt="" style="height:1.4em">INSTALAR</button>
@@ -511,6 +516,14 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 </div>
 <div id="dueloBanner"></div>
 <button id="bSalirJuego" title="Salir del juego">✕</button>
+<div id="camElegir"><div class="caja">
+  <div style="font-size:42px">🖐️</div>
+  <h2>¿QUÉ CÁMARA USAMOS?</h2>
+  <p>Para el modo holograma hace falta una cámara que vea tus manos.</p>
+  <div class="fila"><button class="btn" id="bCamEste">📷 LA DE ESTE DISPOSITIVO</button></div>
+  <div class="fila"><button class="btn" id="bCamMovil">📱 MI MÓVIL (CON UN QR)</button></div>
+  <div class="fila"><button class="btn sec" id="bCamNo">CANCELAR</button></div>
+</div></div>
 <div id="camQR"><div class="caja">
   <div style="font-size:42px">📷🖐️</div>
   <h2>USA TU MÓVIL COMO CÁMARA</h2>
@@ -543,11 +556,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=74';
-import { Fisica } from './fisica.js?v=74';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=74';
-import * as cuenta from './cuenta.js?v=74';
-const VERSION = '74';
+import { Manos } from './manos.js?v=75';
+import { Fisica } from './fisica.js?v=75';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=75';
+import * as cuenta from './cuenta.js?v=75';
+const VERSION = '75';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -590,7 +603,11 @@ const etapa = dano => dano < 0.34 ? 0 : dano < 0.67 ? 1 : 2;
    Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
 const IMG_HQ = {}, IMGX = {};
 const conexionLenta = () => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ''))) || (navigator.deviceMemory && navigator.deviceMemory <= 2); };
-let modoLigero = (() => { try { return localStorage.getItem('derribot_ligero') === '1'; } catch (e) { return false; } })() || conexionLenta();
+// rendimiento: en teles (Samsung Tizen, LG webOS…) y equipos que no van fluidos, gráficos ligeros
+// (sin sombras brillantes, menos resolución interna, menos partículas e imágenes ligeras). Se activa solo si el juego va a tirones.
+const esTele = /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|CrKey|Android TV/i.test(navigator.userAgent);
+let graficosLigeros = (() => { try { const v = localStorage.getItem('derribot_graficos'); return v ? v === 'ligeros' : esTele; } catch (e) { return esTele; } })();
+let modoLigero = graficosLigeros || (() => { try { return localStorage.getItem('derribot_ligero') === '1'; } catch (e) { return false; } })() || conexionLenta();
 const rutaImg = n => IMG_HQ[n] ? `img/${n}.png?v=1` : `img/${n}_lite.webp?v=1`;
 function imagenX(n) { if (!IMGX[n]) { IMGX[n] = new Image(); IMGX[n].src = rutaImg(n); } return IMGX[n]; }
 function precargarHQ(lista) {
@@ -807,8 +824,11 @@ const cv = $('lienzo'), ctx = cv.getContext('2d');
 const cvM = $('capaManos'), ctxM = cvM.getContext('2d');
 let W = 0, H = 0, DPR = 1, S = 20, OX = 0, OY = 0;
 const ANCHO_MUNDO = 37, INICIO_X = 1;   // se ve de x=1 a x=38
+// con gráficos ligeros las sombras difuminadas (lo que más cuesta en una tele) no se dibujan
+{ const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+  Object.defineProperty(ctx, 'shadowBlur', { get() { return d.get.call(this); }, set(v) { d.set.call(this, graficosLigeros ? 0 : v); } }); }
 function ajustar() {
-  W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight; DPR = graficosLigeros ? (innerWidth * (devicePixelRatio || 1) > 1500 ? 0.75 : 1) : Math.min(2, devicePixelRatio || 1);
   for (const c of [cv, cvM]) { c.width = W * DPR; c.height = H * DPR; }
   S = Math.min(W / ANCHO_MUNDO, H / 17);
   OX = (W - ANCHO_MUNDO * S) / 2 - INICIO_X * S;
@@ -2476,6 +2496,7 @@ function dibujarTrayectoria(t = tiron) {
 }
 
 function actualizarParticulas(dt) {
+  if (graficosLigeros && particulas.length > 120) particulas.splice(0, particulas.length - 120);
   for (const q of particulas) {
     q.vida -= dt;
     if (q.k === 'chispa') { q.x += q.vx * dt; q.y += q.vy * dt; q.vy -= 9 * dt; q.vx *= 0.97; }
@@ -2511,7 +2532,25 @@ function dibujarManos() {
 
 /* ================= BUCLE ================= */
 let tAnt = performance.now();
+// mide si va fluido mientras se juega: si va por debajo de ~38 fotogramas por segundo, pasa a gráficos ligeros
+const fluidez = { n: 0, t: 0, malas: 0 };
+function medirFluidez(ms) {
+  if (graficosLigeros || (estado !== 'jugando' && estado !== 'duelo') || document.hidden || ms > 250) return;
+  fluidez.n++; fluidez.t += ms;
+  if (fluidez.t > 4000) {
+    const fps = fluidez.n * 1000 / fluidez.t; fluidez.n = fluidez.t = 0;
+    fluidez.malas = fps < 38 ? fluidez.malas + 1 : 0;
+    if (fluidez.malas >= 2) ponerGraficos(true, true);
+  }
+}
+function ponerGraficos(ligeros, auto = false) {
+  graficosLigeros = ligeros; try { localStorage.setItem('derribot_graficos', ligeros ? 'ligeros' : 'pro'); } catch (e) {}
+  if (ligeros) modoLigero = true;
+  ajustar(); refrescarMenu();
+  if (auto) aviso('⚡ Gráficos ligeros activados para que vaya fluido en este dispositivo');
+}
 function bucle(ahora) {
+  medirFluidez(ahora - tAnt);
   const dt = Math.min(0.05, (ahora - tAnt) / 1000); tAnt = ahora; tiempo += dt;
   manos.actualizar(ahora);
   leerMando(dt);
@@ -2548,6 +2587,7 @@ function mostrar(id) {
 function aviso(txt) { const a = $('aviso'); a.textContent = txt; a.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('ver'), 3800); }
 
 function refrescarMenu() {
+  $('bGraficos').textContent = 'GRÁFICOS: ' + (graficosLigeros ? 'LIGEROS' : 'PRO');
   const sig = siguientePendiente();
   const p = progreso()[sig];
   $('menuNum').textContent = String(sig + 1).padStart(2, '0');
@@ -2629,7 +2669,8 @@ function cerrarCamRemota() { const R = camRemota; camRemota = null; if (!R) retu
 async function camaraMovil() {
   cerrarCamRemota();
   const R = camRemota = { pc: null, dc: null, poll: 0 }, est = $('estCam');
-  $('camQR').classList.add('ver'); $('qrCam').innerHTML = ''; $('codCam').textContent = '····'; est.textContent = 'Preparando…';
+  $('camQR').classList.add('ver'); $('qrCam').innerHTML = '';
+  hayCamara().then(h => { $('camQR').querySelector('p').textContent = (h ? 'Escanea el código con tu móvil' : 'Este dispositivo no tiene cámara. Escanea el código con tu móvil') + ', ponlo apoyado cerca de la pantalla mirándote y detectará tus manos.'; }); $('codCam').textContent = '····'; est.textContent = 'Preparando…';
   try {
     R.pc = new RTCPeerConnection(ICE);
     R.dc = R.pc.createDataChannel('camara', { ordered: false, maxRetransmits: 0 });
@@ -2652,11 +2693,16 @@ async function camaraMovil() {
     }, 2000);
   } catch (e) { est.textContent = 'Error: ' + (e.message || e); }
 }
+$('bCamEste').onclick = () => { sonido.click(); $('camElegir').classList.remove('ver'); ponerManos.elegida = true; ponerManos(true); };
+$('bCamMovil').onclick = () => { sonido.click(); $('camElegir').classList.remove('ver'); camaraMovil(); };
+$('bCamNo').onclick = () => { sonido.click(); $('camElegir').classList.remove('ver'); };
 $('bCamQRNo').onclick = () => { sonido.click(); cerrarCamRemota(); $('camQR').classList.remove('ver'); pintarManos(); };
 async function ponerManos(on) {
   if (manosCargando || on === !!manos.camara) return;
   if (!on) { const rem = manos.remoto; manos.detener(); cerrarCamRemota(); pintarManos(); aviso(rem ? 'Modo holograma desactivado: el móvil ya no hace de cámara' : 'Modo holograma desactivado: juega con el dedo, el ratón o el mando'); return; }
   if (!(await hayCamara())) { camaraMovil(); return; }   // sin cámara: el móvil hace de cámara
+  if (!ponerManos.elegida) { $('camElegir').classList.add('ver'); return; }        // con cámara: se pregunta cuál usar
+  ponerManos.elegida = false;
   manosCargando = true; pintarManos();
   try {
     await manos.iniciar(txt => { if (txt) aviso(txt); });
@@ -2676,6 +2722,7 @@ async function ponerManos(on) {
 $('bJugar').onclick = () => jugar();
 $('bFinRanking').onclick = () => { sonido.click(); cuenta.verRanking(); };
 $('bManos').onclick = () => { sonido.iniciar(); sonido.click(); ponerManos(!manos.camara); };
+$('bGraficos').onclick = () => { sonido.iniciar(); sonido.click(); ponerGraficos(!graficosLigeros); aviso(graficosLigeros ? 'Gráficos ligeros: más fluido en teles y equipos sencillos' : 'Gráficos PRO: todos los efectos'); };
 $('bEspejo').onclick = () => { sonido.iniciar(); sonido.click(); espejo = !espejo; guardar('espejo', espejo); refrescarMenu(); aviso(espejo ? 'Modo espejo: lanzas de derecha a izquierda' : 'Modo normal: lanzas de izquierda a derecha'); };
 $('bNiveles').onclick = () => { sonido.iniciar(); sonido.click(); pintarNiveles(); mostrar('niveles'); };
 $('bNivelesVolver').onclick = () => { sonido.click(); refrescarMenu(); mostrar('menu'); };
