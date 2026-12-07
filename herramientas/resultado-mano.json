@@ -4,8 +4,8 @@
   "nombre": "Despegue",
   "estable": true,
   "ok": true,
-  "n": 1,
-  "tiros": "nnn",
+  "n": 2,
+  "tiros": "nnnn",
   "antes": "nnn"
  },
  "1": {
@@ -15,7 +15,7 @@
   "ok": true,
   "n": 2,
   "tiros": "nvnn",
-  "antes": "nvn"
+  "antes": "nvnn"
  },
  "2": {
   "num": 3,
@@ -33,16 +33,16 @@
   "ok": true,
   "n": 2,
   "tiros": "vbt",
-  "antes": "vbtn"
+  "antes": "vbt"
  },
  "4": {
   "num": 5,
   "nombre": "Pirámide",
   "estable": true,
   "ok": true,
-  "n": 1,
-  "tiros": "tt",
-  "antes": "ttn"
+  "n": 2,
+  "tiros": "ttt",
+  "antes": "tt"
  },
  "5": {
   "num": 6,
@@ -58,9 +58,9 @@
   "nombre": "El puente",
   "estable": true,
   "ok": true,
-  "n": 3,
-  "tiros": "ntnn",
-  "antes": "ntn"
+  "n": 2,
+  "tiros": "ntn",
+  "antes": "ntnn"
  },
  "7": {
   "num": 8,
@@ -69,24 +69,24 @@
   "ok": true,
   "n": 3,
   "tiros": "nbnn",
-  "antes": "nbn"
+  "antes": "nbnn"
  },
  "8": {
   "num": 9,
   "nombre": "Gemelas",
   "estable": true,
   "ok": true,
-  "n": 1,
-  "tiros": "vv",
-  "antes": "vvnb"
+  "n": 2,
+  "tiros": "vvv",
+  "antes": "vv"
  },
  "9": {
   "num": 10,
   "nombre": "El Rey Virus",
   "estable": true,
   "ok": true,
-  "n": 3,
-  "tiros": "nbtv",
+  "n": 4,
+  "tiros": "nbtvn",
   "antes": "nbtv"
  },
  "10": {
@@ -94,18 +94,18 @@
   "nombre": "Corriente",
   "estable": true,
   "ok": true,
-  "n": 1,
-  "tiros": "nn",
-  "antes": "nnt"
+  "n": 2,
+  "tiros": "nnn",
+  "antes": "nn"
  },
  "11": {
   "num": 12,
   "nombre": "Escalera",
   "estable": true,
   "ok": true,
-  "n": 2,
-  "tiros": "ttn",
-  "antes": "ttnv"
+  "n": 3,
+  "tiros": "ttnt",
+  "antes": "ttn"
  },
  "12": {
   "num": 13,
@@ -114,7 +114,7 @@
   "ok": true,
   "n": 2,
   "tiros": "nbt",
-  "antes": "nbtv"
+  "antes": "nbt"
  },
  "13": {
   "num": 14,
@@ -123,7 +123,7 @@
   "ok": true,
   "n": 3,
   "tiros": "nbtn",
-  "antes": "nbtnb"
+  "antes": "nbtn"
  },
  "14": {
   "num": 15,
@@ -132,7 +132,7 @@
   "ok": true,
   "n": 2,
   "tiros": "nbv",
-  "antes": "nbvn"
+  "antes": "nbv"
  },
  "15": {
   "num": 16,
@@ -141,25 +141,25 @@
   "ok": true,
   "n": 2,
   "tiros": "ttv",
-  "antes": "ttvb"
+  "antes": "ttv"
  },
  "16": {
   "num": 17,
   "nombre": "Muralla",
   "estable": true,
   "ok": true,
-  "n": 2,
-  "tiros": "vbt",
-  "antes": "vbtn"
+  "n": 3,
+  "tiros": "vbtv",
+  "antes": "vbt"
  },
  "17": {
   "num": 18,
   "nombre": "Torre del vigía",
   "estable": true,
   "ok": true,
-  "n": 1,
-  "tiros": "nv",
-  "antes": "nvtb"
+  "n": 2,
+  "tiros": "nvn",
+  "antes": "nv"
  },
  "18": {
   "num": 19,
@@ -168,7 +168,7 @@
   "ok": true,
   "n": 2,
   "tiros": "tbv",
-  "antes": "tbvnt"
+  "antes": "tbv"
  },
  "19": {
   "num": 20,
@@ -177,34 +177,34 @@
   "ok": true,
   "n": 2,
   "tiros": "bvt",
-  "antes": "bvtbn"
+  "antes": "bvt"
  },
  "20": {
   "num": 21,
   "nombre": "Acero",
   "estable": true,
   "ok": true,
-  "n": 1,
-  "tiros": "bb",
-  "antes": "bbn"
+  "n": 2,
+  "tiros": "bbb",
+  "antes": "bb"
  },
  "21": {
   "num": 22,
   "nombre": "Búnker",
   "estable": true,
   "ok": true,
-  "n": 1,
-  "tiros": "bb",
-  "antes": "bbvn"
+  "n": 2,
+  "tiros": "bbb",
+  "antes": "bb"
  },
  "22": {
   "num": 23,
   "nombre": "Engranajes",
   "estable": true,
   "ok": true,
-  "n": 6,
-  "tiros": "nbtvnbn",
-  "antes": "nbtvnb"
+  "n": 4,
+  "tiros": "nbtvn",
+  "antes": "nbtvnbn"
  },
  "23": {
   "num": 24,
@@ -213,43 +213,43 @@
   "ok": true,
   "n": 2,
   "tiros": "vbb",
-  "antes": "vbbt"
+  "antes": "vbb"
  },
  "24": {
   "num": 25,
   "nombre": "Plataformas",
   "estable": true,
   "ok": true,
-  "n": 2,
-  "tiros": "tvb",
-  "antes": "tvbn"
+  "n": 3,
+  "tiros": "tvbt",
+  "antes": "tvb"
  },
  "25": {
   "num": 26,
   "nombre": "Ciudadela",
   "estable": true,
   "ok": true,
-  "n": 2,
-  "tiros": "bvt",
-  "antes": "bvtbn"
+  "n": 3,
+  "tiros": "bvtb",
+  "antes": "bvt"
  },
  "26": {
   "num": 27,
   "nombre": "Cámara acorazada",
   "estable": true,
   "ok": true,
-  "n": 1,
-  "tiros": "bb",
-  "antes": "bbtv"
+  "n": 2,
+  "tiros": "bbb",
+  "antes": "bb"
  },
  "27": {
   "num": 28,
   "nombre": "Torres gemelas",
   "estable": true,
   "ok": true,
-  "n": 3,
-  "tiros": "vbvb",
-  "antes": "vbvbt"
+  "n": 2,
+  "tiros": "vbv",
+  "antes": "vbvb"
  },
  "28": {
   "num": 29,
@@ -258,7 +258,7 @@
   "ok": true,
   "n": 2,
   "tiros": "bvb",
-  "antes": "bvbtn"
+  "antes": "bvb"
  },
  "29": {
   "num": 30,
@@ -267,6 +267,6 @@
   "ok": true,
   "n": 2,
   "tiros": "bbv",
-  "antes": "bbvtbn"
+  "antes": "bbv"
  }
 }

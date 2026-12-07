@@ -22,6 +22,7 @@ export class Fisica {
     suelo.setUserData({ k: 'suelo' });
 
     for (const p of construir(nivel)) this._crearPieza(p);
+    this.bloquesIni = this.bloques();
 
     this.mundo.on('pre-solve', c => {
       const wm = c.getWorldManifold(null);
@@ -74,7 +75,7 @@ export class Fisica {
       ud = { k: 'bloque', m: p.m, r: p.r, vida: M.vida, pts: M.pts };
     } else if (p.k === 'malo') {
       b.createFixture(pl.Circle(p.r), { density: 0.8, friction: 0.7, restitution: 0.2 });
-      ud = { k: 'malo', r: p.r, jefe: !!p.jefe, vida: p.jefe ? 13 : 3.4, pts: p.jefe ? 15000 : 5000 };
+      ud = { k: 'malo', r: p.r, jefe: !!p.jefe, vida: p.jefe ? 22 : 6, pts: p.jefe ? 15000 : 5000 };
     } else if (p.k === 'nucleo') {
       b.createFixture(pl.Box(p.w / 2, p.h / 2), { density: 0.9, friction: 0.6 });
       ud = { k: 'nucleo', w: p.w, h: p.h, vida: 1.6, pts: 1000 };
@@ -87,7 +88,7 @@ export class Fisica {
   _danar(body, I) {
     const u = body.getUserData();
     if (!u || u.vida == null || u.vida <= 0) return;
-    u.vida -= I * (u.k === 'malo' ? 0.9 : 0.6);
+    u.vida -= I * (u.k === 'malo' ? 0.75 : 0.6);
     u.golpe = 1;
     if (u.vida <= 0) this.borrar.add(body);
   }
@@ -118,16 +119,16 @@ export class Fisica {
       }
       this.ev({ tipo: 'poder', cual: 't', x: p.x, y: p.y });
     } else if (u.tipo === 'b') {
-      this.explotar(p.x, p.y, 4.2, 38, 9);
+      this.explotar(p.x, p.y, 3.6, 32, 7);
       this.borrar.add(b);
       this.ev({ tipo: 'poder', cual: 'b', x: p.x, y: p.y });
     } else if (u.tipo === 'v') {
-      b.setLinearVelocity(this.pl.Vec2(v.x * 2.2, v.y * 2.2 - 2));
+      b.setLinearVelocity(this.pl.Vec2(v.x * 1.8, v.y * 1.8 - 2));
       this.ev({ tipo: 'poder', cual: 'v', x: p.x, y: p.y });
     } else if (u.tipo === 'n') {
       // golpe fuerte: se vuelve muy pesado y baja en picado hacia delante
-      const f = b.getFixtureList(); f.setDensity(TIROS.n.dens * 4); b.resetMassData();
-      const ang = Math.atan2(v.y, v.x), vel = Math.max(Math.hypot(v.x, v.y) * 1.6, 14);
+      const f = b.getFixtureList(); f.setDensity(TIROS.n.dens * 2.5); b.resetMassData();
+      const ang = Math.atan2(v.y, v.x), vel = Math.max(Math.hypot(v.x, v.y) * 1.35, 12);
       const a2 = Math.min(ang, -0.35);
       b.setLinearVelocity(this.pl.Vec2(Math.cos(a2) * vel, Math.sin(a2) * vel));
       this.ev({ tipo: 'poder', cual: 'n', x: p.x, y: p.y });
@@ -200,6 +201,8 @@ export class Fisica {
     this.borrar.clear();
     this.tiros = this.tiros.filter(b => !b.__muerto || b.__guardarRastro);
   }
+
+  bloques() { let n = 0; for (let b = this.mundo.getBodyList(); b; b = b.getNext()) if (b.getUserData()?.k === 'bloque') n++; return n; }
 
   malosVivos() {
     let n = 0;

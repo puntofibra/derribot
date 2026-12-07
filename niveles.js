@@ -25,7 +25,7 @@ export const SECTORES = [
 
 export const NIVELES = [
   /* ===================== SECTOR 1 · CRISTAL ===================== */
-  { nombre: 'Despegue', tiros: 'nnn', montar(b) {
+  { nombre: 'Despegue', tiros: 'nnnn', montar(b) {
     const y = b.marco(27, 0, 2.6, 2.4, 'cr'); b.malo(27, 0); b.malo(27, y);
   } },
   { nombre: 'Dos torres', tiros: 'nvnn', montar(b) {
@@ -42,7 +42,7 @@ export const NIVELES = [
     y = b.marco(35, 0, 3.4, 3, 'me'); b.jefe(35, 0);
     b.caja(34.4, y, 1, 'cr'); b.caja(35.6, y, 1, 'cr');
   } },
-  { nombre: 'Pirámide', tiros: 'tt', montar(b) {
+  { nombre: 'Pirámide', tiros: 'ttt', montar(b) {
     b.piramide(29, 0, 3, 2.8, 2.2, 'cr', true);
   } },
   { nombre: 'Lluvia de cristal', tiros: 'tnt', montar(b) {
@@ -51,22 +51,23 @@ export const NIVELES = [
     for (const x of [24, 30]) { const y = b.marco(x, 1.4, 2.6, 2, 'cr'); b.malo(x, 1.4); b.malo(x, y); }
     b.malo(27, 1.4); b.malo(33, 1.4);
   } },
-  { nombre: 'El puente', tiros: 'ntnn', montar(b) {
+  { nombre: 'El puente', tiros: 'ntn', montar(b) {
     b.base(23, 0, 2, 3.4); b.base(33, 0, 2, 3.4);
     b.tabla(28, 3.4, 11.4, 'cr');
     b.malo(26, 3.8); b.malo(30, 3.8);
     b.marco(28, 0, 2.4, 2, 'cr'); b.malo(28, 0);
+    b.nucleo(25.4, 0); b.nucleo(30.6, 0);   // núcleos bajo el puente: si explotan, tiran a los de arriba
   } },
   { nombre: 'Núcleos', tiros: 'nbnn', montar(b) {
     for (const x of [24, 33]) { const y = b.marco(x, 0, 2.6, 2.6, 'cr'); b.malo(x, 0); b.malo(x, y); }
     b.nucleo(27.5, 0); b.nucleo(28.5, 0); b.nucleo(29.5, 0); b.nucleo(28, 0.8); b.nucleo(29, 0.8);
   } },
-  { nombre: 'Gemelas', tiros: 'vv', montar(b) {
+  { nombre: 'Gemelas', tiros: 'vvv', montar(b) {
     for (const x of [25, 32]) {
       let y = b.torre(x, 0, 2, 2.6, 2, 'en'); y = b.torre(x, y, 2, 2.6, 1.8, 'cr'); b.malo(x, y);
     }
   } },
-  { nombre: 'El Rey Virus', tiros: 'nbtv', montar(b) {
+  { nombre: 'El Rey Virus', tiros: 'nbtvn', montar(b) {
     let y = b.torre(23, 0, 2, 2.4, 2, 'cr'); b.malo(23, y);
     y = b.torre(36, 0, 2, 2.4, 2, 'cr'); b.malo(36, y);
     y = b.marco(29.5, 0, 3.8, 3, 'me'); b.jefe(29.5, 0);
@@ -75,10 +76,10 @@ export const NIVELES = [
   } },
 
   /* ===================== SECTOR 2 · ENERGÍA ===================== */
-  { nombre: 'Corriente', tiros: 'nn', montar(b) {
+  { nombre: 'Corriente', tiros: 'nnn', montar(b) {
     const y = b.torre(28, 0, 2, 3.2, 2.4, 'en'); b.malo(28, y); b.caja(26, 0, 1, 'cr'); b.caja(30, 0, 1, 'cr');
   } },
-  { nombre: 'Escalera', tiros: 'ttn', montar(b) {
+  { nombre: 'Escalera', tiros: 'ttnt', montar(b) {
     const esc = [[21, 1], [25.5, 2.5], [30, 4], [34.5, 5.5]];
     for (const [x, h] of esc) { b.base(x, 0, 3, h); const y = b.marco(x, h, 2.2, 1.8, 'cr'); b.malo(x, h); }
   } },
@@ -104,14 +105,15 @@ export const NIVELES = [
     y = b.marco(32, 6.6, 2.4, 2, 'en'); b.malo(32, 6.6);
     b.tabla(30, y, 6.6, 'cr'); b.malo(30, y + 0.4);
   } },
-  { nombre: 'Muralla', tiros: 'vbt', montar(b) {
+  { nombre: 'Muralla', tiros: 'vbtv', montar(b) {
     b.muro(22, 0, 3.5, 'en'); b.muro(22.9, 0, 3.5, 'en');
     let y = b.torre(28, 0, 2, 2.6, 2.2, 'cr'); b.malo(28, y);
     y = b.torre(33, 0, 3, 2.6, 2, 'cr'); b.malo(33, y);
   } },
-  { nombre: 'Torre del vigía', tiros: 'nv', montar(b) {
+  { nombre: 'Torre del vigía', tiros: 'nvn', montar(b) {
     let y = b.torre(31, 0, 2, 3, 2.2, 'en'); y = b.torre(31, y, 2, 2.6, 2, 'cr'); y = b.marco(31, y, 2, 1.6, 'cr'); b.malo(31, y);
     b.nucleo(25, 0); b.malo(26.2, 0);
+    b.marco(36.4, 0, 2.2, 2, 'en'); b.malo(36.4, 0);   // puesto de guardia al fondo
   } },
   { nombre: 'El castillo', tiros: 'tbv', montar(b) {
     let y = b.torre(24, 0, 3, 2.2, 2, 'en'); b.malo(24, y);
@@ -128,17 +130,19 @@ export const NIVELES = [
   } },
 
   /* ===================== SECTOR 3 · METAL ===================== */
-  { nombre: 'Acero', tiros: 'bb', montar(b) {
+  { nombre: 'Acero', tiros: 'bbb', montar(b) {
     let y = b.marco(29, 0, 3, 2.6, 'me'); b.malo(29, 0); y = b.marco(29, y, 3, 2.2, 'me'); b.malo(29, y - 2.6);
     b.malo(29, y);
+    b.marco(36.4, 0, 2.2, 2.2, 'me'); b.malo(36.4, 0);
   } },
-  { nombre: 'Búnker', tiros: 'bb', montar(b) {
+  { nombre: 'Búnker', tiros: 'bbb', montar(b) {
     b.muro(26, 0, 3, 'me'); b.muro(34, 0, 3, 'me');
     b.tabla(30, 3, 9, 'me');
     b.malo(28, 0); b.nucleo(30, 0); b.malo(32, 0);
     b.caja(29, 3.4, 1, 'cr'); b.caja(31, 3.4, 1, 'cr'); b.caja(30, 4.4, 1, 'cr'); b.malo(30, 5.4);
+    b.marco(37, 0, 2, 2.2, 'en'); b.malo(37, 0);
   } },
-  { nombre: 'Engranajes', tiros: 'nbtvnbn', montar(b) {
+  { nombre: 'Engranajes', tiros: 'nbtvn', montar(b) {
     b.base(24, 0, 0.8, 4.5); b.base(24, 4.5, 3.2, 0.5); b.rueda(23.3, 5, 0.65, 'me'); b.rueda(24.75, 5, 0.6, 'me');
     let y = b.torre(30, 0, 2, 2.6, 2.2, 'me'); b.malo(30, y);
     y = b.marco(35, 0, 2.4, 2.2, 'en'); b.malo(35, 0); b.malo(35, y);
@@ -148,25 +152,26 @@ export const NIVELES = [
     b.marco(30, 0, 3.4, 2.2, 'cr'); b.malo(30, 0); b.malo(27.6, 0); b.malo(32.4, 0);
     y = b.marco(30, y, 3, 2, 'en'); b.malo(30, y - 2.4);
   } },
-  { nombre: 'Plataformas', tiros: 'tvb', montar(b) {
+  { nombre: 'Plataformas', tiros: 'tvbt', montar(b) {
     b.base(25, 0, 0.8, 3); b.base(25, 3, 4, 0.5);
     b.base(33, 0, 0.8, 5.5); b.base(33, 5.5, 4, 0.5);
     let y = b.marco(25, 3.5, 2.6, 2, 'me'); b.malo(25, 3.5);
     y = b.marco(33, 6, 2.6, 2, 'en'); b.malo(33, 6); b.malo(33, y);
     b.malo(29, 0); b.nucleo(30, 0);
   } },
-  { nombre: 'Ciudadela', tiros: 'bvt', montar(b) {
+  { nombre: 'Ciudadela', tiros: 'bvtb', montar(b) {
     let y = b.torre(23.5, 0, 2, 2.4, 2.2, 'me'); b.malo(23.5, y);
     y = b.torre(29.5, 0, 3, 3, 2, 'en'); b.malo(29.5, y);
     y = b.torre(35.5, 0, 2, 2.4, 2.2, 'me'); b.malo(35.5, y);
   } },
-  { nombre: 'Cámara acorazada', tiros: 'bb', montar(b) {
+  { nombre: 'Cámara acorazada', tiros: 'bbb', montar(b) {
     b.muro(25, 0, 4, 'me'); b.muro(33, 0, 4, 'me');
     b.tabla(29, 4, 9, 'me'); b.tabla(29, 4.4, 9, 'me');
     b.jefe(29, 0); b.nucleo(27, 0); b.nucleo(31, 0);
     b.malo(29, 4.8);
+    b.marco(36.6, 0, 2, 2.2, 'me'); b.malo(36.6, 0);
   } },
-  { nombre: 'Torres gemelas', tiros: 'vbvb', montar(b) {
+  { nombre: 'Torres gemelas', tiros: 'vbv', montar(b) {
     let y = 0;
     for (const x of [26, 33]) { y = b.torre(x, 0, 2, 2.8, 2.2, 'me'); y = b.torre(x, y, 2, 2.6, 2, 'en'); }
     b.tabla(29.5, y, 8.8, 'cr'); b.malo(29.5, y + 0.4); b.malo(27, y + 0.4); b.malo(32, y + 0.4);
@@ -302,7 +307,7 @@ function montarGenerado(b, rnd, T, dif) {
 }
 
 // Niveles 31 a 100: semilla comprobada y tiros necesarios (los rellena el simulador)
-export const GENERADOS = /*GENERADOS*/[[31000, 3], [32000, 4], [33000, 3], [34000, 5], [35001, 4], [36000, 3], [37001, 2], [38001, 5], [39001, 3], [40000, 4], [41000, 3], [42000, 4], [43000, 3], [44002, 3], [45001, 3], [46000, 3], [47000, 3], [48000, 4], [49000, 3], [50000, 3], [51000, 3], [52000, 4], [53000, 3], [54000, 4], [55000, 4], [56000, 4], [57000, 3], [58001, 4], [59001, 4], [60000, 6], [61000, 3], [62000, 3], [63000, 5], [64001, 3], [65000, 3], [66000, 3], [67000, 6], [68001, 4], [69000, 3], [70002, 5], [71000, 4], [72006, 4], [73004, 4], [74003, 5], [75001, 4], [76000, 6], [77001, 6], [78000, 4], [79001, 5], [80004, 6], [81001, 3], [82000, 4], [83001, 4], [84000, 5], [85000, 5], [86001, 5], [87000, 4], [88000, 3], [89000, 4], [90000, 3], [91002, 3], [92001, 3], [93001, 4], [94003, 4], [95001, 3], [96005, 3], [97004, 4], [98001, 3], [99000, 3], [100003, 3]]/*FIN*/;
+export const GENERADOS = /*GENERADOS*/[[31000, 4], [32000, 4], [33000, 3], [34000, 5], [35001, 5], [36000, 3], [37001, 3], [38002, 3], [39001, 3], [40001, 4], [41000, 3], [42000, 5], [43000, 4], [44000, 3], [45001, 4], [46000, 4], [47000, 4], [48001, 4], [49000, 4], [50000, 4], [51004, 5], [52000, 4], [53001, 4], [54009, 4], [55000, 4], [56000, 6], [57002, 5], [58001, 4], [59001, 4], [60000, 6], [61000, 4], [62000, 6], [63000, 5], [64001, 4], [65000, 4], [66001, 5], [67000, 6], [68001, 5], [69002, 4], [70001, 5], [71000, 4], [72005, 4], [73000, 4], [74002, 4], [75001, 4], [76006, 4], [77003, 5], [78000, 5], [79000, 5], [80005, 5], [81000, 5], [82000, 6], [83001, 6], [84000, 5], [85003, 6], [86000, 5], [87000, 6], [88002, 6], [89000, 6], [90000, 6], [91013, 5], [92004, 5], [93001, 6], [94003, 5], [95009, 6], [96000, 6], [97009, 5], [98001, 5], [99002, 5], [100004, 6]]/*FIN*/;
 
 for (const [i, g] of GENERADOS.entries()) {
   const num = 30 + i, tema = Math.floor((num - 30) / 10);

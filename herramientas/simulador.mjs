@@ -59,7 +59,7 @@ function resolver(nivel, maxTiros) {
 }
 
 // holgura de tiros sobre los que necesita el simulador (juega como una persona buena, con ±3° de error)
-const holgura = num => num <= 3 ? 2 : num <= 80 ? 1 : 0;
+const holgura = num => num <= 3 ? 2 : 1;
 const modo = process.argv[2], out = process.argv[3];
 const res = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out)) : {};
 const guarda = () => fs.writeFileSync(out, JSON.stringify(res, null, 1));
@@ -78,8 +78,8 @@ if (modo.startsWith('mano')) {
   for (let num = desde; num <= hasta; num++) {
     if (res[num]) continue;
     const tema = Math.floor((num - 31) / 10), dif = Math.min(1, 0.3 + (num - 31) / 70 * 0.7);
-    const minN = num >= 70 ? 3 : num >= 40 ? 2 : 1;
-    for (let k = 0; k < 40; k++) {
+    const minN = num >= 80 ? 4 : num >= 45 ? 3 : 2;
+    for (let k = 0; k < 60; k++) {
       const semilla = num * 1000 + k;
       const N = generarNivel(semilla, tema, dif, 7);
       if (!estable(N)) continue;

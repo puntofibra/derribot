@@ -244,7 +244,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <div id="ayuda" class="pantalla">
   <div class="caja">
     <h2>CÓMO SE JUEGA</h2>
-    <div class="objetivo">Lanza a tus robots con el tirachinas y derriba las torres hasta que no quede ni un robot malo. Cuantos menos tiros uses, más estrellas.</div>
+    <div class="objetivo">Lanza a tus robots con el tirachinas y derriba las torres hasta que no quede ni un robot malo. Estrellas: ★ por ganar, ★ si te sobra algún tiro y ★ si destrozas al menos el 60% de la torre.</div>
     <div class="modos" id="modosAyuda">
       <button class="modo" data-m="holo">🖐️ MODO HOLOGRAMA</button>
       <button class="modo" data-m="dedo">👆 PANTALLA TÁCTIL</button>
@@ -335,11 +335,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=31';
-import { Fisica } from './fisica.js?v=31';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=31';
-import * as cuenta from './cuenta.js?v=31';
-const VERSION = '31';
+import { Manos } from './manos.js?v=32';
+import { Fisica } from './fisica.js?v=32';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=32';
+import * as cuenta from './cuenta.js?v=32';
+const VERSION = '32';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -712,13 +712,15 @@ function terminar(gana) {
   estado = 'fin';
   const sobran = cola.length + (tipoActual ? 1 : 0);
   if (gana && sobran) { puntos += sobran * 10000; $('hudPuntos').textContent = fmt(puntos); }
-  const estrellas = gana ? (sobran >= 2 ? 3 : sobran === 1 ? 2 : 1) : 0;
+  // ★ ganar · ★ sobrar algún tiro · ★ arrasar (60% de los bloques destruidos) o sobrar 2 tiros
+  const destruido = fis.bloquesIni ? 1 - fis.bloques() / fis.bloquesIni : 0;
+  const estrellas = gana ? 1 + (sobran >= 1 ? 1 : 0) + (destruido >= 0.6 || sobran >= 2 ? 1 : 0) : 0;
   const prog = cargar('progreso', {});
   const clave = nivelIdx < 0 ? 'aleatorio' : nivelIdx;
   const prev = prog[clave] || { record: 0, estrellas: 0 };
   const nuevoRecord = gana && puntos > prev.record;
   if (gana) { prog[clave] = { record: Math.max(prev.record, puntos), estrellas: Math.max(prev.estrellas, estrellas) }; guardar('progreso', prog); }
-  resultado = { gana, estrellas, nuevoRecord, sobran };
+  resultado = { gana, estrellas, nuevoRecord, sobran, destruido };
   cuenta.partida({ nivel: nivelIdx, gana, estrellas, puntos, tiros: tirosTotal - sobran, segundos: (performance.now() - tInicio) / 1000, camara: !!manos.camara });
   setTimeout(() => pantallaFin(resultado), gana ? 600 : 900);
 }
@@ -734,7 +736,8 @@ function pantallaFin(r) {
   cont.innerHTML = [0, 1, 2].map(i => ESTRELLA(i < r.estrellas, 96)).join('');
   cont.style.display = r.gana ? 'flex' : 'none';
   $('finPuntos').textContent = fmt(puntos);
-  $('finRecord').textContent = r.nuevoRecord ? '★ ¡NUEVO RÉCORD! ★' : (r.gana && r.sobran ? `Bonus: ${r.sobran} × 10.000 por tiros sin usar` : '');
+  const falta = !r.gana || r.estrellas >= 3 ? '' : r.sobran < 1 ? 'Para más estrellas: gana guardando algún tiro' : 'Para 3★: destroza al menos el 60% de la torre';
+  $('finRecord').textContent = r.nuevoRecord ? '★ ¡NUEVO RÉCORD! ★' + (falta ? ' · ' + falta : '') : (falta || (r.gana && r.sobran ? `Bonus: ${r.sobran} × 10.000 por tiros sin usar` : ''));
   const hay = nivelIdx < 0 || nivelIdx + 1 < NIVELES.length;
   $('bFinDif').style.display = nivelIdx < 0 ? '' : 'none';
   if (nivelIdx < 0) $('bFinDif').textContent = '🎲 ' + DIFICULTADES[cargar('difAleatorio', 'medio')].nombre;
@@ -1305,11 +1308,13 @@ function dibujarTrayectoria() {
   const f = VMAX / MAX_TIRON, vx = -tiron.x * f, vy = -tiron.y * f;
   let x = HONDA.x + tiron.x, y = HONDA.y + tiron.y;
   ctx.save();
-  for (let i = 0; i < 34; i++) {
-    const t = i * 0.075;
+  // solo el principio del recorrido (unos 0,55 s): da la dirección pero no te dice dónde cae
+  const PUNTOS = 8;
+  for (let i = 0; i < PUNTOS; i++) {
+    const t = i * 0.07;
     const px = x + vx * t, py = y + vy * t - 5 * t * t;
     if (py < 0 || px > 45) break;
-    const k = 1 - i / 34;
+    const k = 1 - i / PUNTOS;
     ctx.fillStyle = `rgba(255,255,255,${0.85 * k})`; ctx.shadowColor = '#39e6ff'; ctx.shadowBlur = 6;
     ctx.beginPath(); ctx.arc(X(px), Y(py), 2 + 2.5 * k, 0, 7); ctx.fill();
   }

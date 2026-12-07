@@ -1,9 +1,9 @@
 {
  "31": [
   31000,
-  3,
+  4,
   "Trinchera secreta",
-  2
+  3
  ],
  "32": [
   32000,
@@ -25,9 +25,9 @@
  ],
  "35": [
   35001,
-  4,
+  5,
   "Antena flotante",
-  3
+  4
  ],
  "36": [
   36000,
@@ -37,15 +37,15 @@
  ],
  "37": [
   37001,
-  2,
+  3,
   "Colmena del eclipse",
-  1
+  2
  ],
  "38": [
-  38001,
-  5,
-  "Torre blindada",
-  4
+  38002,
+  3,
+  "Fortaleza de cristal",
+  2
  ],
  "39": [
   39001,
@@ -54,9 +54,9 @@
   2
  ],
  "40": [
-  40000,
+  40001,
   4,
-  "Cúpula eléctrica",
+  "Trinchera zumbadora",
   3
  ],
  "41": [
@@ -67,63 +67,63 @@
  ],
  "42": [
   42000,
-  4,
+  5,
   "Muralla lunar",
-  3
+  4
  ],
  "43": [
   43000,
-  3,
+  4,
   "Fortaleza rebelde",
-  2
+  3
  ],
  "44": [
-  44002,
+  44000,
   3,
-  "Colmena del eclipse",
+  "Base blindada",
   2
  ],
  "45": [
   45001,
-  3,
+  4,
   "Muralla rebelde",
-  2
+  3
  ],
  "46": [
   46000,
-  3,
+  4,
   "Estación perdida",
-  2
+  3
  ],
  "47": [
   47000,
-  3,
+  4,
   "Central del eclipse",
-  2
+  3
  ],
  "48": [
-  48000,
+  48001,
   4,
-  "Trinchera del virus",
+  "Trinchera gigante",
   3
  ],
  "49": [
   49000,
-  3,
+  4,
   "Base del caos",
-  2
+  3
  ],
  "50": [
   50000,
-  3,
+  4,
   "Torre flotante",
-  2
+  3
  ],
  "51": [
-  51000,
-  3,
-  "Colmena eléctrica",
-  2
+  51004,
+  5,
+  "Torre de neón",
+  4
  ],
  "52": [
   52000,
@@ -132,15 +132,15 @@
   3
  ],
  "53": [
-  53000,
-  3,
-  "Base del caos",
-  2
+  53001,
+  4,
+  "Guarida del virus",
+  3
  ],
  "54": [
-  54000,
+  54009,
   4,
-  "Antena cuántica",
+  "Prisión de neón",
   3
  ],
  "55": [
@@ -151,15 +151,15 @@
  ],
  "56": [
   56000,
-  4,
+  6,
   "Prisión oxidada",
-  3
+  6
  ],
  "57": [
-  57000,
-  3,
-  "Estación congelada",
-  2
+  57002,
+  5,
+  "Nave cuántica",
+  4
  ],
  "58": [
   58001,
@@ -178,17 +178,5 @@
   6,
   "Estación flotante",
   6
- ],
- "61": [
-  61000,
-  3,
-  "Fábrica congelada",
-  2
- ],
- "62": [
-  62000,
-  3,
-  "Guarida gigante",
-  2
  ]
 }
