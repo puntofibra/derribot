@@ -145,14 +145,23 @@ export class Manos {
 
   detener() {
     if (this.video?.srcObject) { this.video.srcObject.getTracks().forEach(t => t.stop()); this.video.srcObject = null; }
-    this.camara = false; this.listo = false;
+    this.camara = false; this.listo = false; this.remoto = false; this._res = null;
+  }
+
+  /* ---------- cámara remota: otro dispositivo (un móvil) detecta las manos y nos manda los puntos ---------- */
+  usarRemota(aspecto = 16 / 9) { this.remoto = true; this._va = aspecto; this.camara = true; this.listo = true; this._res = null; this._emit('listo', this); }
+  recibirRemoto(d) {
+    if (!this.remoto) return;
+    if (d.a) this._va = d.a;
+    this._res = { landmarks: (d.m || []).map(h => h.map(p => ({ x: p[0], y: p[1], z: 0 }))), handednesses: (d.h || []).map(n => [{ categoryName: n }]) };
+    this._remT = performance.now();
   }
 
   /* ---------- coordenadas: de la imagen de la cámara a la pantalla (modo "cover") ---------- */
   aPantalla(l) {
     const v = this.video;
     let mx = this.op.espejo ? 1 - l.x : l.x, my = l.y;
-    const va = v.videoWidth / v.videoHeight, sa = this.W / this.H;
+    const va = this.remoto ? this._va : v.videoWidth / v.videoHeight, sa = this.W / this.H;
     let sx, sy;
     if (va > sa) { sx = 0.5 + (mx - 0.5) * (va / sa); sy = my; }
     else { sx = mx; sy = 0.5 + (my - 0.5) * (sa / va); }
@@ -166,7 +175,8 @@ export class Manos {
     this._t = t;
     const lista = [];
 
-    if (this.listo && this.video.readyState >= 2 && this.video.currentTime !== this._ultVT) {
+    if (this.remoto && performance.now() - (this._remT || 0) > 500) this._res = null;   // el móvil ha dejado de mandar
+    if (this.listo && !this.remoto && this.video.readyState >= 2 && this.video.currentTime !== this._ultVT) {
       this._ultVT = this.video.currentTime;
       try { this._res = this.detector.detectForVideo(this.video, ahora); this._errores = 0; }
       catch (e) {

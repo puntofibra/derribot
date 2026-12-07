@@ -148,10 +148,10 @@ body.defensa .bLaser{display:block}
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=73';
+import { api } from './cuenta.js?v=74';
 const $ = id => document.getElementById(id);
 // versión del mando: si hay una más nueva publicada, se recarga sola (solo antes de conectarse, nunca en mitad de una partida)
-const VERSION = '73';
+const VERSION = '74';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }), v = (await r.json()).v;

@@ -144,6 +144,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #dueloBanner.ver{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #bSalirJuego{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:26;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,90,110,.75);background:rgba(30,6,12,.85);color:#ff7a8c;font:900 22px/1 Orbitron,sans-serif;display:none;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(255,77,109,.35);padding:0}
 #bSalirJuego.ver{display:grid}
+#camQR{position:fixed;inset:0;z-index:58;display:none;place-items:center;background:rgba(1,3,10,.88);backdrop-filter:blur(4px);text-align:center;font-family:Orbitron}
+#camQR.ver{display:grid}
+#camQR .caja{width:min(92vw,520px);padding:20px;border-radius:22px;border:2px solid rgba(57,230,255,.5);background:rgba(6,10,22,.96);display:flex;flex-direction:column;align-items:center;gap:8px}
+#camQR h2{margin:0;font-size:22px}#camQR p{margin:0;color:#9fdcea;font-family:Inter,system-ui,sans-serif;font-size:15px}
+#camQR .qr{background:#fff;padding:8px;border-radius:12px;min-width:180px;min-height:180px;display:grid;place-items:center;color:#000}
+#camQR .cod{font-weight:900;font-size:24px;letter-spacing:8px}#camQR .est{color:#9fdcea;font-size:14px;min-height:18px}
 #salirConf,#juegoCerrado{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(1,3,10,.85);backdrop-filter:blur(4px);text-align:center;font-family:Orbitron}
 #salirConf.ver,#juegoCerrado.ver{display:grid}
 #salirConf .caja{width:min(90vw,460px);padding:24px;border-radius:22px;border:2px solid rgba(255,90,110,.6);background:rgba(6,10,22,.96)}
@@ -372,6 +378,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
         <div class="gesto"><div class="e">🙌</div><b>REINICIAR</b><span>Junta las dos manos abiertas para repetir el nivel.</span></div>
       </div>
       <div class="consejo">💡 Ponte a 1 metro de la cámara, con buena luz y la mano bien a la vista.<br>🔁 ¿Te resulta más cómodo lanzar hacia el otro lado? Activa <b>ESPEJO</b> en el menú y la pantalla se invierte: el tirachinas pasa a la derecha y lanzas de derecha a izquierda.</div>
+      <div class="modoIntro"><b>📷 SIN CÁMARA:</b> si activas el modo holograma en un dispositivo sin cámara (una tele, un ordenador de sobremesa…), sale un código QR. Escanéalo con el móvil, apóyalo cerca de la pantalla con la cámara de delante mirándote y el móvil detectará tus manos y se las mandará al juego.</div>
     </div>
     <div class="modoInfo" data-m="dedo">
       <div class="modoIntro">El modo de siempre en el móvil o la tablet, en horizontal.</div>
@@ -504,6 +511,13 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 </div>
 <div id="dueloBanner"></div>
 <button id="bSalirJuego" title="Salir del juego">✕</button>
+<div id="camQR"><div class="caja">
+  <div style="font-size:42px">📷🖐️</div>
+  <h2>USA TU MÓVIL COMO CÁMARA</h2>
+  <p>Este dispositivo no tiene cámara. Escanea el código con tu móvil, ponlo apoyado cerca de la pantalla mirándote y detectará tus manos.</p>
+  <div class="qr" id="qrCam"></div><div class="cod" id="codCam">····</div><div class="est" id="estCam">Preparando…</div>
+  <div class="fila"><button class="btn sec" id="bCamQRNo">CANCELAR</button></div>
+</div></div>
 <div id="salirConf"><div class="caja">
   <h2>¿SALIR DEL JUEGO?</h2>
   <p>Se cerrará DERRIBOT. Tu progreso queda guardado.</p>
@@ -529,11 +543,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=73';
-import { Fisica } from './fisica.js?v=73';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=73';
-import * as cuenta from './cuenta.js?v=73';
-const VERSION = '73';
+import { Manos } from './manos.js?v=74';
+import { Fisica } from './fisica.js?v=74';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=74';
+import * as cuenta from './cuenta.js?v=74';
+const VERSION = '74';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1205,7 +1219,7 @@ const BLOQUE_CADA = 15;   // modo núcleo: cada 15 s cae solo un bloque protecto
 const NOMBRE_JUEGO = { batalla: '', defensa: 'DEFENSA · ', bomba: 'BOMBA · ', nucleo: 'NÚCLEO · ' };
 
 function empezarDuelo() {
-  if (manos.camara) { manos.detener(); pintarManos(); }      // aquí no hay holograma: no se sabría de quién es cada mano
+  if (manos.camara) { manos.detener(); cerrarCamRemota(); pintarManos(); }      // aquí no hay holograma: no se sabría de quién es cada mano
   pantallaCompleta(); sonido.iniciar(); sonido.click();
   D.semilla = Math.floor(Math.random() * 1e9); D.ronda = 0; D.pts = [0, 0];
   for (const J of D.J) { J.nombre = J.remoto?.nombre || 'JUGADOR ' + (J.i + 1); }
@@ -2608,9 +2622,41 @@ function pintarManos() {
   ponerVistaCam();
   if (estado === 'jugando') pista();
 }
+/* --- móvil como cámara: si este dispositivo no tiene cámara, se enseña un QR y el móvil detecta las manos y manda los puntos --- */
+let camRemota = null;
+async function hayCamara() { try { return (await navigator.mediaDevices.enumerateDevices()).some(d => d.kind === 'videoinput'); } catch (e) { return !!navigator.mediaDevices; } }
+function cerrarCamRemota() { const R = camRemota; camRemota = null; if (!R) return; clearInterval(R.poll); try { R.dc && R.dc.close(); } catch (e) {} try { R.pc && R.pc.close(); } catch (e) {} }
+async function camaraMovil() {
+  cerrarCamRemota();
+  const R = camRemota = { pc: null, dc: null, poll: 0 }, est = $('estCam');
+  $('camQR').classList.add('ver'); $('qrCam').innerHTML = ''; $('codCam').textContent = '····'; est.textContent = 'Preparando…';
+  try {
+    R.pc = new RTCPeerConnection(ICE);
+    R.dc = R.pc.createDataChannel('camara', { ordered: false, maxRetransmits: 0 });
+    R.dc.onopen = () => { if (camRemota !== R) return; $('camQR').classList.remove('ver'); manos.usarRemota(); pintarManos(); sonido.estrella(2); aviso('📷 ¡Móvil conectado como cámara! Pellizca en el aire para lanzar'); };
+    R.dc.onclose = () => { if (camRemota !== R) return; camRemota = null; if (manos.remoto) { manos.detener(); pintarManos(); aviso('Se ha desconectado el móvil que hacía de cámara'); } };
+    R.dc.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (m.t === 'm') manos.recibirRemoto(m); };
+    await R.pc.setLocalDescription(await R.pc.createOffer()); await esperaIce(R.pc);
+    const r = await cuenta.api('salaCrear', { sdp: R.pc.localDescription.sdp, j: 0 });
+    if (!r.ok) throw new Error(r.error);
+    if (camRemota !== R) return;
+    const url = new URL('camara.html?sala=' + r.code + '&v=' + VERSION, location.href).href;
+    drawQR($('qrCam'), url, innerHeight < 600 ? 150 : 190);
+    $('codCam').textContent = r.code; est.textContent = 'Escanéalo con la cámara del móvil';
+    let ocupado = false;
+    R.poll = setInterval(async () => {
+      if (ocupado || camRemota !== R || R.pc.remoteDescription) return; ocupado = true;
+      const s = await cuenta.api('salaVer', { code: r.code, rol: 'host' }); ocupado = false;
+      if (!s.ok) { if (/caducado|no existe/.test(s.error || '')) { clearInterval(R.poll); est.textContent = '⌛ Caducado: cancela y vuelve a activar el holograma'; } return; }
+      if (s.a) { clearInterval(R.poll); est.textContent = 'Conectando…'; try { await R.pc.setRemoteDescription({ type: 'answer', sdp: s.a }); } catch (e) { est.textContent = 'No se pudo conectar'; } }
+    }, 2000);
+  } catch (e) { est.textContent = 'Error: ' + (e.message || e); }
+}
+$('bCamQRNo').onclick = () => { sonido.click(); cerrarCamRemota(); $('camQR').classList.remove('ver'); pintarManos(); };
 async function ponerManos(on) {
   if (manosCargando || on === !!manos.camara) return;
-  if (!on) { manos.detener(); pintarManos(); aviso('Modo holograma desactivado: juega con el dedo, el ratón o el mando'); return; }
+  if (!on) { const rem = manos.remoto; manos.detener(); cerrarCamRemota(); pintarManos(); aviso(rem ? 'Modo holograma desactivado: el móvil ya no hace de cámara' : 'Modo holograma desactivado: juega con el dedo, el ratón o el mando'); return; }
+  if (!(await hayCamara())) { camaraMovil(); return; }   // sin cámara: el móvil hace de cámara
   manosCargando = true; pintarManos();
   try {
     await manos.iniciar(txt => { if (txt) aviso(txt); });
@@ -2619,9 +2665,10 @@ async function ponerManos(on) {
     console.warn(e); manos.detener();
     const n = e && e.name;
     aviso(n === 'NotAllowedError' ? 'Permiso de cámara denegado: actívalo en el candado de la barra de direcciones y vuelve a probar'
-      : n === 'NotFoundError' ? 'No se encontró ninguna cámara: juega con el ratón o el dedo'
+      : n === 'NotFoundError' ? 'No se encontró ninguna cámara: escanea el QR para usar tu móvil como cámara'
       : n === 'NotReadableError' ? 'La cámara la está usando otra app: ciérrala y vuelve a probar'
       : 'No se pudo usar la cámara (' + (n || e) + ')');
+    if (n === 'NotFoundError' || n === 'OverconstrainedError') { manosCargando = false; camaraMovil(); return; }
   }
   manosCargando = false; pintarManos();
 }
@@ -2702,7 +2749,7 @@ async function comprobarVersion() {
 }
 function intentarActualizar() {
   // nunca en mitad de una partida (1 jugador o 2 jugadores) ni con móviles conectados (se desconectarían): solo en los menús
-  if (!versionNueva || estado === 'jugando' || estado === 'duelo' || D.J.some(J => J.remoto?.conectado || J.remoto?.code)) return;
+  if (!versionNueva || estado === 'jugando' || estado === 'duelo' || D.J.some(J => J.remoto?.conectado || J.remoto?.code) || camRemota) return;
   if (intentarActualizar.hecho) return; intentarActualizar.hecho = true;
   aviso('Actualizando DERRIBOT…');
   const ir = () => location.replace(location.pathname + '?v=' + versionNueva);

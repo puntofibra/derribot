@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#050816">
+<title>DERRIBOT · Cámara</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050816;color:#e9fbff;font-family:Rajdhani,system-ui,sans-serif;overflow:hidden;user-select:none}
+.pant{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;text-align:center}
+.pant.ver{display:flex}
+h1{margin:0;font:900 22px Orbitron,sans-serif;letter-spacing:.12em;color:#39e6ff}
+.nota{color:#9fdcea;font-size:17px;max-width:420px;line-height:1.35}
+.btn{width:min(80vw,320px);padding:16px;border-radius:16px;border:0;font:900 17px Orbitron,sans-serif;letter-spacing:.12em;color:#03240f;background:linear-gradient(180deg,#8dffbf,#3cf08a);box-shadow:0 8px 28px rgba(60,240,138,.35);cursor:pointer}
+.err{color:#ff8a9b}
+#vista{position:relative;width:min(92vw,560px);aspect-ratio:4/3;border-radius:22px;overflow:hidden;border:2px solid rgba(57,230,255,.5);box-shadow:0 0 30px rgba(57,230,255,.25);background:#000}
+#cam{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.55}
+#capa{position:absolute;inset:0;width:100%;height:100%}
+#estado{font:900 16px Orbitron,sans-serif;letter-spacing:.08em}
+#estado.si{color:#8dffbf}#estado.no{color:#ffd84a}
+.bCerrar{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:40;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,90,110,.75);background:rgba(30,6,12,.85);color:#ff7a8c;font:900 22px/1 Orbitron,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
+#confirma{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(1,3,10,.8)}
+#confirma.ver{display:grid}
+#confirma .caja{width:min(86vw,360px);padding:22px 18px;border-radius:20px;border:2px solid rgba(255,90,110,.6);background:rgba(6,10,22,.96);text-align:center}
+#confirma h2{margin:0 0 14px;font:900 20px Orbitron,sans-serif;letter-spacing:.08em}
+#confirma .fila2{display:flex;gap:10px}
+#confirma button{flex:1;padding:14px 8px;border-radius:14px;border:0;font:900 14px Orbitron,sans-serif;letter-spacing:.08em;cursor:pointer}
+#confirma .si{background:linear-gradient(180deg,#ff8a9b,#ff4d6d);color:#2a0008}
+#confirma .no{background:rgba(255,255,255,.1);color:#e9fbff;border:1px solid rgba(255,255,255,.25)}
+</style>
+</head>
+<body>
+<button class="bCerrar" id="bCerrar" aria-label="Cerrar">✕</button>
+
+<div class="pant ver" id="pEntrar">
+  <div style="font-size:54px">📷🖐️</div>
+  <h1>TU MÓVIL SERÁ LA CÁMARA</h1>
+  <div class="nota">Pon el móvil apoyado cerca de la pantalla, con la cámara de delante mirándote, para que vea tus manos. Detecta las manos aquí y se las manda al juego.</div>
+  <button class="btn" id="bEmpezar">EMPEZAR</button>
+  <div class="nota err" id="err"></div>
+</div>
+
+<div class="pant" id="pConectando">
+  <h1 id="txtCon">CONECTANDO…</h1>
+  <div class="nota" id="subCon">Mantén abierta en la pantalla del juego la ventana del código QR</div>
+</div>
+
+<div class="pant" id="pCamara">
+  <h1>CÁMARA DE MANOS</h1>
+  <div id="vista"><video id="cam" playsinline muted autoplay></video><canvas id="capa"></canvas></div>
+  <div id="estado" class="no">BUSCANDO TUS MANOS…</div>
+  <div class="nota">🤏 Pellizca en el aire (índice y pulgar) para coger el robot, tira hacia atrás y 🖐️ abre los dedos para soltar. Mientras vuela, ✊ cierra el puño para usar su poder (el amarillo se divide en 3, el rojo explota…). Deja el móvil quieto.</div>
+</div>
+
+<div class="pant" id="pFin">
+  <div style="font-size:54px">👋</div>
+  <h1 id="finTit">DESCONECTADO</h1>
+  <div class="nota" id="finNota">Se ha cortado la conexión. Vuelve a escanear el QR del juego.</div>
+</div>
+
+<div id="confirma"><div class="caja">
+  <h2>¿CERRAR LA CÁMARA?</h2>
+  <div class="fila2"><button class="no" id="cNo">SEGUIR</button><button class="si" id="cSi">CERRAR</button></div>
+</div></div>
+
+<script type="module">
+import { api } from './cuenta.js?v=74';
+import { Manos, CONEXIONES } from './manos.js?v=74';
+const $ = id => document.getElementById(id);
+const ver = id => document.querySelectorAll('.pant').forEach(p => p.classList.toggle('ver', p.id === id));
+const CODE = new URLSearchParams(location.search).get('sala') || '';
+const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+let pc = null, dc = null, manos = null, cerrado = false;
+
+if (!CODE) { $('err').textContent = 'Falta el código: escanea el QR que sale en el juego.'; $('bEmpezar').disabled = true; }
+
+const esperaIce = () => new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 3500);
+  pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); });
+
+$('bEmpezar').onclick = async () => {
+  try { await navigator.wakeLock?.request('screen'); } catch (e) {}
+  ver('pConectando'); $('txtCon').textContent = 'ENCENDIENDO LA CÁMARA…'; $('subCon').textContent = 'Acepta el permiso de cámara';
+  try {
+    // primero la cámara y la visión artificial (así, al conectar, ya está todo listo)
+    manos = new Manos({ video: $('cam'), maxManos: 2, suavizado: 0, gpu: true, raton: false });
+    await manos.iniciar(t => { if (t) $('subCon').textContent = t; });
+    $('txtCon').textContent = 'CONECTANDO CON EL JUEGO…'; $('subCon').textContent = 'Mantén abierta en la pantalla del juego la ventana del código QR';
+    const s = await api('salaVer', { code: CODE, rol: 'guest' });
+    if (!s.ok) throw new Error(s.error || 'No se encontró la sala');
+    pc = new RTCPeerConnection(ICE);
+    pc.ondatachannel = ev => { dc = ev.channel; dc.onopen = abierto; dc.onclose = cortado; };
+    await pc.setRemoteDescription({ type: 'offer', sdp: s.o });
+    await pc.setLocalDescription(await pc.createAnswer()); await esperaIce();
+    const r = await api('salaUnir', { code: CODE, sdp: pc.localDescription.sdp, nombre: 'CÁMARA' });
+    if (!r.ok) throw new Error(r.error);
+    setTimeout(() => { if (!dc || dc.readyState !== 'open') { ver('pEntrar'); $('err').textContent = 'No se ha podido conectar. Vuelve a escanear el QR (los dos en la misma wifi va mejor).'; } }, 20000);
+  } catch (e) {
+    ver('pEntrar');
+    const n = e && e.name;
+    $('err').textContent = n === 'NotAllowedError' ? 'Permiso de cámara denegado: actívalo en los ajustes del navegador y vuelve a probar.' : (e.message || String(e));
+  }
+};
+
+function abierto() { ver('pCamara'); bucle(); }
+function cortado() { if (cerrado) return; ver('pFin'); }
+
+// cada fotograma: detecta las manos y manda los puntos (no la imagen: es muy ligero)
+let ultimo = null, ultEnvio = 0;
+const capa = $('capa'), g = capa.getContext('2d');
+function bucle() {
+  if (cerrado || !dc || dc.readyState !== 'open') return;
+  requestAnimationFrame(bucle);
+  manos.actualizar();
+  const r = manos._res, v = manos.video;
+  if (r && r !== ultimo && performance.now() - ultEnvio > 28) {
+    ultimo = r; ultEnvio = performance.now();
+    const m = (r.landmarks || []).map(h => h.map(p => [Math.round(p.x * 1000) / 1000, Math.round(p.y * 1000) / 1000]));
+    const h = (r.handednesses || []).map(x => x?.[0]?.categoryName || '');
+    try { dc.send(JSON.stringify({ t: 'm', a: +(v.videoWidth / v.videoHeight).toFixed(3), m, h })); } catch (e) {}
+    $('estado').textContent = m.length ? `✅ ${m.length === 1 ? 'MANO DETECTADA' : 'MANOS DETECTADAS'}` : 'BUSCANDO TUS MANOS…';
+    $('estado').className = m.length ? 'si' : 'no';
+    // esqueleto encima de la vista (en espejo, como la imagen)
+    const W = capa.width = capa.clientWidth, H = capa.height = capa.clientHeight;
+    g.clearRect(0, 0, W, H); g.lineWidth = 3; g.strokeStyle = '#39e6ff'; g.fillStyle = '#fff';
+    const va = v.videoWidth / v.videoHeight, sa = W / H;
+    const P = p => { let x = 1 - p[0], y = p[1]; if (va > sa) x = 0.5 + (x - 0.5) * (va / sa); else y = 0.5 + (y - 0.5) * (sa / va); return [x * W, y * H]; };
+    for (const hand of m) {
+      g.beginPath(); for (const [a, b] of CONEXIONES) { const A = P(hand[a]), B = P(hand[b]); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); } g.stroke();
+      for (const p of hand) { const q = P(p); g.beginPath(); g.arc(q[0], q[1], 3.5, 0, 7); g.fill(); }
+    }
+  }
+}
+
+$('bCerrar').onclick = () => $('confirma').classList.add('ver');
+$('cNo').onclick = () => $('confirma').classList.remove('ver');
+$('cSi').onclick = () => {
+  cerrado = true; $('confirma').classList.remove('ver');
+  try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {}
+  try { manos && manos.detener(); } catch (e) {}
+  ver('pFin'); $('finTit').textContent = 'CÁMARA CERRADA'; $('finNota').textContent = 'Ya puedes cerrar esta pestaña.';
+  try { window.close(); } catch (e) {}
+};
+</script>
+</body>
+</html>
