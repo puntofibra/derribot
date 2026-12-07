@@ -480,14 +480,14 @@ export function generarBomba(ronda, semillaPartida) {
     },
   };
 }
-/* MODO NÚCLEO (2 jugadores): cada uno protege TRES núcleos de energía (dos bajos y uno alto, en posiciones al azar),
-   cada uno con una protección distinta al azar; gana quien tire antes los tres del rival. */
-export const NUCLEO = { huecos: [30.1, 33.1, 36.1] };
+/* MODO NÚCLEO (2 jugadores): cada uno protege DOS núcleos de energía (uno bajo y uno alto, en posiciones al azar),
+   cada uno con una protección distinta al azar; gana quien tire antes los dos del rival. */
+export const NUCLEO = { huecos: [31, 35.2] };
 export function generarNucleo(ronda, semillaPartida) {
   const rnd = azarSemilla((semillaPartida * 7727 + ronda * 33461) >>> 0);
-  const alto = Math.floor(rnd() * 3);                                  // cuál de los tres va en alto
+  const alto = Math.floor(rnd() * 2);                                  // cuál de los dos va en alto
   const estilos = [0, 1, 2, 3].sort(() => rnd() - 0.5);
-  const nucleos = NUCLEO.huecos.map((x, i) => ({ x: x + (rnd() - 0.5) * 0.3, ped: i === alto ? 3.2 + rnd() * 1 : 0.7 + rnd() * 0.9, estilo: i === alto ? (rnd() < 0.5 ? 0 : 2) : estilos[i] }));
+  const nucleos = NUCLEO.huecos.map((x, i) => ({ x: x + (rnd() - 0.5) * 0.8, ped: i === alto ? 3.2 + rnd() * 1 : 0.7 + rnd() * 0.9, estilo: i === alto ? (rnd() < 0.5 ? 0 : 2) : estilos[i] }));
   const frente = Math.floor(rnd() * 3), m = () => elige(rnd, { cr: 1, en: 2, me: 2 });
   return {
     nombre: 'NÚCLEO', duelo: true, nucleo: true, ronda, nucleos,

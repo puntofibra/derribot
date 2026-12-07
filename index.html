@@ -396,7 +396,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <div class="modoIntro"><b>⚔️ MODO BATALLA:</b> un tirachinas a cada lado y los enemigos en medio, colocados en espejo para que los dos tengáis la misma dificultad. Los robots son infinitos y salen los mismos para los dos. Antes de empezar elegís cómo tirar: <b>por libre</b> (cada uno tira cuando quiere, a lo loco) o <b>por turnos</b> (uno y uno: solo se carga el tirachinas del que le toca, más ordenado). <b>Gana la ronda quien elimine más enemigos</b>: cada enemigo vale 1 y el jefe 3, y el total de cada pantalla es siempre impar, así que nunca hay empate. Cada muerte es de quien le da el golpe final (también si cae por tu derrumbe o tu explosión); si le cae algo encima, es del último que le pegó. Arriba, en tu lado, se van juntando los enemigos que eliminas, como las fichas comidas en el ajedrez. Si uno ya no puede remontar, la ronda acaba antes. Gana la partida quien llegue antes a las victorias elegidas (3, 5, 10 o sin límite).</div>
       <div class="modoIntro"><b><img src="img/bot_lite.webp?v=1" alt="" style="height:1.5em;vertical-align:middle;margin-right:4px">CONTRA EL BOT:</b> en todos los modos puedes jugar contra otra persona o contra el bot (en RIVAL). El bot es el jugador 2 y tiene tres niveles: <b>fácil</b> (tarda y falla bastante), <b>normal</b> y <b>difícil</b> (apunta casi perfecto, esquiva los obstáculos, usa los poderes en el momento justo y su láser reacciona a tus tiros). Contra el bot, el jugador 1 puede tirar desde cualquier parte de la pantalla.</div>
       <div class="modoIntro"><b>💣 MODO BOMBA:</b> en medio hay una bomba con cuenta atrás (se ve encima de ella). A golpes de robot la empujas hacia el campo del rival; cuando llega a cero explota y <b>pierde la ronda quien la tenga en su lado</b> (el centro de la pantalla marca la frontera). Al final el tic-tac se acelera: ¡cuidado con los últimos segundos!</div>
-      <div class="modoIntro"><b>⚡ MODO NÚCLEO:</b> cada jugador tiene 3 núcleos de energía en pedestales detrás de su tirachinas: dos bajos y uno alto, en posiciones al azar y cada uno con una protección distinta (tejado de metal, caja, escudo o jaula), que aguantan mucho. Un núcleo cae cuando baja de su pedestal y se apaga. <b>Gana quien tire primero los 3 núcleos del rival</b>. Con el botón <b>BLOQUE</b> (se recarga cada 7 segundos; en el mando Y o LB/RB, y en el móvil su botón) cae un bloque del cielo delante de tu núcleo para protegerlo.</div>
+      <div class="modoIntro"><b>⚡ MODO NÚCLEO:</b> cada jugador tiene 2 núcleos de energía en pedestales detrás de su tirachinas: uno bajo y uno alto, en posiciones al azar y cada uno con una protección distinta (tejado de metal, caja, escudo o jaula), que aguantan bastante. Un núcleo cae cuando baja de su pedestal y se apaga. <b>Gana quien tire primero los 2 núcleos del rival</b>. Cada 15 segundos cae solo un bloque protector delante de uno de tus núcleos (y otro al rival), sin tener que pulsar nada.</div>
       <div class="modoIntro"><b>🛡️ MODO DEFENSA:</b> cada jugador tiene su base de enemigos (torres y cantidad al azar, en espejo para que sea justo) detrás de su tirachinas, y puede haber obstáculos en medio. Tienes que destruir todos los enemigos del rival antes de que él destruya los tuyos; los enemigos aguantan varios golpes y se ve su vida en la barrita. Delante de tu base tienes un <b>láser</b> que se carga solo (unos 11 segundos): cuando el botón LÁSER se ilumine, púlsalo y la base queda cerrada 3 segundos; cualquier robot del rival que intente cruzarlo se desintegra. Úsalo cuando veas venir un tiro. En el móvil hay un botón de láser; con mando, botón Y o los gatillos de arriba (LB/RB); en el ordenador, también el botón derecho del ratón (en tu mitad de la pantalla).</div>
       <div class="gestos">
         <div class="gesto"><div class="e">📱</div><b>MISMO MÓVIL O PC</b><span>Jugador 1 en la mitad izquierda y jugador 2 en la derecha. Arrastra y suelta en tu mitad; se puede tirar a la vez.</span></div>
@@ -452,7 +452,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <button class="dJuego on" data-g="batalla"><img data-img="modo_batalla" src="img/modo_batalla_lite.webp?v=1" alt=""><b>BATALLA</b><small>Los enemigos en medio: gana quien elimine más</small></button>
       <button class="dJuego" data-g="defensa"><img data-img="modo_defensa" src="img/modo_defensa_lite.webp?v=1" alt=""><b>DEFENSA</b><small>Cada uno defiende su base con un láser</small></button>
       <button class="dJuego" data-g="bomba"><img data-img="modo_bomba" src="img/modo_bomba_lite.webp?v=1" alt=""><b>BOMBA</b><small>Empuja la bomba al campo del rival</small></button>
-      <button class="dJuego" data-g="nucleo"><img data-img="modo_nucleo" src="img/modo_nucleo_lite.webp?v=1" alt=""><b>NÚCLEO</b><small>Tira los 3 núcleos del rival</small></button>
+      <button class="dJuego" data-g="nucleo"><img data-img="modo_nucleo" src="img/modo_nucleo_lite.webp?v=1" alt=""><b>NÚCLEO</b><small>Tira los 2 núcleos del rival</small></button>
     </div>
     <div class="dSub" id="dJuegoTxt"></div>
     <div class="dModos">
@@ -514,11 +514,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=67';
-import { Fisica } from './fisica.js?v=67';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=67';
-import * as cuenta from './cuenta.js?v=67';
-const VERSION = '67';
+import { Manos } from './manos.js?v=68';
+import { Fisica } from './fisica.js?v=68';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=68';
+import * as cuenta from './cuenta.js?v=68';
+const VERSION = '68';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1185,7 +1185,8 @@ const laserX = j => j ? 2 * CENTRO_DUELO - DEFENSA.laser : DEFENSA.laser;
 // láser de defensa: tarda en cargar bastante más de lo que protege
 const LASER_CARGA = 11, LASER_DURA = 3;
 // botón especial de cada modo: el láser en defensa y soltar un bloque protector en núcleo
-const HAB = { defensa: { n: 'LÁSER', carga: LASER_CARGA, dura: LASER_DURA }, nucleo: { n: 'BLOQUE', carga: 7, dura: 0 } };
+const HAB = { defensa: { n: 'LÁSER', carga: LASER_CARGA, dura: LASER_DURA } };
+const BLOQUE_CADA = 15;   // modo núcleo: cada 15 s cae solo un bloque protector a cada jugador
 const NOMBRE_JUEGO = { batalla: '', defensa: 'DEFENSA · ', bomba: 'BOMBA · ', nucleo: 'NÚCLEO · ' };
 
 function empezarDuelo() {
@@ -1201,7 +1202,7 @@ function empezarDuelo() {
   setTimeout(() => D.juego === 'defensa'
     ? bannerDuelo('¡DEFIENDE TU BASE!', 'Destruye todos los enemigos del rival · usa tu láser cuando esté cargado', '#ffd84a', 2800)
     : D.juego === 'bomba' ? bannerDuelo('¡BOMBA PATATA!', 'Empuja la bomba al campo del rival antes de que explote', '#ff4d6d', 2800)
-    : D.juego === 'nucleo' ? bannerDuelo('¡CAPTURA LOS NÚCLEOS!', 'Tira los 3 núcleos del rival · usa BLOQUE para proteger los tuyos', '#39e6ff', 2800)
+    : D.juego === 'nucleo' ? bannerDuelo('¡CAPTURA LOS NÚCLEOS!', 'Tira los 2 núcleos del rival · cada 15 s cae un bloque protector', '#39e6ff', 2800)
     : bannerDuelo('¡A DERRIBAR!', 'Gana la ronda quien elimine más enemigos · el jefe vale 3', '#ffd84a', 2600), 300);
 }
 function nuevaRonda() {
@@ -1214,7 +1215,7 @@ function nuevaRonda() {
   $('dueloHud').classList.toggle('defensa', !!HAB[D.juego]);
   $('dueloHud').classList.toggle('sinBajas', D.juego === 'bomba' || D.juego === 'nucleo');
   for (const J of D.J) J.laser = { c: 0.45, a: 0, t: 0 };   // empieza a medio cargar
-  D.bomba = null; D.cristal = [[], []];
+  D.bomba = null; D.cristal = [[], []]; D.autoBloque = BLOQUE_CADA;
   if (D.juego === 'bomba') {
     fis.cuerpos((b, u) => { if (u?.k === 'bomba') D.bomba = { b, t: N.mecha, max: N.mecha, tic: 0, x0: b.getPosition().x, y0: b.getPosition().y }; });
     D.bomba.ped = []; fis.cuerpos((b, u) => { if (u?.k === 'bloque' && Math.abs(b.getPosition().x - CENTRO_DUELO) < 0.1) D.bomba.ped.push(b); });
@@ -1250,7 +1251,7 @@ function pintarMarcador() {
   const n = fis ? fis.malosVivos() : 0, v = valorVivo(), el = $('dMalos');
   if (D.juego === 'bomba') { const B = D.bomba; if (!B) return; const t = Math.max(0, Math.ceil(B.t)), x = B.b.getPosition().x, lado = x < CENTRO_DUELO ? 0 : 1;
     el.innerHTML = Math.abs(x - CENTRO_DUELO) < 0.3 ? `💣 ${t} s · EN EL CENTRO` : `💣 ${t} s · EN EL CAMPO DE <b style="color:${COLOR_J[lado]}">${D.J[lado].nombre}</b>`; el.classList.toggle('ultimo', B.t < 6); return; }
-  if (D.juego === 'nucleo') { const v = D.cristal.map(l => l.filter(b => !b.getUserData().caido).length); el.innerHTML = `⚡ NÚCLEOS: <b style="color:${COLOR_J[0]}">${v[0]}</b> — <b style="color:${COLOR_J[1]}">${v[1]}</b>`; el.classList.toggle('ultimo', Math.min(...v) === 1); return; }
+  if (D.juego === 'nucleo') { const v = D.cristal.map(l => l.filter(b => !b.getUserData().caido).length); el.innerHTML = `⚡ NÚCLEOS: <b style="color:${COLOR_J[0]}">${v[0]}</b> — <b style="color:${COLOR_J[1]}">${v[1]}</b> · 🧱 ${Math.max(0, Math.ceil(D.autoBloque ?? 0))} s`; el.classList.toggle('ultimo', Math.min(...v) === 1); return; }
   if (D.juego === 'defensa') { const q = vivosLado(); el.textContent = `BASES: ${q[0]} — ${q[1]} ENEMIGOS`; el.classList.toggle('ultimo', Math.min(...q) === 1); return; }
   el.textContent = n === 1 ? `¡ÚLTIMO ENEMIGO! (${v} PT${v > 1 ? 'S' : ''})` : `QUEDAN ${n} ENEMIGOS · ${v} PTS`;
   el.classList.toggle('ultimo', n === 1);
@@ -1407,8 +1408,10 @@ function actualizarDuelo(dt) {
   if (HAB[D.juego]) actualizarLaseres(dt);
   if (D.juego === 'bomba') actualizarBomba(dt);
   else if (D.juego === 'nucleo') { if (D.estadoRonda === 'jugando') {
+    D.autoBloque -= dt;
+    if (D.autoBloque <= 0) { D.autoBloque = BLOQUE_CADA; for (const J of D.J) soltarBloque(J); }
     // un núcleo se cae si baja de su pedestal o se sale de la pantalla
-    // cada núcleo que baja de su pedestal (o se sale) queda apagado; gana quien apague los tres del rival
+    // cada núcleo que baja de su pedestal (o se sale) queda apagado; gana quien apague los dos del rival
     for (const j of [0, 1]) for (const b of D.cristal[j]) {
       const u = b.getUserData(); if (u.caido) continue;
       const p = b.getPosition();
@@ -1419,7 +1422,7 @@ function actualizarDuelo(dt) {
       }
     }
     const vivos = D.cristal.map(l => l.filter(b => !b.getUserData().caido).length);
-    if (!vivos[0] || !vivos[1]) { const g = !vivos[0] && !vivos[1] ? null : vivos[0] ? 0 : 1; finRonda(false, g, g == null ? 'Han caído los últimos núcleos a la vez' : `¡Los 3 núcleos de ${D.J[1 - g].nombre} derribados!`); }
+    if (!vivos[0] || !vivos[1]) { const g = !vivos[0] && !vivos[1] ? null : vivos[0] ? 0 : 1; finRonda(false, g, g == null ? 'Han caído los últimos núcleos a la vez' : `¡Los 2 núcleos de ${D.J[1 - g].nombre} derribados!`); }
   } }
   else if (D.estadoRonda === 'jugando' && !D.vuelos.length && D.juego === 'defensa') {
     const q = vivosLado();
@@ -1951,7 +1954,7 @@ document.querySelectorAll('.dModo').forEach(b => b.onclick = () => {
 const JUEGO_TXT = {
   batalla: 'Un tirachinas a cada lado y los enemigos en medio, colocados en espejo. <b>Gana la ronda quien elimine más enemigos</b> (el jefe vale 3; el total es impar, nunca hay empate). Cada muerte es de quien da el golpe de gracia.',
   bomba: 'En medio hay una <b>bomba con cuenta atrás</b>. Dale con tus robots para empujarla al campo del rival: cuando explote, <b>pierde quien la tenga en su lado</b>. Los obstáculos se rompen y la bomba rebota en los bordes.',
-  nucleo: 'Cada uno tiene <b>3 núcleos de energía</b> (dos bajos y uno alto, en sitios al azar) detrás de su tirachinas, cada uno con una protección distinta. <b>Gana quien tire antes los 3 núcleos del rival</b>. Con el botón <b>BLOQUE</b> (se recarga cada 7 s) cae un bloque delante de uno de los tuyos para protegerlo.',
+  nucleo: 'Cada uno tiene <b>2 núcleos de energía</b> (uno bajo y uno alto, en sitios al azar) detrás de su tirachinas, cada uno con una protección distinta. <b>Gana quien tire antes los 2 núcleos del rival</b>. Cada 15 segundos cae solo un <b>bloque protector</b> delante de uno de los tuyos (y uno del rival delante de los suyos).',
   defensa: 'Cada uno tiene su base de enemigos <b>detrás de su tirachinas</b> y tiene que destruir la del rival. Tu <b>láser</b> se carga solo: cuando esté listo, actívalo y cierra tu base 3 segundos; los robots que lo crucen se desintegran. <b>Gana quien destruya antes todos los enemigos del rival.</b>',
 };
 function ponerJuego(g) { setTimeout(enviarEstadoMandos, 0); D.juego = g; guardar('dueloJuego', g); document.querySelectorAll('.dJuego').forEach(x => x.classList.toggle('on', x.dataset.g === g)); $('dJuegoTxt').innerHTML = JUEGO_TXT[g]; }
