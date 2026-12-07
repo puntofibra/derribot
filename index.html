@@ -231,11 +231,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="gestos">
       <div class="gesto"><div class="e">🤏</div><b>PELLIZCA Y TIRA</b><span>Junta índice y pulgar en cualquier sitio y lleva la mano hacia atrás para tensar el tirachinas.</span></div>
       <div class="gesto"><div class="e">🖐️</div><b>SUELTA</b><span>Abre los dedos para lanzar. Cuanto más tires, más fuerte sale.</span></div>
-      <div class="gesto"><div class="e">✊</div><b>PODER EN EL AIRE</b><span>Cierra el puño (o vuelve a pellizcar) mientras vuela para usar su poder.</span></div>
+      <div class="gesto"><div class="e">✊</div><b>PODER EN EL AIRE</b><span>Mientras vuela, cierra el puño o vuelve a pellizcar para usar su poder (Triple se divide, Turbo acelera, Lucas golpea fuerte; la Bomba explota sola al chocar).</span></div>
       <div class="gesto"><div class="e">🙌</div><b>REINICIAR</b><span>Junta las dos manos abiertas para repetir el nivel.</span></div>
     </div>
     <div class="tirosInfo" id="tirosInfo"></div>
-    <p style="margin-top:14px;color:#9fdcea">Sin cámara: arrastra con el ratón o el dedo y haz clic en el aire para el poder.</p>
+    <p style="margin-top:14px;color:#9fdcea">Sin cámara: arrastra con el ratón o el dedo para lanzar y, mientras vuela, vuelve a tocar la pantalla para usar su poder.</p>
     <div class="fila"><button class="btn" id="bAyudaOk">¡ENTENDIDO!</button></div>
   </div>
 </div>
@@ -272,11 +272,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=25';
-import { Fisica } from './fisica.js?v=25';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=25';
-import * as cuenta from './cuenta.js?v=25';
-const VERSION = '25';
+import { Manos } from './manos.js?v=26';
+import { Fisica } from './fisica.js?v=26';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel } from './niveles.js?v=26';
+import * as cuenta from './cuenta.js?v=26';
+const VERSION = '26';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -738,6 +738,12 @@ manos.on('pinzaInicio', m => {
 });
 manos.on('pinzaFin', m => { if (estado === 'jugando' && fase === 'apuntando' && apunta && m.id === apunta.id) disparar(); });
 manos.on('punoInicio', m => { if (estado === 'jugando' && fase === 'volando') usarPoder(); });
+// toque o clic durante el vuelo: el poder salta al instante, por rápido que sea el toque
+addEventListener('pointerdown', ev => {
+  if (estado !== 'jugando' || fase !== 'volando') return;
+  if (ev.target.closest && ev.target.closest('button, a, input, .no-mano')) return;
+  usarPoder();
+});
 manos.on('juntarManos', () => { if (estado === 'jugando') { sonido.click(); empezarNivel(); } });
 
 /* ================= DIBUJO ================= */

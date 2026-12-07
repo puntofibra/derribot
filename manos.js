@@ -268,11 +268,11 @@ export class Manos {
     e.prevC = c;
     const m = {
       id: 'raton', lado: 'raton', raton: true, puntos: null, palma: 70,
-      pinza: R.abajo && !R.shift, puno: R.puno, apunta: R.shift, abierta: false,
+      pinza: (R.abajo || R.toque) && !R.shift, puno: R.puno, apunta: R.shift, abierta: false,
       pinzaPx: c, indicePx: c, centroPx: c, vel, dedos: [false, false, false, false], distPinza: 1,
       profundidad: 0
     };
-    R.puno = false;
+    R.puno = false; R.toque = false;
     this._eventos(e, m, t);
     return m;
   }
@@ -298,7 +298,7 @@ export class Manos {
     addEventListener('pointermove', ev => { R.x = ev.clientX; R.y = ev.clientY; R.mueve = t(); R.shift = ev.shiftKey; });
     addEventListener('pointerdown', ev => {
       if (ev.target.closest && ev.target.closest('button, a, input, .no-mano')) return;
-      R.x = ev.clientX; R.y = ev.clientY; R.abajo = true; R.mueve = t(); R.shift = ev.shiftKey;
+      R.x = ev.clientX; R.y = ev.clientY; R.abajo = true; R.toque = true; R.mueve = t(); R.shift = ev.shiftKey;   // toque: aunque se suelte antes del siguiente fotograma, cuenta
     });
     addEventListener('pointerup', () => { R.abajo = false; });
     addEventListener('pointercancel', () => { R.abajo = false; });
