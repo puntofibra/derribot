@@ -361,8 +361,8 @@ export function construir(nivel) {
 export const DIFICULTADES = {
   facil:   { nombre: 'FÁCIL',   color: '#3cf08a', dif: [0.15, 0.35], div: 1.6, extra: 2 },
   medio:   { nombre: 'MEDIO',   color: '#39e6ff', dif: [0.4, 0.6],   div: 2,   extra: 1 },
-  dificil: { nombre: 'DIFÍCIL', color: '#ffb347', dif: [0.65, 0.85], div: 2.4, extra: 1 },
-  extremo: { nombre: 'EXTREMO', color: '#ff4d6d', dif: [0.9, 1],     div: 3,   extra: 0 },
+  dificil: { nombre: 'DIFÍCIL', color: '#ffb347', dif: [0.65, 0.85], div: 2.2, extra: 1 },
+  extremo: { nombre: 'EXTREMO', color: '#ff4d6d', dif: [0.9, 1],     div: 2.6, extra: 1 },
 };
 export function generarAleatorio(semilla, clave) {
   const D = DIFICULTADES[clave] || DIFICULTADES.medio, rnd = azarSemilla(semilla ^ 0x5bd1e995);
