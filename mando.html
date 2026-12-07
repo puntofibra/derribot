@@ -92,7 +92,7 @@ input:focus{border-color:var(--c)}
 <div id="aviso"></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=46';
+import { api } from './cuenta.js?v=47';
 const $ = id => document.getElementById(id);
 /* ===== imágenes pesadas: primero la versión ligera (sale al momento) y, si la buena llega a tiempo, se cambia sola.
    Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
@@ -203,7 +203,8 @@ function mensaje(m) {
 const lz = $('lienzo'), g = lz.getContext('2d');
 let LW = 0, LH = 0, DPR = 1, base = [0, 0], R = 100, arrastre = null, vuelo = null, ultEnvio = 0;
 const IM = {}; for (const n of ['tirachinas', 'tiro_n_0', 'tiro_t_0', 'tiro_b_0', 'tiro_v_0']) { IM[n] = new Image(); IM[n].src = `img/${n}.webp?v=1`; }
-precargarHQ(['marco_mando', 'tirachinas_j2', 'poder_n', 'poder_t', 'poder_b', 'poder_v']);
+precargarHQ(['marco_mando', 'marco_mando_h', 'tirachinas_j2', 'poder_n', 'poder_t', 'poder_b', 'poder_v']);
+IMGX.marco_mando_h.addEventListener('load', () => ajustar());
 function ajustar() {
   const r = $('pad').getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1);
   LW = r.width; LH = r.height; lz.width = LW * DPR; lz.height = LH * DPR;
