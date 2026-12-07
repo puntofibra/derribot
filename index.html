@@ -91,6 +91,15 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #cargaTxt{font-family:Orbitron;letter-spacing:.12em;color:var(--cian)}
 /* ayuda */
 #ayuda{background:rgba(2,4,12,.9)}
+.objetivo{color:#bfe9f3;font-size:17px;max-width:820px;margin:6px auto 10px}
+.modos{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 4px}
+.modo{font-family:Orbitron;font-weight:700;font-size:13px;letter-spacing:.08em;padding:10px 14px;border-radius:999px;border:1px solid rgba(57,230,255,.4);background:rgba(4,16,30,.7);color:#9ff4ff;cursor:pointer}
+.modo.on{background:linear-gradient(180deg,#8dffbf,#3cf08a);color:#03240f;border-color:transparent;box-shadow:0 0 18px rgba(60,240,138,.45)}
+.modoInfo{display:none}.modoInfo.ver{display:block}
+.modoIntro{color:#e9fbff;font-size:16px;max-width:820px;margin:10px auto 0}
+#ayuda .gestos{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));max-width:960px}
+.consejo{color:#ffd84a;font-size:15px;margin-top:-8px}
+@media (max-height:560px){#ayuda .gestos{grid-template-columns:repeat(4,1fr)}.objetivo{font-size:14px;margin:2px auto 4px}.modo{font-size:10px;padding:7px 10px}.modoIntro{font-size:13px;margin-top:4px}.consejo{font-size:12px}}
 .gestos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-width:820px;margin:20px auto;text-align:left}
 .gesto{padding:16px;border-radius:16px;background:rgba(4,16,30,.7);border:1px solid rgba(57,230,255,.25)}
 .gesto .e{font-size:34px}
@@ -221,7 +230,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     </div>
     <div class="fila">
       <button class="btn sec" id="bAyuda">CÓMO SE JUEGA</button>
-      <button class="btn sec" id="bManos">✋ MANOS: NO</button>
+      <button class="btn sec" id="bManos">🖐️ HOLOGRAMA: NO</button>
       <button class="btn sec" id="bMusica">MÚSICA: SÍ</button>
       <button class="btn sec" id="bEspejo">ESPEJO: NO</button>
     </div>
@@ -235,14 +244,52 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <div id="ayuda" class="pantalla">
   <div class="caja">
     <h2>CÓMO SE JUEGA</h2>
-    <div class="gestos">
-      <div class="gesto"><div class="e">🤏</div><b>PELLIZCA Y TIRA</b><span>Junta índice y pulgar en cualquier sitio y lleva la mano hacia atrás para tensar el tirachinas.</span></div>
-      <div class="gesto"><div class="e">🖐️</div><b>SUELTA</b><span>Abre los dedos para lanzar. Cuanto más tires, más fuerte sale.</span></div>
-      <div class="gesto"><div class="e">✊</div><b>PODER EN EL AIRE</b><span>Mientras vuela, cierra el puño o vuelve a pellizcar para usar su poder (Triple se divide, Turbo acelera, Lucas golpea fuerte; la Bomba explota sola al chocar).</span></div>
-      <div class="gesto"><div class="e">🙌</div><b>REINICIAR</b><span>Junta las dos manos abiertas para repetir el nivel.</span></div>
+    <div class="objetivo">Lanza a tus robots con el tirachinas y derriba las torres hasta que no quede ni un robot malo. Cuantos menos tiros uses, más estrellas.</div>
+    <div class="modos" id="modosAyuda">
+      <button class="modo" data-m="holo">🖐️ MODO HOLOGRAMA</button>
+      <button class="modo" data-m="dedo">👆 PANTALLA TÁCTIL</button>
+      <button class="modo" data-m="raton">🖱️ RATÓN</button>
+      <button class="modo" data-m="mando">🎮 MANDO</button>
+    </div>
+    <div class="modoInfo" data-m="holo">
+      <div class="modoIntro">Juega <b>sin tocar nada</b>: la cámara ve tus manos y controlas el tirachinas en el aire, como un holograma. Actívalo con <b>🖐️ HOLOGRAMA</b> en el menú o con el botón de la cámara durante la partida (la imagen de la cámara no se ve nunca).</div>
+      <div class="gestos">
+        <div class="gesto"><div class="e">🤏</div><b>PELLIZCA Y TIRA</b><span>Junta índice y pulgar en el aire y lleva la mano hacia atrás para tensar.</span></div>
+        <div class="gesto"><div class="e">🖐️</div><b>SUELTA</b><span>Abre los dedos para lanzar. Cuanto más tires, más fuerte sale.</span></div>
+        <div class="gesto"><div class="e">✊</div><b>PODER</b><span>Mientras vuela, cierra el puño o vuelve a pellizcar.</span></div>
+        <div class="gesto"><div class="e">🙌</div><b>REINICIAR</b><span>Junta las dos manos abiertas para repetir el nivel.</span></div>
+      </div>
+      <div class="consejo">💡 Ponte a 1 metro de la cámara, con buena luz y la mano bien a la vista.<br>🔁 ¿Te resulta más cómodo lanzar hacia el otro lado? Activa <b>ESPEJO</b> en el menú y la pantalla se invierte: el tirachinas pasa a la derecha y lanzas de derecha a izquierda.</div>
+    </div>
+    <div class="modoInfo" data-m="dedo">
+      <div class="modoIntro">El modo de siempre en el móvil o la tablet, en horizontal.</div>
+      <div class="gestos">
+        <div class="gesto"><div class="e">👆</div><b>ARRASTRA</b><span>Pon el dedo en cualquier sitio y arrástralo hacia atrás para tensar.</span></div>
+        <div class="gesto"><div class="e">☝️</div><b>SUELTA</b><span>Levanta el dedo para lanzar. Verás la trayectoria mientras apuntas.</span></div>
+        <div class="gesto"><div class="e">💥</div><b>PODER</b><span>Mientras vuela, toca la pantalla otra vez.</span></div>
+        <div class="gesto"><div class="e">🔄</div><b>REINICIAR</b><span>Botón de reiniciar arriba a la derecha.</span></div>
+      </div>
+    </div>
+    <div class="modoInfo" data-m="raton">
+      <div class="modoIntro">En el ordenador, sin cámara ni mando.</div>
+      <div class="gestos">
+        <div class="gesto"><div class="e">🖱️</div><b>PINCHA Y ARRASTRA</b><span>Mantén el clic izquierdo y arrastra hacia atrás para tensar.</span></div>
+        <div class="gesto"><div class="e">🎯</div><b>SUELTA</b><span>Suelta el botón para lanzar. Verás la trayectoria mientras apuntas.</span></div>
+        <div class="gesto"><div class="e">💥</div><b>PODER</b><span>Mientras vuela, haz clic otra vez.</span></div>
+        <div class="gesto"><div class="e">🔄</div><b>REINICIAR</b><span>Botón de reiniciar arriba a la derecha.</span></div>
+      </div>
+    </div>
+    <div class="modoInfo" data-m="mando">
+      <div class="modoIntro">Conecta un mando Bluetooth o USB (Xbox, PlayStation o genérico) y pulsa cualquier botón. En los menús: cruceta para moverte, <b>A</b> aceptar y <b>B</b> volver.</div>
+      <div class="gestos">
+        <div class="gesto"><div class="e">🕹️</div><b>APUNTA</b><span>Cruceta o stick: ↑↓ cambia el ángulo y ←→ la fuerza.</span></div>
+        <div class="gesto"><div class="e">Ⓐ</div><b>LANZA</b><span>Pulsa A (o el gatillo derecho). B cancela el apuntado.</span></div>
+        <div class="gesto"><div class="e">💥</div><b>PODER</b><span>Mientras vuela, pulsa A otra vez.</span></div>
+        <div class="gesto"><div class="e">Ⓨ</div><b>REINICIAR</b><span>Y repite el nivel y Start vuelve al menú.</span></div>
+      </div>
     </div>
     <div class="tirosInfo" id="tirosInfo"></div>
-    <p style="margin-top:14px;color:#9fdcea">🎮 Con mando: cruceta o stick para apuntar (↑↓ ángulo, ←→ fuerza), A para lanzar y A otra vez en el aire para el poder; Y reinicia y Start va al menú.<br>Sin cámara: arrastra con el ratón o el dedo para lanzar y, mientras vuela, vuelve a tocar la pantalla para usar su poder.</p>
+    <div class="consejo" style="margin-top:8px;color:#9fdcea">🔁 En cualquier modo puedes invertir la pantalla con <b>ESPEJO</b> en el menú.</div>
     <div class="fila"><button class="btn" id="bAyudaOk">¡ENTENDIDO!</button></div>
   </div>
 </div>
@@ -288,11 +335,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=30';
-import { Fisica } from './fisica.js?v=30';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=30';
-import * as cuenta from './cuenta.js?v=30';
-const VERSION = '30';
+import { Manos } from './manos.js?v=31';
+import { Fisica } from './fisica.js?v=31';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=31';
+import * as cuenta from './cuenta.js?v=31';
+const VERSION = '31';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1398,18 +1445,18 @@ function pintarNiveles() {
 let manosCargando = false;
 function pintarManos() {
   const on = !!manos.camara;
-  $('bManos').textContent = manosCargando ? '✋ MANOS: CARGANDO…' : '✋ MANOS: ' + (on ? 'SÍ' : 'NO');
+  $('bManos').textContent = manosCargando ? '🖐️ HOLOGRAMA: CARGANDO…' : '🖐️ HOLOGRAMA: ' + (on ? 'SÍ' : 'NO');
   $('bCamara').classList.toggle('off', !on && !manosCargando);
   ponerVistaCam();
   if (estado === 'jugando') pista();
 }
 async function ponerManos(on) {
   if (manosCargando || on === !!manos.camara) return;
-  if (!on) { manos.detener(); pintarManos(); aviso('Manos desactivadas: juega con el ratón o el dedo'); return; }
+  if (!on) { manos.detener(); pintarManos(); aviso('Modo holograma desactivado: juega con el dedo, el ratón o el mando'); return; }
   manosCargando = true; pintarManos();
   try {
     await manos.iniciar(txt => { if (txt) aviso(txt); });
-    aviso('¡Manos activadas! Pellizca en el aire para lanzar');
+    aviso('🖐️ ¡Modo holograma activado! Pellizca en el aire para lanzar');
   } catch (e) {
     console.warn(e); manos.detener();
     const n = e && e.name;
@@ -1431,7 +1478,14 @@ $('bAleatorio').onclick = () => { sonido.iniciar(); sonido.click(); if (cargar('
 $('bDifVolver').onclick = () => { sonido.click(); mostrar('menu'); };
 $('bFinDif').onclick = () => { sonido.click(); estado = 'menu'; pedirDificultad(); };
 $('bSiguiente').onclick = () => { sonido.click(); if (nivelIdx < 0) { nuevoAleatorio(); empezarNivel(-1); } else empezarNivel(nivelIdx + 1); };
-$('bAyuda').onclick = () => { sonido.iniciar(); sonido.click(); mostrar('ayuda'); };
+function modoAyuda(m) {
+  document.querySelectorAll('#modosAyuda .modo').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  document.querySelectorAll('.modoInfo').forEach(d => d.classList.toggle('ver', d.dataset.m === m));
+}
+document.querySelectorAll('#modosAyuda .modo').forEach(b => b.onclick = () => { sonido.click(); modoAyuda(b.dataset.m); });
+// abre la explicación del modo con el que estás jugando ahora
+const modoActual = () => manos.camara ? 'holo' : mando.conectado ? 'mando' : matchMedia('(pointer:coarse)').matches ? 'dedo' : 'raton';
+$('bAyuda').onclick = () => { sonido.iniciar(); sonido.click(); modoAyuda(modoActual()); mostrar('ayuda'); };
 $('bAyudaOk').onclick = () => { sonido.click(); mostrar(estado === 'jugando' ? null : 'menu'); if (estado === 'jugando') $('hud').classList.add('ver'); };
 $('bMusica').onclick = () => { sonido.iniciar(); sonido.ponerMusica(!sonido.musOn); sonido.click(); refrescarMenu(); };
 $('bReiniciar').onclick = () => { sonido.click(); empezarNivel(); };
