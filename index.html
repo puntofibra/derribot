@@ -79,7 +79,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .nv{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid rgba(57,230,255,.35);background:rgba(4,16,30,.75);color:#fff;font-family:Orbitron;font-weight:900;font-size:22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:.15s}
 .nv:hover,.nv.mano-hover{transform:translateY(-2px);background:rgba(57,230,255,.18);box-shadow:0 0 16px rgba(57,230,255,.4)}
 .nv .es{display:flex;gap:1px}.nv .es svg{width:13px;height:13px}
-.nv.bloq{opacity:.35;cursor:not-allowed;font-size:18px}
+.nv.bloq{opacity:.6;cursor:not-allowed;font-size:18px}
+.nv .cand{width:46%;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.nv .num{display:flex;align-items:center;gap:4px}
+.nv .cor{width:1.25em;height:auto;margin-top:-.2em}
 .nv.jefe{border-color:rgba(255,61,240,.7)}
 .nv.actual{border-color:#ffd84a;box-shadow:0 0 14px rgba(255,216,74,.5)}
 .btn.sec.rosa2{color:#ff9cf7;border-color:rgba(255,61,240,.6)}
@@ -335,11 +338,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=36';
-import { Fisica } from './fisica.js?v=36';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=36';
-import * as cuenta from './cuenta.js?v=36';
-const VERSION = '36';
+import { Manos } from './manos.js?v=37';
+import { Fisica } from './fisica.js?v=37';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=37';
+import * as cuenta from './cuenta.js?v=37';
+const VERSION = '37';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1454,7 +1457,7 @@ function pintarNiveles() {
     for (let i = sec.desde; i < hasta; i++) {
       const d = p[i]; if (d) { estrellas += d.estrellas; hechos++; }
       const bloq = !desbloqueado(i), jefe = (i + 1) % 10 === 0;
-      html += `<button class="nv ${bloq ? 'bloq' : ''} ${jefe ? 'jefe' : ''} ${i === siguientePendiente() ? 'actual' : ''}" data-n="${i}">${bloq ? '🔒' : (jefe ? '👑' : '') + (i + 1)}${!bloq ? `<span class="es">${[0, 1, 2].map(k => ESTRELLA(d && k < d.estrellas, 13)).join('')}</span>` : ''}</button>`;
+      html += `<button class="nv ${bloq ? 'bloq' : ''} ${jefe ? 'jefe' : ''} ${i === siguientePendiente() ? 'actual' : ''}" data-n="${i}">${bloq ? `<img class="cand" src="img/${jefe ? 'candado_jefe' : 'candado'}.png?v=1" alt="Bloqueado">` : `<span class="num">${jefe ? '<img class="cor" src="img/corona.png?v=1" alt="">' : ''}${i + 1}</span>`}${!bloq ? `<span class="es">${[0, 1, 2].map(k => ESTRELLA(d && k < d.estrellas, 13)).join('')}</span>` : ''}</button>`;
     }
     html += '</div>';
   }
