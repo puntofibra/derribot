@@ -373,7 +373,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <div class="modoIntro"><b>🤖 CONTRA EL BOT:</b> en todos los modos puedes jugar contra otra persona o contra el bot (en RIVAL). El bot es el jugador 2 y tiene tres niveles: <b>fácil</b> (tarda y falla bastante), <b>normal</b> y <b>difícil</b> (apunta casi perfecto, esquiva los obstáculos, usa los poderes en el momento justo y su láser reacciona a tus tiros). Contra el bot, el jugador 1 puede tirar desde cualquier parte de la pantalla.</div>
       <div class="modoIntro"><b>💣 MODO BOMBA:</b> en medio hay una bomba con cuenta atrás (se ve encima de ella). A golpes de robot la empujas hacia el campo del rival; cuando llega a cero explota y <b>pierde la ronda quien la tenga en su lado</b> (el centro de la pantalla marca la frontera). Al final el tic-tac se acelera: ¡cuidado con los últimos segundos!</div>
       <div class="modoIntro"><b>⚡ MODO NÚCLEO:</b> cada jugador tiene un núcleo de energía en un pedestal detrás de su tirachinas, con algo de protección al azar. <b>Gana quien tire primero el núcleo del rival</b> de su pedestal. Con el botón <b>BLOQUE</b> (se recarga cada 7 segundos; en el mando Y o LB/RB, y en el móvil su botón) cae un bloque del cielo delante de tu núcleo para protegerlo.</div>
-      <div class="modoIntro"><b>🛡️ MODO DEFENSA:</b> cada jugador tiene su base de malos (torres y cantidad al azar, en espejo para que sea justo) detrás de su tirachinas, y puede haber obstáculos en medio. Tienes que destruir todos los malos del rival antes de que él destruya los tuyos; los malos aguantan varios golpes y se ve su vida en la barrita. Delante de tu base tienes un <b>láser</b> que se carga solo (unos 11 segundos): cuando el botón LÁSER se ilumine, púlsalo y la base queda cerrada 3 segundos; cualquier robot del rival que intente cruzarlo se desintegra. Úsalo cuando veas venir un tiro. En el móvil hay un botón de láser; con mando, botón Y o los gatillos de arriba (LB/RB).</div>
+      <div class="modoIntro"><b>🛡️ MODO DEFENSA:</b> cada jugador tiene su base de malos (torres y cantidad al azar, en espejo para que sea justo) detrás de su tirachinas, y puede haber obstáculos en medio. Tienes que destruir todos los malos del rival antes de que él destruya los tuyos; los malos aguantan varios golpes y se ve su vida en la barrita. Delante de tu base tienes un <b>láser</b> que se carga solo (unos 11 segundos): cuando el botón LÁSER se ilumine, púlsalo y la base queda cerrada 3 segundos; cualquier robot del rival que intente cruzarlo se desintegra. Úsalo cuando veas venir un tiro. En el móvil hay un botón de láser; con mando, botón Y o los gatillos de arriba (LB/RB); en el ordenador, también el botón derecho del ratón (en tu mitad de la pantalla).</div>
       <div class="gestos">
         <div class="gesto"><div class="e">📱</div><b>MISMO MÓVIL O PC</b><span>Jugador 1 en la mitad izquierda y jugador 2 en la derecha. Arrastra y suelta en tu mitad; se puede tirar a la vez.</span></div>
         <div class="gesto"><div class="e">🎮</div><b>DOS MANDOS</b><span>El primer mando es el jugador 1 y el segundo, el 2. Mismos botones que en el modo mando.</span></div>
@@ -480,11 +480,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=57';
-import { Fisica } from './fisica.js?v=57';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=57';
-import * as cuenta from './cuenta.js?v=57';
-const VERSION = '57';
+import { Manos } from './manos.js?v=58';
+import { Fisica } from './fisica.js?v=58';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=58';
+import * as cuenta from './cuenta.js?v=58';
+const VERSION = '58';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1682,8 +1682,14 @@ function salirDuelo() {
 }
 
 /* --- dedo o ratón: cada jugador en su mitad de la pantalla (vale multitáctil: los dos a la vez) --- */
+// botón derecho del ratón = láser / bloque del jugador de esa mitad (contra el bot, siempre el jugador 1)
+addEventListener('contextmenu', ev => { if (estado === 'duelo') ev.preventDefault(); });
+addEventListener('mousedown', ev => {   // mousedown y no pointerdown: así funciona aunque estés apuntando con el izquierdo pulsado
+  if (estado !== 'duelo' || ev.button !== 2) return;
+  ev.preventDefault(); activarLaser(D.J[D.bot || ev.clientX < W / 2 ? 0 : 1]);
+}, true);
 addEventListener('pointerdown', ev => {
-  if (estado !== 'duelo' || (ev.target.closest && ev.target.closest('button, a, input, .pantalla, .cvent'))) return;
+  if (estado !== 'duelo' || ev.button === 2 || (ev.target.closest && ev.target.closest('button, a, input, .pantalla, .cvent'))) return;
   const J = D.J[D.bot || ev.clientX < W / 2 ? 0 : 1];
   if (J.fase === 'listo' && D.estadoRonda === 'jugando') { J.fase = 'apuntando'; J.ptr = ev.pointerId; J.ini = [ev.clientX, ev.clientY]; J.tiron = { x: 0, y: 0 }; J.m.ult = -1; }
   else if (J.fase === 'volando') poderJ(J);
