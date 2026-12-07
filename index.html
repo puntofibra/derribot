@@ -426,8 +426,8 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="dJuegos">
       <button class="dJuego on" data-g="batalla"><img data-img="modo_batalla" src="img/modo_batalla_lite.webp?v=1" alt=""><b>BATALLA</b><small>Los malos en medio: gana quien mate más</small></button>
       <button class="dJuego" data-g="defensa"><img data-img="modo_defensa" src="img/modo_defensa_lite.webp?v=1" alt=""><b>DEFENSA</b><small>Cada uno defiende su base con un láser</small></button>
-      <button class="dJuego" data-g="bomba"><span class="dEmo">💣</span><b>BOMBA</b><small>Empuja la bomba al campo del rival</small></button>
-      <button class="dJuego" data-g="nucleo"><span class="dEmo">⚡</span><b>NÚCLEO</b><small>Tira el núcleo del rival al suelo</small></button>
+      <button class="dJuego" data-g="bomba"><img data-img="modo_bomba" src="img/modo_bomba_lite.webp?v=1" alt=""><b>BOMBA</b><small>Empuja la bomba al campo del rival</small></button>
+      <button class="dJuego" data-g="nucleo"><img data-img="modo_nucleo" src="img/modo_nucleo_lite.webp?v=1" alt=""><b>NÚCLEO</b><small>Tira el núcleo del rival al suelo</small></button>
     </div>
     <div class="dSub" id="dJuegoTxt"></div>
     <div class="dModos">
@@ -476,11 +476,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=53';
-import { Fisica } from './fisica.js?v=53';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=53';
-import * as cuenta from './cuenta.js?v=53';
-const VERSION = '53';
+import { Manos } from './manos.js?v=54';
+import { Fisica } from './fisica.js?v=54';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=54';
+import * as cuenta from './cuenta.js?v=54';
+const VERSION = '54';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -929,7 +929,7 @@ function terminar(gana) {
 
 // carteles de derrota (se elige uno al azar) y se precargan para que salgan al momento
 const CARTELES_PIERDE = ['cartel_pierde_robots', 'cartel_pierde_fallido'];
-setTimeout(() => precargarHQ([...CARTELES_PIERDE, 'candado', 'candado_jefe', 'corona', 'tirachinas_j2', 'copa_duelo', 'modo_local', 'modo_tele', 'modo_batalla', 'modo_defensa', 'laser_abajo', 'laser_arriba']), 2500);
+setTimeout(() => precargarHQ([...CARTELES_PIERDE, 'candado', 'candado_jefe', 'corona', 'tirachinas_j2', 'copa_duelo', 'modo_local', 'modo_tele', 'modo_batalla', 'modo_defensa', 'modo_bomba', 'modo_nucleo', 'laser_abajo', 'laser_arriba']), 2500);
 function pantallaFin(r) {
   const cartel = $('finCartel');
   cartel.src = r.gana ? 'img/cartel_gana.webp?v=1' : rutaImg(CARTELES_PIERDE[Math.floor(Math.random() * CARTELES_PIERDE.length)]);
