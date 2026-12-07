@@ -79,7 +79,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .dModo span{font-size:26px}.dModo b{font-family:Orbitron;letter-spacing:.08em;font-size:15px}.dModo small{color:#9fdcea;font-size:13px}
 .dModo.on{border-color:#3cf08a;box-shadow:0 0 22px rgba(60,240,138,.4);background:rgba(10,40,30,.75)}
 .dQR{display:flex;gap:18px;justify-content:center;margin:4px 0 10px}
-.dQRj{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(4,16,30,.75);border:1px solid rgba(57,230,255,.3);border-radius:18px;padding:12px 16px}
+.dQRj{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(4,16,30,.75);border:1px solid rgba(57,230,255,.3);border-radius:18px;padding:12px 16px}
 .dQRj b{font-family:Orbitron;letter-spacing:.1em}
 .dQRj .qr{background:#fff;padding:8px;border-radius:12px;min-width:150px;min-height:150px;display:grid;place-items:center;color:#000}
 .dQRj .cod{font-family:Orbitron;font-weight:900;font-size:24px;letter-spacing:8px;color:#e9fbff}
@@ -439,11 +439,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=44';
-import { Fisica } from './fisica.js?v=44';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=44';
-import * as cuenta from './cuenta.js?v=44';
-const VERSION = '44';
+import { Manos } from './manos.js?v=45';
+import { Fisica } from './fisica.js?v=45';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=45';
+import * as cuenta from './cuenta.js?v=45';
+const VERSION = '45';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1308,8 +1308,8 @@ async function crearSala(j) {
       const s = await cuenta.api('salaVer', { code: R.code, rol: 'host' }); ocupado = false;
       if (!s.ok) { if (/caducado|no existe/.test(s.error || '')) { clearInterval(R.poll); est.textContent = '⌛ Caducado: vuelve a abrir esta pantalla'; } return; }
       if (s.a) { clearInterval(R.poll); R.nombre = (s.n || '').toUpperCase(); est.textContent = 'Conectando…'; try { await R.pc.setRemoteDescription({ type: 'answer', sdp: s.a }); } catch (e) { est.textContent = 'No se pudo conectar'; } }
-    }, 1300);
-  } catch (e) { est.textContent = 'Error: ' + (e.message || e); }
+    }, 2000 + j * 700);
+  } catch (e) { est.textContent = 'Error: ' + (e.message || e); setTimeout(() => { if (D.modo === 'tele' && D.J[j].remoto === R && !R.code) crearSala(j); }, 3000); }
 }
 function cerrarSala(j) {
   const R = D.J[j].remoto; if (!R) return;
@@ -1364,7 +1364,7 @@ document.querySelectorAll('.dModo').forEach(b => b.onclick = () => {
   sonido.click(); D.modo = b.dataset.m;
   document.querySelectorAll('.dModo').forEach(x => x.classList.toggle('on', x === b));
   $('dQR').style.display = D.modo === 'tele' ? 'flex' : 'none';
-  if (D.modo === 'tele') { if (!('RTCPeerConnection' in window)) { aviso('Este navegador no permite conectar móviles'); return; } for (const j of [0, 1]) if (!D.J[j].remoto?.conectado) crearSala(j); }
+  if (D.modo === 'tele') { if (!('RTCPeerConnection' in window)) { aviso('Este navegador no permite conectar móviles'); return; } for (const j of [0, 1]) if (!D.J[j].remoto?.conectado) setTimeout(() => crearSala(j), j * 600); }
   else cerrarSalas();
 });
 document.querySelectorAll('.dm').forEach(b => b.onclick = () => { sonido.click(); D.meta = +b.dataset.v; guardar('dueloMeta', D.meta); document.querySelectorAll('.dm').forEach(x => x.classList.toggle('on', x === b)); });

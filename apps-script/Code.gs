@@ -16,9 +16,13 @@ function doGet(e) {
 function doPost(e) {
   let d = {};
   try { d = JSON.parse(e.postData.contents || '{}'); } catch (err) { return responder_({ ok: false, error: 'Petición no válida' }); }
+  // las salas del modo 2 jugadores y el ranking solo usan la caché: no hace falta esperar turno
+  if (['salaCrear', 'salaVer', 'salaUnir', 'ranking'].indexOf(d.accion) >= 0) {
+    try { return responder_(accion_(d)); } catch (err) { return responder_({ ok: false, error: String(err && err.message || err) }); }
+  }
   const lock = LockService.getScriptLock();
   try {
-    lock.waitLock(20000);
+    lock.waitLock(25000);
     return responder_(accion_(d));
   } catch (err) {
     return responder_({ ok: false, error: String(err && err.message || err) });
