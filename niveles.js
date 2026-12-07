@@ -228,11 +228,11 @@ export function generarNivel(semilla, tema, dif, tirosN, conJefe = false) {
   return { nombre, tiros, semilla, tema, dif, montar(b) { montarGenerado(b, azarSemilla(piezasRnd), T, dif, conJefe); } };
 }
 
-function montarGenerado(b, rnd, T, dif, conJefe = false) {
+function montarGenerado(b, rnd, T, dif, conJefe = false, zona = null) {
   const ent = (a, c) => a + Math.floor(rnd() * (c - a + 1));
   const mat = () => elige(rnd, T.mats);
-  let x = 19 + rnd() * 2;
-  let fin = 37.6;
+  let x = zona ? zona.x0 : 19 + rnd() * 2;
+  let fin = zona ? zona.fin : 37.6;
   let malos = 0, estructuras = 0, jefe = dif > 0.55 && rnd() < 0.25 + dif * 0.3;
   if (conJefe) {
     // nivel de jefe (40, 50… 100): fortaleza de metal al fondo con el jefe dentro y un malo encima
@@ -311,7 +311,7 @@ function montarGenerado(b, rnd, T, dif, conJefe = false) {
     estructuras++;
     x += ancho + 0.8 + rnd() * 1.4;
   }
-  if (malos < 2) { b.malo(36.5, 0); b.malo(35.2, 0); }
+  if (malos < 2) { if (zona) { b.malo(zona.fin - 1, 0); b.malo(zona.x0 + 0.8, 0); } else { b.malo(36.5, 0); b.malo(35.2, 0); } }
 }
 
 // Niveles 31 a 100: semilla comprobada y tiros necesarios (los rellena el simulador)
@@ -384,4 +384,44 @@ export function generarAleatorio(semilla, clave) {
   for (let i = base.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [base[i], base[j]] = [base[j], base[i]]; }
   N.tiros = base.join(''); N.dificultad = clave;
   return N;
+}
+
+/* ===================== MODO 2 JUGADORES =====================
+ * Niveles infinitos y simétricos: se genera media pantalla (de x = 10,6 a 18,2) y se copia en espejo
+ * respecto al centro (x = 19,5), así los dos jugadores tienen exactamente la misma dificultad.
+ * En el centro va una torre única (con jefe cada 5 rondas).
+ */
+export const CENTRO_DUELO = 19.5;
+export function generarDuelo(ronda, semillaPartida) {
+  const semilla = (semillaPartida * 7919 + ronda * 104729) >>> 0;
+  const rnd = azarSemilla(semilla);
+  const T = TEMAS[(ronda - 1) % TEMAS.length];
+  const dif = Math.min(1, 0.25 + ronda * 0.06);
+  const nombre = NOMBRES_A[Math.floor(rnd() * NOMBRES_A.length)] + ' ' + NOMBRES_B[Math.floor(rnd() * NOMBRES_B.length)];
+  const piezas = rnd() * 1e9 | 0;
+  return {
+    nombre, duelo: true, ronda, dif,
+    montar(b) {
+      const r2 = azarSemilla(piezas), espejo = x => 2 * CENTRO_DUELO - x;
+      // constructor que pone cada pieza dos veces: la original y su reflejo
+      const bm = {};
+      for (const k of Object.keys(b)) bm[k] = (x, ...resto) => { const y = b[k](x, ...resto); b[k](espejo(x), ...resto); return y; };
+      montarGenerado(bm, r2, T, dif, false, { x0: 10.6, fin: 18.2 });
+      // torre central (una sola, simétrica)
+      const pisos = 1 + Math.min(3, Math.floor(ronda / 3)), m = dif > 0.7 ? 'en' : 'cr';
+      let y = 0;
+      for (let i = 0; i < pisos; i++) {
+        if (i === 0 && ronda % 5 === 0) b.jefe(CENTRO_DUELO, y); else b.malo(CENTRO_DUELO, y);
+        y = b.marco(CENTRO_DUELO, y, ronda % 5 === 0 && i === 0 ? 2.7 : 2.3, 2, i === 0 && dif > 0.6 ? 'me' : m);
+      }
+      b.malo(CENTRO_DUELO, y);
+    },
+  };
+}
+// robots que salen en el modo 2 jugadores: la misma secuencia infinita para los dos
+export function tiroDuelo(semillaPartida, ronda, k) {
+  const rnd = azarSemilla((semillaPartida * 31 + ronda * 977 + Math.floor(k / 4) * 13) >>> 0);
+  const bloque = ['n', 't', 'b', 'v'];
+  for (let i = 3; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [bloque[i], bloque[j]] = [bloque[j], bloque[i]]; }
+  return bloque[k % 4];
 }

@@ -27,6 +27,7 @@ export class Fisica {
     pared.createFixture(pl.Edge(pl.Vec2(1, 0), pl.Vec2(1, 60)), fp);
     pared.createFixture(pl.Edge(pl.Vec2(38, 0), pl.Vec2(38, 60)), fp);
     pared.createFixture(pl.Box(0.28, 1.85, pl.Vec2(6.4, 1.85), 0), Object.assign({}, fp, { restitution: 0.6 }));
+    if (nivel.duelo) pared.createFixture(pl.Box(0.28, 1.85, pl.Vec2(39 - 6.4, 1.85), 0), Object.assign({}, fp, { restitution: 0.6 }));   // segundo tirachinas
     pared.setUserData({ k: 'pared' });
 
     for (const p of construir(nivel)) this._crearPieza(p);
@@ -47,8 +48,12 @@ export class Fisica {
       let I = 0; for (const x of imp.normalImpulses) I += x;
       if (I < 0.4) return;
       const a = c.getFixtureA().getBody(), b = c.getFixtureB().getBody();
-      this._danar(a, I); this._danar(b, I);
       const ua = a.getUserData(), ub = b.getUserData();
+      // autoría (modo 2 jugadores): el golpe pasa de un cuerpo a otro, así se sabe quién ha matado a cada malo
+      const ja = this._autor(ua), jb = this._autor(ub);
+      if (ja != null && ub.vida != null) ub.toque = { j: ja, t: this.t };
+      if (jb != null && ua.vida != null) ua.toque = { j: jb, t: this.t };
+      this._danar(a, I); this._danar(b, I);
       if (ua.k === 'tiro' && !ua.chocado) { ua.chocado = true; ua.tChoque = this.t; }
       if (ub.k === 'tiro' && !ub.chocado) { ub.chocado = true; ub.tChoque = this.t; }
       const pos = c.getWorldManifold(null)?.points[0];
@@ -95,6 +100,12 @@ export class Fisica {
     return b;
   }
 
+  _autor(u) {
+    if (!u) return null;
+    if (u.k === 'tiro') return u.jug ?? null;
+    return u.toque && this.t - u.toque.t < 8 ? u.toque.j : null;
+  }
+
   _danar(body, I) {
     const u = body.getUserData();
     if (!u || u.vida == null || u.vida <= 0) return;
@@ -125,11 +136,11 @@ export class Fisica {
       b.setLinearVelocity(this.pl.Vec2(Math.cos(ang) * v2, Math.sin(ang) * v2));
       for (const d of [-0.32, 0.32]) {
         const nb = this.lanzar('t', p.x + Math.cos(ang + d * 4) * 0.5, p.y + Math.sin(ang + d * 4) * 0.5, Math.cos(ang + d) * v2, Math.sin(ang + d) * v2);
-        nb.getUserData().poderUsado = true; nb.getUserData().hijo = true;
+        nb.getUserData().poderUsado = true; nb.getUserData().hijo = true; nb.getUserData().jug = u.jug;
       }
       this.ev({ tipo: 'poder', cual: 't', x: p.x, y: p.y });
     } else if (u.tipo === 'b') {
-      this.explotar(p.x, p.y, 3.6, 32, 7);
+      this.explotar(p.x, p.y, 3.6, 32, 7, u.jug ?? null);
       this.borrar.add(b);
       this.ev({ tipo: 'poder', cual: 'b', x: p.x, y: p.y });
     } else if (u.tipo === 'v') {
@@ -138,9 +149,10 @@ export class Fisica {
     } else if (u.tipo === 'n') {
       // golpe fuerte: se vuelve muy pesado y baja en picado hacia delante
       const f = b.getFixtureList(); f.setDensity(TIROS.n.dens * 2.5); b.resetMassData();
-      const ang = Math.atan2(v.y, v.x), vel = Math.max(Math.hypot(v.x, v.y) * 1.35, 12);
+      const dir = v.x < 0 ? -1 : 1;   // también si se lanza hacia la izquierda (2 jugadores)
+      const ang = Math.atan2(v.y, Math.abs(v.x)), vel = Math.max(Math.hypot(v.x, v.y) * 1.35, 12);
       const a2 = Math.min(ang, -0.35);
-      b.setLinearVelocity(this.pl.Vec2(Math.cos(a2) * vel, Math.sin(a2) * vel));
+      b.setLinearVelocity(this.pl.Vec2(dir * Math.cos(a2) * vel, Math.sin(a2) * vel));
       this.ev({ tipo: 'poder', cual: 'n', x: p.x, y: p.y });
     } else {
       return false;
@@ -148,11 +160,11 @@ export class Fisica {
     return true;
   }
 
-  explotar(x, y, R, F, dmg) {
-    this.explosiones.push({ x, y, R, F, dmg });
+  explotar(x, y, R, F, dmg, autor = null) {
+    this.explosiones.push({ x, y, R, F, dmg, autor });
   }
 
-  _hacerExplosion({ x, y, R, F, dmg }) {
+  _hacerExplosion({ x, y, R, F, dmg, autor }) {
     this.ev({ tipo: 'explosion', x, y, R });
     for (let b = this.mundo.getBodyList(); b; b = b.getNext()) {
       if (!b.isDynamic()) continue;
@@ -162,6 +174,7 @@ export class Fisica {
       const k = 1 - d / R;
       b.applyLinearImpulse(this.pl.Vec2(dx / d * F * k, dy / d * F * k + F * 0.2 * k), p, true);
       const u = b.getUserData();
+      if (u && autor != null && u.vida != null) u.toque = { j: autor, t: this.t };
       if (u && u.vida != null && u.vida > 0) {
         u.vida -= dmg * k; u.golpe = 1;
         if (u.vida <= 0) this.borrar.add(b);
@@ -204,7 +217,7 @@ export class Fisica {
       if (b.__muerto) continue;
       const u = b.getUserData(), p = b.getPosition();
       b.__muerto = true;
-      if (u.k === 'nucleo') this.explotar(p.x, p.y, 3.6, 30, 8);
+      if (u.k === 'nucleo') this.explotar(p.x, p.y, 3.6, 30, 8, this._autor(u));
       if (u.k !== 'tiro') this.ev({ tipo: u.k === 'malo' ? 'malo' : 'rompe', ud: u, x: p.x, y: p.y, ang: b.getAngle() });
       this.mundo.destroyBody(b);
     }

@@ -38,6 +38,9 @@ function accion_(d) {
     case 'ranking': return ranking_(d);
     case 'nombreRanking': return nombreRanking_(d);
     case 'admin': return admin_(d);
+    case 'salaCrear': return salaCrear_(d);
+    case 'salaVer': return salaVer_(d);
+    case 'salaUnir': return salaUnir_(d);
     default: return { ok: false, error: 'Acción desconocida' };
   }
 }
@@ -377,4 +380,35 @@ function adminTodo_() {
     jugadores, anonimos: anonLista, niveles: listaNiv, atascos, ultimas,
     hoja: ss_().getUrl()
   };
+}
+
+/* ---------------- salas del modo 2 jugadores (tele + móviles) ----------------
+   Solo guardan la "invitación" del QR (datos de conexión WebRTC) durante 15 minutos;
+   la partida va directa entre la tele y cada móvil. */
+function salaCrear_(d) {
+  const sdp = String(d.sdp || ''); if (sdp.length < 50 || sdp.length > 60000) return { ok: false, error: 'Datos de conexión no válidos' };
+  const C = CacheService.getScriptCache(), abc = 'ABDEFGHJKLMNPQRSTUVWXYZ';
+  let code = '';
+  for (let t = 0; t < 20; t++) { code = ''; for (let i = 0; i < 4; i++) code += abc[Math.floor(Math.random() * abc.length)]; if (!C.get('sala_' + code)) break; }
+  C.put('sala_' + code, JSON.stringify({ o: sdp, j: Number(d.j) || 0, a: '', n: '' }), 900);
+  return { ok: true, code };
+}
+function leerSala_(code) {
+  const raw = CacheService.getScriptCache().get('sala_' + String(code || '').toUpperCase().replace(/[^A-Z]/g, ''));
+  return raw ? JSON.parse(raw) : null;
+}
+function salaVer_(d) {
+  const s = leerSala_(d.code); if (!s) return { ok: false, error: 'Esa sala no existe o ha caducado' };
+  if (d.rol === 'host') return { ok: true, a: s.a, n: s.n };
+  if (s.a) return { ok: false, error: 'Ese mando ya está conectado' };
+  return { ok: true, o: s.o, j: s.j };
+}
+function salaUnir_(d) {
+  const code = String(d.code || '').toUpperCase().replace(/[^A-Z]/g, ''), sdp = String(d.sdp || '');
+  if (sdp.length < 50 || sdp.length > 60000) return { ok: false, error: 'Datos de conexión no válidos' };
+  const s = leerSala_(code); if (!s) return { ok: false, error: 'Esa sala no existe o ha caducado' };
+  if (s.a) return { ok: false, error: 'Ese mando ya está conectado' };
+  s.a = sdp; s.n = String(d.nombre || '').replace(/[<>"]/g, '').slice(0, 14);
+  CacheService.getScriptCache().put('sala_' + code, JSON.stringify(s), 900);
+  return { ok: true };
 }

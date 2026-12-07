@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#02040c">
+<title>DERRIBOT · Mando</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--c:#3cf08a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#02040c;color:#e9fbff;font-family:Rajdhani,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(ellipse at 50% 120%,rgba(60,240,138,.18),transparent 60%),radial-gradient(ellipse at 50% -20%,rgba(57,230,255,.16),transparent 55%),#02040c}
+#estrellas{position:fixed;inset:0;pointer-events:none}
+.pant{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px;text-align:center}
+.pant.ver{display:flex}
+.logo{width:min(70vw,340px);filter:drop-shadow(0 0 18px rgba(60,240,138,.45))}
+h1{font-family:Orbitron;font-size:22px;letter-spacing:.12em}
+.chapa{font-family:Orbitron;font-weight:900;letter-spacing:.14em;font-size:15px;padding:8px 18px;border-radius:999px;border:2px solid var(--c);color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent);background:rgba(4,16,30,.8)}
+input{width:min(80vw,320px);padding:14px;border-radius:14px;border:1px solid rgba(57,230,255,.4);background:rgba(2,10,20,.85);color:#fff;font:700 20px Rajdhani,sans-serif;text-align:center;outline:none;user-select:text;-webkit-user-select:text;touch-action:auto}
+input:focus{border-color:var(--c)}
+.btn{width:min(80vw,320px);padding:16px;border-radius:16px;border:0;font:900 17px Orbitron,sans-serif;letter-spacing:.12em;color:#03240f;background:linear-gradient(180deg,#8dffbf,var(--c));box-shadow:0 8px 28px color-mix(in srgb,var(--c) 45%,transparent);cursor:pointer}
+.nota{color:#9fdcea;font-size:16px;max-width:340px}
+.err{color:#ff8fa3;font-weight:700}
+.girar{width:46px;height:46px;border:4px solid rgba(60,240,138,.25);border-top-color:var(--c);border-radius:50%;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+/* mando */
+#pMando{justify-content:flex-start;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
+.barra{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.marcador{font-family:Orbitron;font-weight:900;font-size:22px;letter-spacing:.04em}
+.marcador small{display:block;font-size:10px;letter-spacing:.2em;color:#9fdcea;font-weight:700}
+.info{font-family:Orbitron;font-size:12px;letter-spacing:.12em;color:#9fdcea;text-align:center;min-height:16px}
+.info.ultimo{color:#ffd84a;font-size:15px;animation:lat .6s ease-in-out infinite}
+@keyframes lat{50%{transform:scale(1.1)}}
+#pad{position:relative;flex:1;width:100%;border-radius:26px;margin-top:8px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(8,26,44,.9),rgba(4,12,24,.95));border:2px solid color-mix(in srgb,var(--c) 55%,transparent);
+  box-shadow:0 0 40px color-mix(in srgb,var(--c) 22%,transparent),inset 0 0 60px rgba(0,0,0,.6)}
+#pad::before{content:'';position:absolute;inset:10px;border-radius:18px;border:1px dashed rgba(57,230,255,.18);pointer-events:none}
+#lienzo{position:absolute;inset:0;width:100%;height:100%}
+.ayudaPad{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-family:Orbitron;font-size:13px;letter-spacing:.1em;color:#bfe9f3;pointer-events:none;text-shadow:0 2px 6px #000}
+#poder{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--pc,#ffd84a) 30%,transparent),transparent 65%)}
+#poder.ver{display:flex}
+#poder .boton{width:min(62vw,250px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-family:Orbitron;font-weight:900;font-size:20px;letter-spacing:.08em;color:#02150a;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--pc,#ffd84a) 55%,color-mix(in srgb,var(--pc,#ffd84a) 60%,#000));box-shadow:0 0 50px var(--pc,#ffd84a);animation:lat .8s ease-in-out infinite}
+#poder .txt{font-family:Orbitron;font-weight:900;font-size:16px;letter-spacing:.1em;text-shadow:0 2px 8px #000}
+#aviso{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.7);opacity:0;transition:.3s cubic-bezier(.2,1.6,.4,1);pointer-events:none;
+  font-family:Orbitron;font-weight:900;font-size:24px;text-align:center;background:rgba(4,16,30,.92);border:2px solid #ffd84a;border-radius:20px;padding:16px 22px;max-width:88vw;z-index:9}
+#aviso.ver{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#aviso small{display:block;font-family:Rajdhani;font-size:16px;color:#bfe9f3;margin-top:4px}
+</style>
+</head>
+<body>
+<canvas id="estrellas"></canvas>
+
+<div class="pant ver" id="pEntrar">
+  <img class="logo" src="img/logo.webp?v=2" alt="DERRIBOT">
+  <div class="chapa" id="chapa">MANDO</div>
+  <div class="nota">Tu móvil será tu tirachinas. Escribe tu nombre para que salga en la tele.</div>
+  <input id="nombre" maxlength="14" placeholder="Tu nombre" autocomplete="nickname">
+  <button class="btn" id="bConectar">CONECTAR</button>
+  <div class="nota err" id="errEntrar"></div>
+</div>
+
+<div class="pant" id="pConectando">
+  <div class="girar"></div>
+  <h1 id="txtConectando">CONECTANDO…</h1>
+  <div class="nota" id="subConectando">Mantén la tele con la pantalla del QR abierta</div>
+</div>
+
+<div class="pant" id="pMando">
+  <div class="barra">
+    <div class="chapa" id="chapa2">JUGADOR</div>
+    <div class="marcador"><small>MARCADOR</small><span id="marcador">0 — 0</span></div>
+  </div>
+  <div class="info" id="info">ESPERANDO A QUE EMPIECE LA PARTIDA…</div>
+  <div id="pad">
+    <canvas id="lienzo"></canvas>
+    <div class="ayudaPad" id="ayudaPad">ARRASTRA EL ROBOT HACIA ATRÁS Y SUELTA</div>
+    <div id="poder"><div class="boton" id="poderBoton">¡TOCA!</div><div class="txt" id="poderTxt">MAGIA</div></div>
+  </div>
+</div>
+
+<div class="pant" id="pFin">
+  <div style="font-size:64px">🏁</div>
+  <h1 id="finTitulo">FIN</h1>
+  <div class="nota" id="finNota"></div>
+</div>
+
+<div id="aviso"></div>
+
+<script type="module">
+import { api } from './cuenta.js?v=40';
+const $ = id => document.getElementById(id);
+const P = new URLSearchParams(location.search);
+const CODE = (P.get('sala') || '').toUpperCase().replace(/[^A-Z]/g, '');
+const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+const COLOR = ['#3cf08a', '#ffb347'];
+const TIPOS = { n: { nombre: 'LUCAS', color: '#7ff2ff', poder: 'GOLPE FUERTE' }, t: { nombre: 'TRIPLE', color: '#ffd84a', poder: 'SE DIVIDE EN 3' },
+  b: { nombre: 'BOMBA', color: '#ff4d6d', poder: 'EXPLOTA' }, v: { nombre: 'TURBO', color: '#b6ff3d', poder: 'ACELERÓN' } };
+let pc = null, dc = null, J = 0, est = { fase: 'listo', tipo: 'n', poder: false, pts: [0, 0] }, nombre = '';
+const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+const ver = id => document.querySelectorAll('.pant').forEach(p => p.classList.toggle('ver', p.id === id));
+function aviso(txt, sub, color = '#ffd84a', ms = 2200) {
+  const a = $('aviso'); a.innerHTML = txt + (sub ? `<small>${sub}</small>` : ''); a.style.borderColor = color; a.style.color = color;
+  a.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('ver'), ms);
+}
+
+/* ---- estrellas de fondo ---- */
+const ce = $('estrellas'), cx = ce.getContext('2d'); let est2 = [];
+function estrellas() { ce.width = innerWidth; ce.height = innerHeight; est2 = [...Array(90)].map(() => [Math.random() * ce.width, Math.random() * ce.height, Math.random() * 1.6 + .3, Math.random() * 6]); }
+estrellas(); addEventListener('resize', () => { estrellas(); ajustar(); });
+
+/* ---- conexión ---- */
+$('nombre').value = localStorage.getItem('derribot_nombreMando') || '';
+if (!CODE) { $('errEntrar').textContent = 'Escanea el código QR que sale en la tele para conectar tu móvil.'; $('bConectar').style.display = 'none'; }
+$('bConectar').onclick = conectar;
+$('nombre').addEventListener('keydown', e => { if (e.key === 'Enter') conectar(); });
+const esperaIce = () => new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 3500);
+  pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); });
+async function conectar() {
+  nombre = $('nombre').value.trim().slice(0, 14);
+  localStorage.setItem('derribot_nombreMando', nombre);
+  try { document.documentElement.requestFullscreen?.(); } catch (e) {}
+  try { await navigator.wakeLock?.request('screen'); } catch (e) {}
+  ver('pConectando');
+  try {
+    const s = await api('salaVer', { code: CODE, rol: 'guest' });
+    if (!s.ok) throw new Error(s.error);
+    J = s.j || 0; ponerColor();
+    pc = new RTCPeerConnection(ICE);
+    pc.ondatachannel = ev => { dc = ev.channel; dc.onopen = abierto; dc.onclose = cerrado; dc.onmessage = e => { try { mensaje(JSON.parse(e.data)); } catch (err) {} }; };
+    await pc.setRemoteDescription({ type: 'offer', sdp: s.o });
+    await pc.setLocalDescription(await pc.createAnswer()); await esperaIce();
+    const r = await api('salaUnir', { code: CODE, sdp: pc.localDescription.sdp, nombre });
+    if (!r.ok) throw new Error(r.error);
+    setTimeout(() => { if (!dc || dc.readyState !== 'open') { ver('pEntrar'); $('errEntrar').textContent = 'No se ha podido conectar. Vuelve a escanear el QR (los dos en la misma wifi va mejor).'; } }, 20000);
+  } catch (e) { ver('pEntrar'); $('errEntrar').textContent = e.message || String(e); }
+}
+function ponerColor() {
+  document.documentElement.style.setProperty('--c', COLOR[J]);
+  const t = (nombre || 'JUGADOR ' + (J + 1)).toUpperCase();
+  $('chapa').textContent = $('chapa2').textContent = t;
+}
+function abierto() { vib(60); ver('pMando'); ajustar(); enviar({ t: 'hola', n: nombre }); }
+function cerrado() { ver('pFin'); $('finTitulo').textContent = 'DESCONECTADO'; $('finNota').textContent = 'Se ha cortado la conexión con la tele. Vuelve a escanear el QR para seguir.'; }
+function enviar(o) { try { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(o)); } catch (e) {} }
+function mensaje(m) {
+  if (m.t === 'st') {
+    const antes = est.fase;
+    est = m;
+    $('marcador').textContent = `${m.pts[J]} — ${m.pts[1 - J]}`;
+    const i = $('info');
+    if (!m.jugando) { i.textContent = 'ESPERANDO A QUE EMPIECE LA PARTIDA…'; i.className = 'info'; }
+    else if (m.malos === 1) { i.textContent = '¡ÚLTIMO MALO! ¡A POR ÉL!'; i.className = 'info ultimo'; }
+    else { i.textContent = `RONDA ${m.ronda} · QUEDAN ${m.malos} MALOS` + (m.meta ? ` · A ${m.meta}` : ''); i.className = 'info'; }
+    if (antes !== 'listo' && m.fase === 'listo') vib(25);
+    const pd = $('poder');
+    if (m.poder) { const T = TIPOS[m.tipo] || TIPOS.n; pd.style.setProperty('--pc', T.color); $('poderTxt').textContent = T.poder; pd.classList.add('ver'); }
+    else pd.classList.remove('ver');
+    $('ayudaPad').style.display = m.fase === 'volando' ? 'none' : '';
+  } else if (m.t === 'ronda') {
+    if (m.gana === J) { aviso('¡RONDA PARA TI! 🏆', 'Has matado al último malo', COLOR[J]); vib([80, 60, 160]); }
+    else if (m.gana == null) aviso('RONDA SIN DUEÑO', 'Nadie suma');
+    else { aviso('RONDA PARA TU RIVAL', '¡A por la siguiente!', '#9fdcea'); vib(200); }
+  } else if (m.t === 'fin') {
+    ver('pFin');
+    $('finTitulo').textContent = m.gana === J ? '¡HAS GANADO! 🏆' : m.gana == null ? '¡EMPATE!' : 'HA GANADO TU RIVAL';
+    $('finTitulo').style.color = m.gana === J ? COLOR[J] : '#e9fbff';
+    $('finNota').textContent = `Resultado: ${m.pts[J]} — ${m.pts[1 - J]}. Si en la tele pulsáis REVANCHA, tu móvil seguirá conectado.`;
+    setTimeout(() => { if (dc && dc.readyState === 'open') ver('pMando'); }, 6000);
+  }
+}
+
+/* ---- el tirachinas del móvil ---- */
+const lz = $('lienzo'), g = lz.getContext('2d');
+let LW = 0, LH = 0, DPR = 1, base = [0, 0], R = 100, arrastre = null, vuelo = null, ultEnvio = 0;
+const IM = {}; for (const n of ['tirachinas', 'tiro_n_0', 'tiro_t_0', 'tiro_b_0', 'tiro_v_0']) { IM[n] = new Image(); IM[n].src = `img/${n}.webp?v=1`; }
+function ajustar() {
+  const r = $('pad').getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1);
+  LW = r.width; LH = r.height; lz.width = LW * DPR; lz.height = LH * DPR;
+  R = Math.min(LW, LH) * 0.36;
+  base = [LW / 2, LH * 0.42];
+}
+const dirJ = () => J ? -1 : 1;   // el jugador 2 dispara hacia la izquierda: su tirachinas se ve reflejado
+$('pad').addEventListener('pointerdown', ev => {
+  ev.preventDefault();
+  if (est.poder) { enviar({ t: 'pw' }); vib(70); $('poder').classList.remove('ver'); est.poder = false; return; }
+  if (est.fase === 'volando' || !est.jugando) return;
+  try { $('pad').setPointerCapture(ev.pointerId); } catch (e) {}
+  arrastre = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, dx: 0, dy: 0 };
+});
+$('pad').addEventListener('pointermove', ev => {
+  if (!arrastre || arrastre.id !== ev.pointerId) return;
+  let dx = ev.clientX - arrastre.x0, dy = ev.clientY - arrastre.y0;
+  const L = Math.hypot(dx, dy); if (L > R) { dx *= R / L; dy *= R / L; }
+  const n = Math.floor(Math.hypot(dx, dy) / R * 6); if (n > (arrastre.n ?? 0)) vib(8); arrastre.n = n;
+  arrastre.dx = dx; arrastre.dy = dy;
+  const ahora = performance.now();
+  if (ahora - ultEnvio > 33) { ultEnvio = ahora; enviar({ t: 'ap', x: +(dx / R).toFixed(3), y: +(dy / R).toFixed(3) }); }
+});
+const soltar = ev => {
+  if (!arrastre || arrastre.id !== ev.pointerId) return;
+  const { dx, dy } = arrastre; arrastre = null;
+  if (Math.hypot(dx, dy) < R * 0.15) { enviar({ t: 'ca' }); return; }
+  enviar({ t: 'ap', x: +(dx / R).toFixed(3), y: +(dy / R).toFixed(3) });
+  enviar({ t: 'su' }); vib(40);
+  vuelo = { x: base[0] + dx, y: base[1] + dy, vx: -dx * 6, vy: -dy * 6, t: 0, tipo: est.tipo };
+};
+$('pad').addEventListener('pointerup', soltar); $('pad').addEventListener('pointercancel', soltar);
+
+function pintar(t) {
+  // estrellas
+  cx.clearRect(0, 0, ce.width, ce.height);
+  for (const s of est2) { cx.fillStyle = `rgba(255,255,255,${0.35 + 0.35 * Math.sin(t / 700 + s[3])})`; cx.fillRect(s[0], s[1], s[2], s[2]); }
+  if ($('pMando').classList.contains('ver')) {
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, LW, LH);
+    const sx = dirJ();
+    g.save(); g.translate(base[0], 0); g.scale(sx, 1); g.translate(-base[0], 0);
+    // tirachinas
+    const T = IM.tirachinas, h = R * 2.3, w = T.width ? h * T.width / T.height : h * 0.4;
+    const izq = [base[0] - w * 0.36, base[1] - R * 0.08], der = [base[0] + w * 0.42, base[1] - R * 0.14];
+    if (T.complete && T.width) g.drawImage(T, base[0] - w * 0.47, base[1] - R * 0.5, w, h);
+    const tipo = est.fase === 'volando' ? null : est.tipo;
+    const pdx = arrastre ? arrastre.dx * sx : 0, pdy = arrastre ? arrastre.dy : Math.sin(t / 300) * 3;
+    const pos = [base[0] + pdx, base[1] + pdy];
+    g.lineCap = 'round';
+    if (tipo) {
+      g.strokeStyle = 'rgba(255,61,240,.95)'; g.lineWidth = 6; g.shadowColor = '#ff3df0'; g.shadowBlur = 14;
+      g.beginPath(); g.moveTo(...izq); g.lineTo(...pos); g.stroke();
+      const im = IM['tiro_' + tipo + '_0'], d = R * 0.62;
+      g.shadowBlur = 0;
+      if (im && im.complete && im.width) g.drawImage(im, pos[0] - d / 2, pos[1] - d * 0.53, d, d * im.height / im.width);
+      g.strokeStyle = 'rgba(255,61,240,.95)'; g.lineWidth = 7; g.shadowBlur = 16;
+      g.beginPath(); g.moveTo(...der); g.lineTo(...pos); g.stroke(); g.shadowBlur = 0;
+      // flechas de ayuda: hacia dónde tirar
+      if (!arrastre && est.jugando) {
+        g.globalAlpha = 0.35 + 0.25 * Math.sin(t / 250); g.fillStyle = '#ffffff';
+        for (let k = 0; k < 3; k++) { const x = base[0] - R * (0.55 + k * 0.18), y = base[1] + R * (0.32 + k * 0.1); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14, y - 8); g.lineTo(x + 14, y + 8); g.closePath(); g.fill(); }
+        g.globalAlpha = 1;
+      }
+      // fuerza
+      if (arrastre) { const k = Math.hypot(arrastre.dx, arrastre.dy) / R; g.strokeStyle = `hsl(${120 - k * 120},100%,60%)`; g.lineWidth = 8; g.beginPath(); g.arc(base[0], base[1], R + 14, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * k)); g.stroke(); }
+    } else {
+      g.strokeStyle = 'rgba(255,61,240,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(...izq); g.quadraticCurveTo(base[0], base[1] + 10, ...der); g.stroke();
+    }
+    g.restore();
+    // robot saliendo disparado
+    if (vuelo) {
+      vuelo.t += 1 / 60; vuelo.x += vuelo.vx / 60; vuelo.y += vuelo.vy / 60; vuelo.vy += 900 / 60;
+      const im = IM['tiro_' + vuelo.tipo + '_0'], d = R * 0.62 * Math.max(0.2, 1 - vuelo.t);
+      if (im && im.width) g.drawImage(im, vuelo.x - d / 2, vuelo.y - d / 2, d, d * im.height / im.width);
+      if (vuelo.t > 1) vuelo = null;
+    }
+  }
+  requestAnimationFrame(pintar);
+}
+requestAnimationFrame(pintar);
+document.addEventListener('visibilitychange', async () => { if (!document.hidden) { try { await navigator.wakeLock?.request('screen'); } catch (e) {} } });
+</script>
+</body>
+</html>

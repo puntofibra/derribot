@@ -22,7 +22,7 @@ let ses = ls.get('sesion', null);   // { token, email, nombre, admin }
 let alCambiar = () => {};
 let gIni = false;
 
-function api(accion, datos) {
+export function api(accion, datos) {
   if (!CFG.API) return Promise.resolve({ ok: false, error: 'El servidor de cuentas aún no está listo', red: true });
   return fetch(CFG.API, { method: 'POST', body: JSON.stringify(Object.assign({ accion }, datos || {})) })
     .then(r => r.json()).catch(() => ({ ok: false, error: 'Sin conexión. Inténtalo otra vez.', red: true }));

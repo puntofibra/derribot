@@ -69,6 +69,45 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .estrellas svg{width:22px;height:22px}
 #niveles{background:rgba(2,4,14,.88);align-items:flex-start}
 #difAle{background:rgba(2,4,14,.9)}
+#dueloCfg,#dueloFin{background:rgba(2,4,14,.9)}
+#dueloCfg .caja{padding-top:8px}
+#dueloCfg h2{margin:0}
+@media (max-height:800px){#dueloCfg .dSub{font-size:14px;margin:2px auto 6px}#dueloCfg .dModo{padding:8px 10px}#dueloCfg .dModo span{font-size:20px}#dueloCfg .btn{padding:14px 26px}}
+.dSub{color:#bfe9f3;font-size:16px;max-width:760px;margin:6px auto 12px}
+.dModos{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.dModo{width:min(330px,42vw);padding:14px 12px;border-radius:18px;background:rgba(4,16,30,.75);border:2px solid rgba(57,230,255,.35);color:#e9fbff;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;transition:.15s}
+.dModo span{font-size:26px}.dModo b{font-family:Orbitron;letter-spacing:.08em;font-size:15px}.dModo small{color:#9fdcea;font-size:13px}
+.dModo.on{border-color:#3cf08a;box-shadow:0 0 22px rgba(60,240,138,.4);background:rgba(10,40,30,.75)}
+.dQR{display:flex;gap:18px;justify-content:center;margin:4px 0 10px}
+.dQRj{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(4,16,30,.75);border:1px solid rgba(57,230,255,.3);border-radius:18px;padding:12px 16px}
+.dQRj b{font-family:Orbitron;letter-spacing:.1em}
+.dQRj .qr{background:#fff;padding:8px;border-radius:12px;min-width:150px;min-height:150px;display:grid;place-items:center;color:#000}
+.dQRj .cod{font-family:Orbitron;font-weight:900;font-size:24px;letter-spacing:8px;color:#e9fbff}
+.dQRj .est{font-size:14px;color:#9fdcea;min-height:18px}.dQRj .est.ok{color:#8dffbf;font-weight:700}
+.dMeta{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0 4px;font-family:Orbitron;font-size:13px;letter-spacing:.1em;color:#9fdcea}
+.dm{width:46px;height:40px;border-radius:12px;border:1px solid rgba(57,230,255,.4);background:rgba(4,16,30,.7);color:#e9fbff;font:900 16px Orbitron,sans-serif;cursor:pointer}
+.dm.on{background:linear-gradient(180deg,#8dffbf,#3cf08a);color:#03240f;border-color:transparent}
+.dCopa{font-size:70px;filter:drop-shadow(0 0 20px rgba(255,216,74,.6))}
+.dfMarcador{display:flex;gap:18px;align-items:center;justify-content:center;font-family:Orbitron;font-weight:900;font-size:20px;margin:6px 0}
+.dfMarcador b{font-size:46px;color:#fff}
+#dueloHud{position:fixed;inset:0;pointer-events:none;z-index:10;opacity:0;transition:opacity .4s}
+#dueloHud.ver{opacity:1}
+#dueloHud .dj{position:absolute;top:max(10px,env(safe-area-inset-top));left:16px;display:flex;flex-direction:column;font-family:Orbitron}
+#dueloHud .dj.der{left:auto;right:16px;align-items:flex-end}
+#dueloHud .dj b{font-size:14px;letter-spacing:.12em;text-shadow:0 2px 6px #000}
+#dueloHud .dj span{font-size:40px;font-weight:900;color:#fff;line-height:1;text-shadow:0 0 14px rgba(255,255,255,.4),0 3px 8px #000}
+#dueloHud .dj i{font-style:normal;font-size:12px;color:#9fdcea;letter-spacing:.06em}
+#dueloHud .dc{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;font-family:Orbitron;display:flex;flex-direction:column;align-items:center}
+#dueloHud .dc small{font-size:11px;letter-spacing:.2em;color:#9fdcea}
+#dueloHud .dc span{font-size:18px;font-weight:900;color:#fff;letter-spacing:.06em;text-shadow:0 2px 8px #000}
+#dueloHud .dc span.ultimo{color:#ffd84a;animation:latido .6s ease-in-out infinite}
+@keyframes latido{50%{transform:scale(1.12)}}
+#dueloHud .dbot{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+#dueloHud .dbot .ico{width:44px;height:44px}
+#dueloBanner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:22;pointer-events:none;opacity:0;transition:.35s cubic-bezier(.2,1.6,.4,1);text-align:center;font-family:Orbitron;font-weight:900;background:rgba(4,16,30,.88);border:2px solid #ffd84a;border-radius:22px;padding:18px 30px;box-shadow:0 0 40px rgba(255,216,74,.4);max-width:90vw}
+#dueloBanner.ver{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#dueloBanner big{display:block;font-size:30px;letter-spacing:.06em}#dueloBanner small{display:block;font-size:14px;color:#bfe9f3;margin-top:6px;letter-spacing:.08em;font-family:Rajdhani,sans-serif;font-weight:700}
+@media (max-height:560px){.dModo{padding:8px}.dModo span{font-size:18px}.dQRj .qr{width:120px;height:120px}.dSub{font-size:13px;margin:2px auto 6px}#dueloHud .dj span{font-size:28px}}
 .difs{display:grid;grid-template-columns:repeat(2,minmax(150px,240px));gap:12px;justify-content:center}
 .dif{padding:16px 12px;border-radius:16px;background:rgba(4,16,30,.75);border:2px solid;cursor:pointer;font-family:Orbitron;font-weight:900;font-size:20px;letter-spacing:.1em;transition:.15s}
 .dif small{display:block;font-family:Rajdhani,sans-serif;font-weight:600;font-size:14px;letter-spacing:0;color:#bfe9f3;margin-top:4px}
@@ -230,6 +269,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="fila">
       <button class="btn sec" id="bNiveles">▦ NIVELES</button>
       <button class="btn sec rosa2" id="bAleatorio">🎲 ALEATORIO</button>
+      <button class="btn sec" id="bDuelo">👥 2 JUGADORES</button>
     </div>
     <div class="fila">
       <button class="btn sec" id="bAyuda">CÓMO SE JUEGA</button>
@@ -253,6 +293,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <button class="modo" data-m="dedo">👆 PANTALLA TÁCTIL</button>
       <button class="modo" data-m="raton">🖱️ RATÓN</button>
       <button class="modo" data-m="mando">🎮 MANDO</button>
+      <button class="modo" data-m="duelo">👥 2 JUGADORES</button>
     </div>
     <div class="modoInfo" data-m="holo">
       <div class="modoIntro">Juega <b>sin tocar nada</b>: la cámara ve tus manos y controlas el tirachinas en el aire, como un holograma. Actívalo con <b>🖐️ HOLOGRAMA</b> en el menú o con el botón de la cámara durante la partida (la imagen de la cámara no se ve nunca). En este modo el tirachinas solo se mueve con las manos (el dedo y el ratón no lo mueven, aunque sí puedes tocar para el poder) y, como apuntar en el aire es más difícil, ves la trayectoria completa.</div>
@@ -290,6 +331,16 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
         <div class="gesto"><div class="e">💥</div><b>PODER</b><span>Mientras vuela, pulsa A otra vez.</span></div>
         <div class="gesto"><div class="e">Ⓨ</div><b>REINICIAR</b><span>Y repite el nivel y Start vuelve al menú.</span></div>
       </div>
+    </div>
+    <div class="modoInfo" data-m="duelo">
+      <div class="modoIntro">Un tirachinas a cada lado y los malos en medio, colocados en espejo para que los dos tengáis la misma dificultad. Los robots son infinitos y salen los mismos para los dos. Cada uno tira cuando quiere, sin turnos. <b>Gana la ronda quien mate al último malo</b> (también vale si cae por tu derrumbe o tu explosión) y los dos pasáis a una pantalla nueva. Gana la partida quien llegue antes a las victorias elegidas (3, 5, 10 o sin límite). El último malo se marca con un círculo dorado.</div>
+      <div class="gestos">
+        <div class="gesto"><div class="e">📱</div><b>MISMO MÓVIL O PC</b><span>Jugador 1 en la mitad izquierda y jugador 2 en la derecha. Arrastra y suelta en tu mitad; se puede tirar a la vez.</span></div>
+        <div class="gesto"><div class="e">🎮</div><b>DOS MANDOS</b><span>El primer mando es el jugador 1 y el segundo, el 2. Mismos botones que en el modo mando.</span></div>
+        <div class="gesto"><div class="e">📺</div><b>TELE + MÓVILES</b><span>Abre el juego en la tele, elige «En la tele con móviles» y cada uno escanea su QR.</span></div>
+        <div class="gesto"><div class="e">👆</div><b>MANDO DEL MÓVIL</b><span>Arrastra el robot hacia atrás y suelta para lanzar. Mientras vuela, toca la pantalla para su magia.</span></div>
+      </div>
+      <div class="consejo">💡 El modo holograma no se usa con 2 jugadores: la cámara no sabría de quién es cada mano.</div>
     </div>
     <div class="tirosInfo" id="tirosInfo"></div>
     <div class="consejo" style="margin-top:8px;color:#9fdcea">🔁 En cualquier modo puedes invertir la pantalla con <b>ESPEJO</b> en el menú.</div>
@@ -330,19 +381,55 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
     <div class="fila"><button class="btn sec" id="bDifVolver">VOLVER</button></div>
   </div>
 </div>
+<div id="dueloCfg" class="pantalla">
+  <div class="caja">
+    <h2>👥 2 JUGADORES</h2>
+    <div class="dSub">Un tirachinas a cada lado y los malos en medio, con la misma dificultad para los dos. Robots infinitos (los mismos para ambos) y cada uno tira cuando quiere. <b>Gana la ronda quien mate al último malo</b> y se pasa a una pantalla nueva.</div>
+    <div class="dModos">
+      <button class="dModo on" data-m="local"><span>📱🖱️🎮</span><b>EN ESTE DISPOSITIVO</b><small>Cada uno en su mitad de la pantalla (dedo o ratón), o con un mando cada uno</small></button>
+      <button class="dModo" data-m="tele"><span>📺📱📱</span><b>EN LA TELE CON MÓVILES</b><small>Cada jugador escanea su QR y su móvil se convierte en su mando</small></button>
+    </div>
+    <div id="dQR" class="dQR" style="display:none">
+      <div class="dQRj" data-j="0"><b style="color:#3cf08a">JUGADOR 1</b><div class="qr" id="qr0"></div><div class="cod" id="cod0">····</div><div class="est" id="est0">Preparando…</div></div>
+      <div class="dQRj" data-j="1"><b style="color:#ffb347">JUGADOR 2</b><div class="qr" id="qr1"></div><div class="cod" id="cod1">····</div><div class="est" id="est1">Preparando…</div></div>
+    </div>
+    <div class="dMeta"><span>PARTIDA A</span>
+      <button class="dm" data-v="3">3</button><button class="dm on" data-v="5">5</button><button class="dm" data-v="10">10</button><button class="dm" data-v="0">∞</button>
+      <span>VICTORIAS</span></div>
+    <div class="fila"><button class="btn" id="bDueloJugar">¡A JUGAR!</button></div>
+    <div class="fila"><button class="btn sec" id="bDueloVolver">VOLVER</button></div>
+  </div>
+</div>
+<div id="dueloFin" class="pantalla">
+  <div class="caja">
+    <div class="dCopa">🏆</div>
+    <h2 id="dfTitulo">¡GANA JUGADOR 1!</h2>
+    <div class="dfMarcador"><span id="dfN1" style="color:#3cf08a">JUGADOR 1</span><b id="dfP">3 — 1</b><span id="dfN2" style="color:#ffb347">JUGADOR 2</span></div>
+    <div class="dSub" id="dfNota"></div>
+    <div class="fila"><button class="btn" id="bRevancha">REVANCHA</button><button class="btn sec" id="bDueloMenu">MENÚ</button></div>
+  </div>
+</div>
+<div id="dueloHud">
+  <div class="dj"><b id="dN0" style="color:#3cf08a">JUGADOR 1</b><span id="dP0">0</span><i id="dC0"></i></div>
+  <div class="dc"><small id="dRonda">RONDA 1</small><span id="dMalos">QUEDAN 0 MALOS</span><small id="dMeta">A 5 VICTORIAS</small></div>
+  <div class="dj der"><b id="dN1" style="color:#ffb347">JUGADOR 2</b><span id="dP1">0</span><i id="dC1"></i></div>
+  <div class="dbot"><button class="ico" id="bDSonido" title="Sonido"><img id="icoDSonido" src="img/ico_sonido.webp?v=1" alt=""></button><button class="ico" id="bDMenu" title="Terminar"><img src="img/ico_menu.webp?v=1" alt=""></button></div>
+</div>
+<div id="dueloBanner"></div>
 <div id="cargando" class="pantalla ver"><div class="caja"><div class="anillo"></div><div id="cargaTxt">Cargando gráficos…</div></div></div>
 <div id="girar" class="pantalla"><div class="tel">📱</div><div>Gira el móvil para jugar en horizontal</div></div>
 <div id="aviso"></div>
 <div id="estadoManos"></div>
 <canvas id="capaManos"></canvas>
 
+<script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=39';
-import { Fisica } from './fisica.js?v=39';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=39';
-import * as cuenta from './cuenta.js?v=39';
-const VERSION = '39';
+import { Manos } from './manos.js?v=40';
+import { Fisica } from './fisica.js?v=40';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=40';
+import * as cuenta from './cuenta.js?v=40';
+const VERSION = '40';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -589,6 +676,7 @@ function eventoFisica(e) {
     sumar(u.pts, e.x, e.y, col);
   } else if (e.tipo === 'malo') {
     const u = e.ud;
+    if (estado === 'duelo' && u.toque && u.toque.j != null) { D.ultimo = u.toque.j; particulas.push({ k: 'texto', x: e.x, y: e.y + 1.4, vy: 1, vida: 1.1, max: 1.1, texto: D.J[u.toque.j].nombre, color: COLOR_J[u.toque.j] }); }
     sonido.malo(u.jefe);
     chispas(e.x, e.y, u.jefe ? 60 : 34, '#ff3df0', 12);
     chispas(e.x, e.y, 16, '#ffffff', 8);
@@ -879,6 +967,7 @@ function volverMando() {
   if (b) b.click();
 }
 function leerMando(dt) {
+  if (estado === 'duelo') { leerMandosDuelo(dt); return; }
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
   if (!pads.length) { if (mando.conectado) { mando.conectado = false; quitarFoco(); } return; }
   const g = pads[0];
@@ -935,6 +1024,288 @@ function leerMando(dt) {
   }
   mando.prev = st;
 }
+
+/* ================= MODO 2 JUGADORES ================= */
+const COLOR_J = ['#3cf08a', '#ffb347'];
+const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+const nuevoJug = i => ({ i, fase: 'listo', idx: 0, tipo: null, actual: null, t: 0, tiron: { x: 0, y: 0 }, ptr: null, ini: null,
+  m: { ang: 35, pot: 0.75, armado: true, ult: -1, prev: {} }, remoto: null, nombre: 'JUGADOR ' + (i + 1) });
+const D = { modo: 'local', meta: 5, semilla: 1, ronda: 0, pts: [0, 0], J: [nuevoJug(0), nuevoJug(1)], estadoRonda: 'jugando', ultimo: null, tAviso: 0 };
+const hondaX = j => j ? 2 * CENTRO_DUELO - HONDA.x : HONDA.x;
+
+function empezarDuelo() {
+  if (manos.camara) { manos.detener(); pintarManos(); }      // aquí no hay holograma: no se sabría de quién es cada mano
+  pantallaCompleta(); sonido.iniciar(); sonido.click();
+  D.semilla = Math.floor(Math.random() * 1e9); D.ronda = 0; D.pts = [0, 0];
+  for (const J of D.J) { J.nombre = J.remoto?.nombre || 'JUGADOR ' + (J.i + 1); }
+  $('dN0').textContent = D.J[0].nombre; $('dN1').textContent = D.J[1].nombre;
+  $('dMeta').textContent = D.meta ? `A ${D.meta} VICTORIAS` : 'SIN LÍMITE';
+  nuevaRonda();
+  setTimeout(() => bannerDuelo('¡A DERRIBAR!', 'Gana la ronda quien mate al último malo', '#ffd84a', 2600), 300);
+}
+function nuevaRonda() {
+  D.ronda++;
+  const N = generarDuelo(D.ronda, D.semilla);
+  escena = escenaDe((D.ronda - 1) * 10);
+  fis = new Fisica(pl, N, eventoFisica); fis.duelo = true;
+  particulas = []; rastroPrevio = []; sacudida = 0;
+  for (const J of D.J) Object.assign(J, { fase: 'listo', idx: 0, actual: null, t: 0, tiron: { x: 0, y: 0 }, ptr: null, tipo: tiroDuelo(D.semilla, D.ronda, 0) });
+  D.estadoRonda = 'jugando'; D.ultimo = null;
+  estado = 'duelo'; tipoActual = null;
+  mostrar(null); $('hud').classList.remove('ver'); $('dueloHud').classList.add('ver');
+  $('dRonda').textContent = 'RONDA ' + D.ronda; pintarMarcador();
+  enviarEstadoMandos();
+}
+function pintarMarcador() {
+  $('dP0').textContent = D.pts[0]; $('dP1').textContent = D.pts[1];
+  for (const j of [0, 1]) { const R = D.J[j].remoto; $('dC' + j).textContent = R?.conectado ? '📱 móvil' : ''; }
+  const n = fis ? fis.malosVivos() : 0, el = $('dMalos');
+  el.textContent = n === 1 ? '¡ÚLTIMO MALO!' : `QUEDAN ${n} MALOS`;
+  el.classList.toggle('ultimo', n === 1);
+}
+function bannerDuelo(txt, sub, color, ms = 2400) {
+  const b = $('dueloBanner');
+  b.innerHTML = `<big style="color:${color}">${txt}</big>${sub ? `<small>${sub}</small>` : ''}`;
+  b.style.borderColor = color; b.classList.add('ver');
+  clearTimeout(bannerDuelo.t); bannerDuelo.t = setTimeout(() => b.classList.remove('ver'), ms);
+}
+
+function dispararJ(J) {
+  const t = J.tiron, L = Math.hypot(t.x, t.y);
+  J.ptr = null;
+  if (L < 0.45) { J.fase = 'listo'; enviarEstadoMandos(); return; }
+  const f = VMAX / MAX_TIRON, hx = hondaX(J.i);
+  J.actual = fis.lanzar(J.tipo, hx + t.x, HONDA.y + t.y, -t.x * f, -t.y * f);
+  J.actual.getUserData().jug = J.i;
+  sonido.lanzar(L / MAX_TIRON);
+  J.fase = 'volando'; J.t = 0; J.idx++;
+  enviarEstadoMandos();
+}
+function poderJ(J) {
+  if (J.fase === 'volando' && J.actual && fis.poder(J.actual)) enviarEstadoMandos();
+}
+// tirón con límite y sin meterse en el suelo
+function ponerTiron(J, dx, dy) {
+  const L = Math.hypot(dx, dy);
+  if (L > MAX_TIRON) { dx *= MAX_TIRON / L; dy *= MAX_TIRON / L; }
+  if (HONDA.y + dy < 0.5) dy = 0.5 - HONDA.y;
+  const nivelT = Math.floor(Math.hypot(dx, dy) / MAX_TIRON * 8);
+  if (nivelT > (J.m.ult ?? -1)) sonido.tension(nivelT / 8);
+  J.m.ult = nivelT;
+  J.tiron = { x: dx, y: dy };
+}
+
+function actualizarDuelo(dt) {
+  fis.paso(dt);
+  for (const J of D.J) {
+    if (J.fase !== 'volando') continue;
+    J.t += dt;
+    const a = J.actual, u = a && a.getUserData();
+    // recarga: cuando su robot ya ha chocado (o tras 3 s); los dos tiran por libre
+    if (!a || a.__muerto || (u.chocado && fis.t - u.tChoque > 0.5) || J.t > 3.2) {
+      J.fase = 'listo'; J.actual = null; J.tipo = tiroDuelo(D.semilla, D.ronda, J.idx); J.m.ult = -1;
+      sonido.cargar(); enviarEstadoMandos();
+    }
+  }
+  // retirar robots parados (que no se acumulen)
+  for (const b of fis.tiros) {
+    if (b.__muerto) continue;
+    const u = b.getUserData(), v = b.getLinearVelocity();
+    if ((u.chocado && fis.t - u.tChoque > 3 && Math.hypot(v.x, v.y) < 1) || fis.t - u.t0 > 12) {
+      if (D.J.some(J => J.actual === b)) continue;
+      const p = b.getPosition(); chispas(p.x, p.y, 10, TIROS[u.tipo].color, 3); fis.borrar.add(b);
+    }
+  }
+  pintarMarcador();
+  if (D.estadoRonda === 'jugando' && fis.malosVivos() === 0) finRonda();
+}
+function finRonda() {
+  D.estadoRonda = 'fin';
+  const g = D.ultimo;
+  if (g != null) D.pts[g]++;
+  pintarMarcador();
+  const meta = D.meta && g != null && D.pts[g] >= D.meta;
+  if (g != null) { sonido.ganar(); bannerDuelo(`¡${D.J[g].nombre} SE LLEVA LA RONDA!`, meta ? '¡Y gana la partida!' : `${D.pts[0]} — ${D.pts[1]} · siguiente pantalla…`, COLOR_J[g], 2600); }
+  else bannerDuelo('RONDA SIN DUEÑO', 'El último malo cayó solo. Nadie suma.', '#9fdcea', 2400);
+  for (const J of D.J) mandar(J, { t: 'ronda', gana: g, pts: D.pts });
+  setTimeout(() => { if (estado !== 'duelo') return; if (meta) finDuelo(); else nuevaRonda(); }, 2900);
+}
+function finDuelo() {
+  estado = 'menu';
+  $('dueloHud').classList.remove('ver');
+  const [a, b] = D.pts, g = a === b ? null : a > b ? 0 : 1;
+  $('dfTitulo').textContent = g == null ? '¡EMPATE!' : `¡GANA ${D.J[g].nombre}!`;
+  $('dfTitulo').style.color = g == null ? '#fff' : COLOR_J[g];
+  $('dfN1').textContent = D.J[0].nombre; $('dfN2').textContent = D.J[1].nombre;
+  $('dfP').textContent = `${a} — ${b}`;
+  $('dfNota').textContent = `${D.ronda} ronda${D.ronda === 1 ? '' : 's'} jugada${D.ronda === 1 ? '' : 's'}`;
+  for (const J of D.J) mandar(J, { t: 'fin', gana: g, pts: D.pts });
+  mostrar('dueloFin'); if (g != null) sonido.ganar();
+}
+function salirDuelo() {
+  estado = 'menu'; fase = 'listo'; tipoActual = null;
+  $('dueloHud').classList.remove('ver'); $('dueloBanner').classList.remove('ver');
+  cerrarSalas(); fis = null; particulas = []; refrescarMenu(); mostrar('menu');
+}
+
+/* --- dedo o ratón: cada jugador en su mitad de la pantalla (vale multitáctil: los dos a la vez) --- */
+addEventListener('pointerdown', ev => {
+  if (estado !== 'duelo' || (ev.target.closest && ev.target.closest('button, a, input, .pantalla, .cvent'))) return;
+  const J = D.J[ev.clientX < W / 2 ? 0 : 1];
+  if (J.fase === 'listo' && D.estadoRonda === 'jugando') { J.fase = 'apuntando'; J.ptr = ev.pointerId; J.ini = [ev.clientX, ev.clientY]; J.tiron = { x: 0, y: 0 }; J.m.ult = -1; }
+  else if (J.fase === 'volando') poderJ(J);
+});
+addEventListener('pointermove', ev => {
+  if (estado !== 'duelo') return;
+  for (const J of D.J) if (J.ptr === ev.pointerId && J.fase === 'apuntando') ponerTiron(J, (ev.clientX - J.ini[0]) / S, -(ev.clientY - J.ini[1]) / S);
+});
+const soltarPtr = ev => { if (estado !== 'duelo') return; for (const J of D.J) if (J.ptr === ev.pointerId && J.fase === 'apuntando') dispararJ(J); };
+addEventListener('pointerup', soltarPtr); addEventListener('pointercancel', soltarPtr);
+
+/* --- mandos: el primero es del jugador 1 y el segundo del jugador 2 --- */
+function leerMandosDuelo(dt) {
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  pads.slice(0, 2).forEach((g, k) => {
+    const J = D.J[k], M = J.m;
+    const B = i => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > 0.5));
+    const ax = Math.abs(g.axes[0] || 0) > 0.25 ? g.axes[0] : 0, ay = Math.abs(g.axes[1] || 0) > 0.25 ? g.axes[1] : 0;
+    const st = { A: B(0), B: B(1), X: B(2), RT: B(7), up: B(12) || ay < -0.55, down: B(13) || ay > 0.55, left: B(14) || ax < -0.55, right: B(15) || ax > 0.55 };
+    const pulsa = c => st[c] && !M.prev[c];
+    if (D.estadoRonda === 'jugando') {
+      if (J.fase === 'listo' && (pulsa('A') || pulsa('RT') || st.up || st.down || st.left || st.right || ax || ay)) { J.fase = 'apuntando'; M.armado = !(st.A || st.RT); }
+      else if (J.fase === 'apuntando' && J.ptr == null) {
+        if (pulsa('B')) { J.fase = 'listo'; J.tiron = { x: 0, y: 0 }; }
+        else {
+          // ↑↓ ángulo · hacia donde dispara = más fuerza
+          const vAng = st.up ? 1 : st.down ? -1 : -ay, vPot = (st.right ? 1 : st.left ? -1 : ax) * (k ? -1 : 1);
+          M.ang = Math.max(0, Math.min(80, M.ang + vAng * 55 * dt)); M.pot = Math.max(0.2, Math.min(1, M.pot + vPot * 0.6 * dt));
+          const a = M.ang * Math.PI / 180, L = M.pot * MAX_TIRON;
+          ponerTiron(J, (k ? 1 : -1) * Math.cos(a) * L, -Math.sin(a) * L);
+          if (!st.A && !st.RT) M.armado = true;
+          if (M.armado && (pulsa('A') || pulsa('RT'))) dispararJ(J);
+        }
+      } else if (J.fase === 'volando' && (pulsa('A') || pulsa('X') || pulsa('RT'))) poderJ(J);
+    }
+    M.prev = st;
+  });
+}
+
+/* --- móviles como mando (tele): conexión directa WebRTC; Apps Script solo guarda la invitación del QR --- */
+function drawQR(el, text, size) {
+  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); const cell = Math.max(2, Math.ceil(size / q.getModuleCount()));
+    el.innerHTML = `<img src="${q.createDataURL(cell, 0)}" width="${size}" height="${size}" style="image-rendering:pixelated;display:block" alt="QR">`; }
+  catch (e) { el.textContent = text; }
+}
+const esperaIce = pc => new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 3500);
+  pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); });
+function mandar(J, o) { const R = J.remoto; try { if (R && R.dc && R.dc.readyState === 'open') R.dc.send(JSON.stringify(o)); } catch (e) {} }
+function enviarEstadoMandos() {
+  for (const J of D.J) {
+    if (!J.remoto?.conectado) continue;
+    const pod = J.fase === 'volando' && J.actual && !J.actual.getUserData().poderUsado;
+    mandar(J, { t: 'st', j: J.i, fase: J.fase, tipo: J.fase === 'volando' ? J.actual?.getUserData().tipo : J.tipo, poder: !!pod,
+      pts: D.pts, meta: D.meta, ronda: D.ronda, malos: fis ? fis.malosVivos() : 0, jugando: estado === 'duelo' });
+  }
+}
+setInterval(() => { if (estado === 'duelo') enviarEstadoMandos(); }, 700);
+async function crearSala(j) {
+  const J = D.J[j], est = $('est' + j);
+  cerrarSala(j);
+  const R = J.remoto = { pc: null, dc: null, code: '', conectado: false, poll: 0, nombre: '' };
+  try {
+    est.className = 'est'; est.textContent = 'Preparando…';
+    R.pc = new RTCPeerConnection(ICE);
+    R.dc = R.pc.createDataChannel('derribot', { ordered: true });
+    R.dc.onopen = () => { R.conectado = true; est.className = 'est ok'; est.textContent = '✅ Conectado' + (R.nombre ? ': ' + R.nombre : ''); sonido.estrella(2); pintarMarcador(); enviarEstadoMandos(); };
+    R.dc.onclose = () => { if (J.remoto !== R) return; R.conectado = false; est.className = 'est'; est.textContent = 'Se ha desconectado'; if (estado === 'duelo') aviso(`El móvil de ${J.nombre} se ha desconectado`); pintarMarcador(); };
+    R.dc.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } mensajeMando(J, m); };
+    await R.pc.setLocalDescription(await R.pc.createOffer()); await esperaIce(R.pc);
+    const r = await cuenta.api('salaCrear', { sdp: R.pc.localDescription.sdp, j });
+    if (!r.ok) throw new Error(r.error);
+    R.code = r.code;
+    const url = new URL('mando.html?sala=' + r.code, location.href).href;
+    drawQR($('qr' + j), url, innerHeight < 560 ? 110 : innerHeight < 800 ? 140 : 180);
+    $('cod' + j).textContent = r.code; est.textContent = 'Escanea con tu móvil';
+    let ocupado = false;
+    R.poll = setInterval(async () => {
+      if (ocupado || J.remoto !== R || !R.pc || R.pc.remoteDescription) return; ocupado = true;
+      const s = await cuenta.api('salaVer', { code: R.code, rol: 'host' }); ocupado = false;
+      if (!s.ok) { if (/caducado|no existe/.test(s.error || '')) { clearInterval(R.poll); est.textContent = '⌛ Caducado: vuelve a abrir esta pantalla'; } return; }
+      if (s.a) { clearInterval(R.poll); R.nombre = (s.n || '').toUpperCase(); est.textContent = 'Conectando…'; try { await R.pc.setRemoteDescription({ type: 'answer', sdp: s.a }); } catch (e) { est.textContent = 'No se pudo conectar'; } }
+    }, 1300);
+  } catch (e) { est.textContent = 'Error: ' + (e.message || e); }
+}
+function cerrarSala(j) {
+  const R = D.J[j].remoto; if (!R) return;
+  clearInterval(R.poll); try { R.dc && R.dc.close(); } catch (e) {} try { R.pc && R.pc.close(); } catch (e) {}
+  D.J[j].remoto = null;
+}
+function cerrarSalas() { cerrarSala(0); cerrarSala(1); }
+function mensajeMando(J, m) {
+  if (m.t === 'hola') { if (m.n) { J.remoto.nombre = String(m.n).toUpperCase().slice(0, 14); $('est' + J.i).textContent = '✅ Conectado: ' + J.remoto.nombre; if (estado === 'duelo') { J.nombre = J.remoto.nombre; $('dN' + J.i).textContent = J.nombre; } } enviarEstadoMandos(); return; }
+  if (estado !== 'duelo' || D.estadoRonda !== 'jugando') return;
+  if (m.t === 'ap') {           // tirón: x,y entre -1 y 1 (derecha y abajo positivos en la pantalla del móvil)
+    if (J.fase === 'listo') { J.fase = 'apuntando'; J.m.ult = -1; }
+    if (J.fase === 'apuntando') ponerTiron(J, (+m.x || 0) * MAX_TIRON, -(+m.y || 0) * MAX_TIRON);
+  } else if (m.t === 'su') { if (J.fase === 'apuntando') dispararJ(J); }
+  else if (m.t === 'ca') { if (J.fase === 'apuntando') { J.fase = 'listo'; J.tiron = { x: 0, y: 0 }; } }
+  else if (m.t === 'pw') poderJ(J);
+}
+
+/* --- dibujo --- */
+function dibujarDuelo() {
+  ctx.save();
+  if (sacudida > 0.3) { ctx.translate(azar(-1, 1) * sacudida, azar(-1, 1) * sacudida); sacudida *= 0.88; } else sacudida = 0;
+  dibujarPiezas();
+  // el último malo, marcado
+  if (fis && fis.malosVivos() === 1) fis.cuerpos((b, u) => {
+    if (u?.k !== 'malo' || b.__muerto) return;
+    const p = b.getPosition(), r = (u.r + 0.35 + Math.sin(tiempo * 8) * 0.12) * S;
+    ctx.save(); ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 4; ctx.shadowColor = '#ffd84a'; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), r, 0, 7); ctx.stroke(); ctx.restore();
+  });
+  dibujarTirosVolando();
+  for (const j of [0, 1]) dibujarHondaJ(D.J[j]);
+  dibujarParticulas();
+  ctx.restore();
+}
+function dibujarHondaJ(J) {
+  const j = J.i, apunta = J.fase === 'apuntando';
+  // el jugador 2 se dibuja como el 1 pero reflejado respecto al centro
+  const tx = apunta ? (j ? -J.tiron.x : J.tiron.x) : 0, ty = apunta ? J.tiron.y : Math.sin(tiempo * 3 + j) * 0.05;
+  ctx.save();
+  if (j) { ctx.translate(2 * X(CENTRO_DUELO), 0); ctx.scale(-1, 1); }
+  const pos = J.tipo && J.fase !== 'volando' ? [X(HONDA.x + tx), Y(HONDA.y + ty)] : null;
+  const delante = dibujarHonda(apunta ? pos : null);
+  if (pos) { if (apunta) dibujarTrayectoria({ x: tx, y: J.tiron.y }); dibujarRobot(pos[0], pos[1], J.tipo, 0, 1, [1, 0]); }
+  delante();
+  // los dos siguientes
+  let qx = TIRA.x - 1.1;
+  const desde = J.fase === 'volando' ? J.idx : J.idx + 1;
+  for (let k = 0; k < 2; k++) { const t = tiroDuelo(D.semilla, D.ronda, desde + k), r = TIROS[t].radio; dibujarRobot(X(qx), Y(r * 0.8), t, 0, 0.75); qx -= r * 2 + 0.15; }
+  ctx.restore();
+  // nombre encima de su tirachinas
+  ctx.save(); ctx.font = '900 14px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = COLOR_J[j]; ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+  ctx.fillText(J.nombre + (J.remoto?.conectado ? ' 📱' : ''), X(hondaX(j)), Y(5.4)); ctx.restore();
+}
+
+/* --- pantalla de configuración --- */
+document.querySelectorAll('.dModo').forEach(b => b.onclick = () => {
+  sonido.click(); D.modo = b.dataset.m;
+  document.querySelectorAll('.dModo').forEach(x => x.classList.toggle('on', x === b));
+  $('dQR').style.display = D.modo === 'tele' ? 'flex' : 'none';
+  if (D.modo === 'tele') { if (!('RTCPeerConnection' in window)) { aviso('Este navegador no permite conectar móviles'); return; } for (const j of [0, 1]) if (!D.J[j].remoto?.conectado) crearSala(j); }
+  else cerrarSalas();
+});
+document.querySelectorAll('.dm').forEach(b => b.onclick = () => { sonido.click(); D.meta = +b.dataset.v; guardar('dueloMeta', D.meta); document.querySelectorAll('.dm').forEach(x => x.classList.toggle('on', x === b)); });
+{ const mg = cargar('dueloMeta', 5); D.meta = mg; document.querySelectorAll('.dm').forEach(x => x.classList.toggle('on', +x.dataset.v === mg)); }
+$('bDuelo').onclick = () => { sonido.iniciar(); sonido.click(); mostrar('dueloCfg'); };
+$('bDueloVolver').onclick = () => { sonido.click(); cerrarSalas(); mostrar('menu'); };
+$('bDueloJugar').onclick = () => empezarDuelo();
+$('bRevancha').onclick = () => empezarDuelo();
+$('bDueloMenu').onclick = () => { sonido.click(); salirDuelo(); };
+$('bDMenu').onclick = () => { sonido.click(); finDuelo(); };
+$('bDSonido').onclick = () => { $('bSonido').click(); $('icoDSonido').src = $('icoSonido').src; };
 
 /* ================= DIBUJO ================= */
 const estrellasFondo = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random() * 0.8, r: Math.random() * 1.4 + 0.2, f: Math.random() * 6 }));
@@ -1253,31 +1624,8 @@ function dibujarJuego() {
   ctx.fillStyle = 'rgba(255,255,255,.25)';
   for (let i = 0; i < rastroPrevio.length; i += 4) { const [x, y] = rastroPrevio[i]; ctx.beginPath(); ctx.arc(X(x), Y(y), 2, 0, 7); ctx.fill(); }
 
-  if (fis) fis.cuerpos((b, u) => {
-    if (!u || b.__muerto) return;
-    if (u.k === 'bloque') dibujarBloque(b, u);
-    else if (u.k === 'malo') dibujarMalo(b, u);
-    else if (u.k === 'nucleo') dibujarNucleo(b, u);
-    else if (u.k === 'base' && IMG.base_bloque) dibujarBase(b, u);
-    else if (u.k === 'base') { const p = b.getPosition(); ctx.save(); ctx.fillStyle = 'rgba(40,80,140,.5)'; ctx.strokeStyle = '#39e6ff'; ctx.lineWidth = 2; ctx.shadowColor = '#39e6ff'; ctx.shadowBlur = 10; rrect(ctx, X(p.x - u.w / 2), Y(p.y + u.h / 2), u.w * S, u.h * S, 4); ctx.fill(); ctx.stroke(); ctx.restore(); }
-  });
-
-  // tiros en vuelo + estela
-  if (fis) for (const b of fis.tiros) {
-    if (b.__muerto) continue;
-    const u = b.getUserData(), p = b.getPosition(), col = TIROS[u.tipo].color;
-    const R = u.rastro;
-    ctx.save(); ctx.lineCap = 'round';
-    for (let i = Math.max(1, R.length - 24); i < R.length; i++) {
-      const k = (i - (R.length - 24)) / 24;
-      ctx.strokeStyle = hexA(col, k * 0.6); ctx.lineWidth = u.r * S * 1.6 * k;
-      ctx.beginPath(); ctx.moveTo(X(R[i - 1][0]), Y(R[i - 1][1])); ctx.lineTo(X(R[i][0]), Y(R[i][1])); ctx.stroke();
-    }
-    ctx.restore();
-    const v = b.getLinearVelocity();
-    const pose = u.chocado ? 2 : 1;
-    dibujarRobot(X(p.x), Y(p.y), u.tipo, u.chocado ? -b.getAngle() : 0, 1, [Math.sign(v.x), -Math.sign(v.y)], pose);
-  }
+  dibujarPiezas();
+  dibujarTirosVolando();
 
   // honda + proyectil cargado
   let pos = null;
@@ -1296,7 +1644,43 @@ function dibujarJuego() {
   let qx = TIRA.x - 1.1;
   for (const t of cola) { const r = TIROS[t].radio; dibujarRobot(X(qx), Y(r * 0.8), t, 0, 0.8); qx -= r * 2 + 0.15; }
 
-  // partículas
+  dibujarParticulas();
+  ctx.restore();
+}
+
+function dibujarPiezas() {
+  if (fis) fis.cuerpos((b, u) => {
+    if (!u || b.__muerto) return;
+    if (u.k === 'bloque') dibujarBloque(b, u);
+    else if (u.k === 'malo') dibujarMalo(b, u);
+    else if (u.k === 'nucleo') dibujarNucleo(b, u);
+    else if (u.k === 'base' && IMG.base_bloque) dibujarBase(b, u);
+    else if (u.k === 'base') { const p = b.getPosition(); ctx.save(); ctx.fillStyle = 'rgba(40,80,140,.5)'; ctx.strokeStyle = '#39e6ff'; ctx.lineWidth = 2; ctx.shadowColor = '#39e6ff'; ctx.shadowBlur = 10; rrect(ctx, X(p.x - u.w / 2), Y(p.y + u.h / 2), u.w * S, u.h * S, 4); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  });
+
+}
+
+function dibujarTirosVolando() {
+  // tiros en vuelo + estela
+  if (fis) for (const b of fis.tiros) {
+    if (b.__muerto) continue;
+    const u = b.getUserData(), p = b.getPosition(), col = TIROS[u.tipo].color;
+    const R = u.rastro;
+    ctx.save(); ctx.lineCap = 'round';
+    for (let i = Math.max(1, R.length - 24); i < R.length; i++) {
+      const k = (i - (R.length - 24)) / 24;
+      ctx.strokeStyle = hexA(col, k * 0.6); ctx.lineWidth = u.r * S * 1.6 * k;
+      ctx.beginPath(); ctx.moveTo(X(R[i - 1][0]), Y(R[i - 1][1])); ctx.lineTo(X(R[i][0]), Y(R[i][1])); ctx.stroke();
+    }
+    ctx.restore();
+    const v = b.getLinearVelocity();
+    const pose = u.chocado ? 2 : 1;
+    dibujarRobot(X(p.x), Y(p.y), u.tipo, u.chocado ? -b.getAngle() : 0, 1, [Math.sign(v.x), -Math.sign(v.y)], pose);
+  }
+
+}
+
+function dibujarParticulas() {
   for (const q of particulas) {
     const k = q.vida / q.max;
     if (q.k === 'chispa') { ctx.fillStyle = hexA(q.color, k); ctx.fillRect(X(q.x) - q.tam / 2, Y(q.y) - q.tam / 2, q.tam, q.tam); }
@@ -1307,18 +1691,17 @@ function dibujarJuego() {
     else if (q.k === 'explo') { const f = Math.min(5, Math.floor((1 - k) * 6)), im = IMG['explosion_' + f]; if (im) { const d = q.r * 2 * S; ctx.drawImage(im, X(q.x) - d / 2, Y(q.y) - d / 2, d, d); } }
     else if (q.k === 'texto') { ctx.save(); ctx.globalAlpha = Math.min(1, k * 2); ctx.font = `900 ${q.grande ? 26 : 16}px Orbitron, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = q.color; ctx.shadowBlur = 12; ctx.translate(X(q.x), Y(q.y)); if (espejo) ctx.scale(-1, 1); ctx.fillText(q.texto, 0, 0); ctx.restore(); }
   }
-  ctx.restore();
 }
 
-function dibujarTrayectoria() {
-  const f = VMAX / MAX_TIRON, vx = -tiron.x * f, vy = -tiron.y * f;
-  let x = HONDA.x + tiron.x, y = HONDA.y + tiron.y;
+function dibujarTrayectoria(t = tiron) {
+  const f = VMAX / MAX_TIRON, vx = -t.x * f, vy = -t.y * f;
+  let x = HONDA.x + t.x, y = HONDA.y + t.y;
   ctx.save();
   // modo holograma: recorrido completo en puntitos blancos discretos (apuntar en el aire ya es difícil)
   if (manos.camara) {
     for (let i = 0; i < 34; i++) {
       const t = i * 0.075, px = x + vx * t, py = y + vy * t - 5 * t * t;
-      if (py < 0 || px > 45) break;
+      if (py < 0 || px > 45 || px < -6) break;
       const k = 1 - i / 34;
       ctx.fillStyle = `rgba(255,255,255,${0.85 * k})`; ctx.shadowColor = '#39e6ff'; ctx.shadowBlur = 6;
       ctx.beginPath(); ctx.arc(X(px), Y(py), 2 + 2.5 * k, 0, 7); ctx.fill();
@@ -1330,7 +1713,7 @@ function dibujarTrayectoria() {
   for (let i = 0; i < PUNTOS; i++) {
     const t = i * 0.07;
     const px = x + vx * t, py = y + vy * t - 5 * t * t;
-    if (py < 0 || px > 45) break;
+    if (py < 0 || px > 45 || px < -6) break;
     const k = 1 - i / PUNTOS, r = Math.max(5, (5.5 + 3.5 * k) * Math.min(1.7, Math.max(0.8, S / 26)));
     // puntos gruesos con borde oscuro y brillo verde: se ven sobre cualquier fondo
     ctx.globalAlpha = 0.55 + 0.45 * k;
@@ -1385,19 +1768,20 @@ function bucle(ahora) {
   manos.actualizar(ahora);
   leerMando(dt);
   if (estado === 'jugando') actualizarJuego(dt);
+  else if (estado === 'duelo') actualizarDuelo(dt);
   else if (estado === 'fin' && fis) fis.paso(dt);
   actualizarParticulas(dt);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (!imgsListas) { ctx.fillStyle = '#02040c'; ctx.fillRect(0, 0, W, H); requestAnimationFrame(bucle); return; }
   dibujarFondo();
-  dibujarJuego();
+  if (estado === 'duelo' || (fis && fis.duelo)) dibujarDuelo(); else dibujarJuego();
   dibujarManos();
   requestAnimationFrame(bucle);
 }
 
 /* ================= PANTALLAS Y BOTONES ================= */
 function mostrar(id) {
-  for (const p of ['menu', 'ayuda', 'fin', 'cargando', 'niveles', 'difAle']) $(p).classList.toggle('ver', p === id);
+  for (const p of ['menu', 'ayuda', 'fin', 'cargando', 'niveles', 'difAle', 'dueloCfg', 'dueloFin']) $(p).classList.toggle('ver', p === id);
   cuenta.mostrarChip(id === 'menu');
   if (id && id !== 'cargando') $('hud').classList.remove('ver');
 }
