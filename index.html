@@ -287,11 +287,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=27';
-import { Fisica } from './fisica.js?v=27';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=27';
-import * as cuenta from './cuenta.js?v=27';
-const VERSION = '27';
+import { Manos } from './manos.js?v=28';
+import { Fisica } from './fisica.js?v=28';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=28';
+import * as cuenta from './cuenta.js?v=28';
+const VERSION = '28';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -675,9 +675,12 @@ function terminar(gana) {
   setTimeout(() => pantallaFin(resultado), gana ? 600 : 900);
 }
 
+// carteles de derrota (se elige uno al azar) y se precargan para que salgan al momento
+const CARTELES_PIERDE = ['img/cartel_pierde_robots.png?v=1', 'img/cartel_pierde_fallido.png?v=1'];
+setTimeout(() => CARTELES_PIERDE.forEach(u => { const i = new Image(); i.src = u; }), 4000);
 function pantallaFin(r) {
   const cartel = $('finCartel');
-  cartel.src = `img/cartel_${r.gana ? 'gana' : 'pierde'}.webp?v=1`;
+  cartel.src = r.gana ? 'img/cartel_gana.webp?v=1' : CARTELES_PIERDE[Math.floor(Math.random() * CARTELES_PIERDE.length)];
   cartel.style.animation = 'none'; void cartel.offsetWidth; cartel.style.animation = '';
   const cont = $('finEstrellas');
   cont.innerHTML = [0, 1, 2].map(i => ESTRELLA(i < r.estrellas, 96)).join('');
