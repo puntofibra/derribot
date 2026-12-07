@@ -426,11 +426,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=42';
-import { Fisica } from './fisica.js?v=42';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=42';
-import * as cuenta from './cuenta.js?v=42';
-const VERSION = '42';
+import { Manos } from './manos.js?v=43';
+import { Fisica } from './fisica.js?v=43';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=43';
+import * as cuenta from './cuenta.js?v=43';
+const VERSION = '43';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1071,6 +1071,11 @@ function nuevaRonda() {
   const N = generarDuelo(D.ronda, D.semilla);
   escena = escenaDe((D.ronda - 1) * 10);
   fis = new Fisica(pl, N, eventoFisica); fis.duelo = true;
+  // los malos miran a los dos jugadores: la mitad a cada lado, al azar (si son impares, el que sobra, a un lado al azar)
+  { const malos = []; fis.cuerpos((b, u) => { if (u?.k === 'malo') malos.push(u); });
+    for (let i = malos.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [malos[i], malos[k]] = [malos[k], malos[i]]; }
+    const mitad = Math.floor(malos.length / 2);
+    malos.forEach((u, i) => { u.mira = i < mitad ? 1 : i < mitad * 2 ? -1 : (Math.random() < 0.5 ? 1 : -1); }); }
   particulas = []; rastroPrevio = []; sacudida = 0;
   for (const J of D.J) Object.assign(J, { fase: 'listo', idx: 0, actual: null, t: 0, tiron: { x: 0, y: 0 }, ptr: null, tipo: tiroDuelo(D.semilla, D.ronda, 0) });
   D.estadoRonda = 'jugando'; D.ultimo = null;
@@ -1550,7 +1555,7 @@ function dibujarMalo(b, u) {
   const img = IMG[`${u.jefe ? 'jefe' : 'malo'}_${etapa(dano)}`];
   if (img) {
     const respira = 1 + Math.sin(tiempo * 3 + p.x * 2) * 0.035, d = r * 2.75;
-    ctx.scale(-1 / respira, respira); // en espejo: miran hacia el tirachinas
+    ctx.scale((u.mira === 1 ? 1 : -1) / respira, respira); // en espejo: miran hacia el tirachinas (en 2 jugadores, unos a cada lado)
     ctx.drawImage(img, -d / 2, -d * 0.56, d, d * img.height / img.width);
     if (flash > 0.05) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = flash * 0.6; ctx.drawImage(img, -d / 2, -d * 0.56, d, d * img.height / img.width); }
     ctx.restore(); return;
