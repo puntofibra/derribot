@@ -40,6 +40,17 @@ body.j2 .bLaser.listo::before{filter:hue-rotate(-80deg) saturate(1.3)}body.j2 .b
 .bLaser.activo i{background:#fff;color:#03140a}
 @keyframes latidoL{50%{transform:scale(1.08)}}
 body.defensa .bLaser{display:block}
+.panel{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:rgba(2,6,14,.86);border-radius:30px;overflow:auto}
+.panel.ver{display:flex}
+.panel{justify-content:safe center}
+@media (max-height:520px){.panel{gap:6px;padding:8px}.panel .lbl,.panel h3{display:none}.panel .op{padding:8px 10px;font-size:12px}.panel .grande{padding:11px;font-size:16px}.panel .fila3{gap:6px}}
+.panel h3{margin:0;font:900 16px Orbitron,sans-serif;letter-spacing:.12em;color:var(--c)}
+.panel .fila3{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.panel .op{min-width:70px;padding:10px 12px;border-radius:12px;border:1px solid rgba(57,230,255,.4);background:rgba(4,16,30,.8);color:#e9fbff;font:900 13px Orbitron,sans-serif;letter-spacing:.06em;cursor:pointer}
+.panel .op.on{background:linear-gradient(180deg,#8dffbf,var(--c));color:#03240f;border-color:transparent}
+.panel .lbl{font:700 11px Orbitron,sans-serif;letter-spacing:.16em;color:#9fdcea}
+.panel .grande{width:min(80%,320px);padding:16px;border-radius:16px;border:0;font:900 18px Orbitron,sans-serif;letter-spacing:.12em;color:#03240f;background:linear-gradient(180deg,#8dffbf,var(--c));box-shadow:0 8px 28px color-mix(in srgb,var(--c) 45%,transparent);cursor:pointer}
+.panel .sec{background:rgba(255,255,255,.1);color:#e9fbff;border:1px solid rgba(255,255,255,.25);box-shadow:none;font-size:14px;padding:12px}
 #confirma{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(1,3,10,.8);backdrop-filter:blur(3px)}
 #confirma.ver{display:grid}
 #confirma .caja{width:min(86vw,360px);padding:22px 18px;border-radius:20px;border:2px solid rgba(255,90,110,.6);background:rgba(6,10,22,.96);text-align:center;font-family:Orbitron;box-shadow:0 0 40px rgba(255,77,109,.25)}
@@ -101,6 +112,23 @@ body.defensa .bLaser{display:block}
     <canvas id="lienzo"></canvas>
     <img id="marco" data-img="marco_mando" src="img/marco_mando_lite.webp?v=1" alt="">
     <div class="ayudaPad" id="ayudaPad">ARRASTRA EL ROBOT HACIA ATRÁS Y SUELTA</div>
+    <div class="panel" id="panelCfg">
+      <h3 id="pcTit">ELEGID LA PARTIDA</h3>
+      <div class="lbl">MODO</div>
+      <div class="fila3" id="pcJuego"><button class="op" data-c="juego" data-v="batalla">⚔️ BATALLA</button><button class="op" data-c="juego" data-v="defensa">🛡️ DEFENSA</button><button class="op" data-c="juego" data-v="bomba">💣 BOMBA</button><button class="op" data-c="juego" data-v="nucleo">⚡ NÚCLEO</button></div>
+      <div class="lbl">CÓMO TIRÁIS</div>
+      <div class="fila3"><button class="op" data-c="forma" data-v="libre">POR LIBRE</button><button class="op" data-c="forma" data-v="turnos">POR TURNOS</button></div>
+      <div class="lbl">VICTORIAS</div>
+      <div class="fila3"><button class="op" data-c="meta" data-v="3">3</button><button class="op" data-c="meta" data-v="5">5</button><button class="op" data-c="meta" data-v="10">10</button><button class="op" data-c="meta" data-v="0">∞</button></div>
+      <div class="fila3" id="pcBot" style="display:none"><span class="lbl" style="align-self:center">BOT</span><button class="op" data-c="nivelBot" data-v="facil">FÁCIL</button><button class="op" data-c="nivelBot" data-v="normal">NORMAL</button><button class="op" data-c="nivelBot" data-v="dificil">DIFÍCIL</button></div>
+      <button class="grande" data-c="jugar">¡A JUGAR!</button>
+    </div>
+    <div class="panel" id="panelFin">
+      <h3 id="pfTit">FIN</h3>
+      <div class="lbl" id="pfRes"></div>
+      <button class="grande" data-c="jugar">🔁 REVANCHA</button>
+      <button class="grande sec" data-c="modos">CAMBIAR DE MODO</button>
+    </div>
     <div id="poder"><img class="boton" id="poderBoton" src="img/poder_t_lite.webp?v=1" alt=""><div class="txt">¡TOCA!</div><div class="txt" id="poderTxt">MAGIA</div></div>
   </div>
 </div>
@@ -114,16 +142,17 @@ body.defensa .bLaser{display:block}
 <div id="aviso"></div>
 <button class="bLaser" id="bLaser"><i id="bLaserTxt">LÁSER</i></button>
 <div id="confirma"><div class="caja">
-  <h2>¿CERRAR EL MANDO?</h2>
-  <p>Te desconectas de la tele y dejas de jugar.</p>
+  <h2>¿QUÉ QUIERES HACER?</h2>
+  <p>CERRAR te desconecta de la tele. Cambiar de modo o terminar la partida lo hace sin desconectar el móvil.</p>
   <div class="fila2"><button class="no" id="cNo">SEGUIR</button><button class="si" id="cSi">CERRAR</button></div>
+  <div class="fila2" style="margin-top:10px"><button class="no" id="cModos">🎮 CAMBIAR DE MODO</button><button class="no" id="cTerminar">🏁 TERMINAR PARTIDA</button></div>
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=60';
+import { api } from './cuenta.js?v=61';
 const $ = id => document.getElementById(id);
 // versión del mando: si hay una más nueva publicada, se recarga sola (solo antes de conectarse, nunca en mitad de una partida)
-const VERSION = '60';
+const VERSION = '61';
 (async () => {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }), v = (await r.json()).v;
@@ -207,6 +236,8 @@ function ponerColor() {
 let cerradoAMano = false;
 $('bCerrar').onclick = ev => { ev.stopPropagation(); vib(20); $('confirma').classList.add('ver'); };
 $('cNo').onclick = () => $('confirma').classList.remove('ver');
+$('cTerminar').onclick = () => { $('confirma').classList.remove('ver'); enviar({ t: 'cmd', c: 'terminar' }); };
+$('cModos').onclick = () => { $('confirma').classList.remove('ver'); enviar({ t: 'cmd', c: 'modos' }); };
 $('confirma').onclick = ev => { if (ev.target.id === 'confirma') $('confirma').classList.remove('ver'); };
 $('cSi').onclick = () => {
   cerradoAMano = true; $('confirma').classList.remove('ver');
@@ -231,6 +262,7 @@ function pintarBotonLaser() {
   $('bLaserTxt').innerHTML = on ? n + '<br>ON' : c >= 1 ? n + '<br>¡YA!' : n + '<br>' + Math.floor(c * 100) + '%';
 }
 setInterval(pintarBotonLaser, 100);
+document.querySelectorAll('.panel [data-c]').forEach(b => b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); vib(25); enviar({ t: 'cmd', c: b.dataset.c, v: b.dataset.v }); }));
 function abierto() { vib(60); ver('pMando'); ajustar(); enviar({ t: 'hola', n: nombre }); }
 function cerrado() { if (cerradoAMano) return; ver('pFin'); $('finTitulo').textContent = 'DESCONECTADO'; $('finNota').textContent = 'Se ha cortado la conexión con la tele. Vuelve a escanear el QR para seguir.'; }
 function enviar(o) { try { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(o)); } catch (e) {} }
@@ -253,7 +285,13 @@ function mensaje(m) {
     const pd = $('poder');
     if (m.poder) { const T = TIPOS[m.tipo] || TIPOS.n; pd.style.setProperty('--pc', T.color); $('poderTxt').textContent = T.poder; $('poderBoton').src = rutaImg('poder_' + (TIPOS[m.tipo] ? m.tipo : 'n')); pd.classList.add('ver'); }
     else pd.classList.remove('ver');
-    $('ayudaPad').style.display = m.fase === 'volando' ? 'none' : '';
+    $('ayudaPad').style.display = m.fase === 'volando' || (m.pantalla && m.pantalla !== 'juego') ? 'none' : '';
+    $('panelCfg').classList.toggle('ver', m.pantalla === 'cfg');
+    $('panelFin').classList.toggle('ver', m.pantalla === 'fin');
+    if (m.cfg) {
+      document.querySelectorAll('#panelCfg .op').forEach(b => { const v = m.cfg[b.dataset.c]; b.classList.toggle('on', String(v) === b.dataset.v); });
+      $('pcBot').style.display = m.cfg.rival === 'bot' ? 'flex' : 'none';
+    }
     document.body.classList.toggle('defensa', !!m.lz && !!m.jugando);
     if (m.lz) { const listoAntes = laserE && laserE.a <= 0 && laserE.c >= 1; laserE = Object.assign({ t0: performance.now() }, m.lz); if (!listoAntes && laserE.a <= 0 && laserE.c >= 1) vib([30, 40, 30]); }
     $('ayudaPad').textContent = m.fase === 'espera' ? 'TURNO DE TU RIVAL… ESPERA' : 'ARRASTRA EL ROBOT HACIA ATRÁS Y SUELTA';
@@ -264,6 +302,10 @@ function mensaje(m) {
     else if (m.gana == null) aviso('¡EMPATE EN BAJAS!', 'Nadie suma');
     else { aviso('RONDA PARA TU RIVAL', `${b[J]} — ${b[1 - J]} en bajas · ¡a por la siguiente!`, '#9fdcea'); vib(200); }
   } else if (m.t === 'fin') {
+    $('pfTit').textContent = m.gana === J ? '¡HAS GANADO! 🏆' : m.gana == null ? '¡EMPATE!' : 'HA GANADO TU RIVAL';
+    $('pfRes').textContent = `RESULTADO ${m.pts[J]} — ${m.pts[1 - J]}`;
+    if (m.gana === J) vib([80, 60, 160]);
+    return;
     ver('pFin');
     $('finTitulo').textContent = m.gana === J ? '¡HAS GANADO! 🏆' : m.gana == null ? '¡EMPATE!' : 'HA GANADO TU RIVAL';
     $('finTitulo').style.color = m.gana === J ? COLOR[J] : '#e9fbff';

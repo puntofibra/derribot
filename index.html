@@ -480,11 +480,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=60';
-import { Fisica } from './fisica.js?v=60';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=60';
-import * as cuenta from './cuenta.js?v=60';
-const VERSION = '60';
+import { Manos } from './manos.js?v=61';
+import { Fisica } from './fisica.js?v=61';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=61';
+import * as cuenta from './cuenta.js?v=61';
+const VERSION = '61';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1744,12 +1744,12 @@ function enviarEstadoMandos() {
     if (!J.remoto?.conectado) continue;
     const pod = J.fase === 'volando' && J.actual && !J.actual.getUserData().poderUsado;
     mandar(J, { t: 'st', j: J.i, fase: J.fase, tipo: J.fase === 'volando' ? J.actual?.getUserData().tipo : J.tipo, poder: !!pod,
-      pts: D.pts, meta: D.meta, ronda: D.ronda, malos: fis ? fis.malosVivos() : 0, resto: valorVivo(), bajas: D.bajas, jugando: estado === 'duelo',
+      pts: D.pts, meta: D.meta, ronda: D.ronda, malos: fis ? fis.malosVivos() : 0, resto: valorVivo(), bajas: D.bajas, jugando: estado === 'duelo', pantalla: pantallaDuelo(), cfg: { juego: D.juego, forma: D.forma, meta: D.meta, rival: D.rival, nivelBot: D.nivelBot },
       juego: D.juego, lz: J.laser && HAB[D.juego] ? { c: +J.laser.c.toFixed(3), a: +J.laser.a.toFixed(2), carga: HAB[D.juego].carga, dura: HAB[D.juego].dura, nombre: HAB[D.juego].n } : null,
       bomba: D.bomba ? { t: Math.max(0, Math.ceil(D.bomba.t)), lado: D.bomba.b.getPosition().x < CENTRO_DUELO ? 0 : 1 } : null, vivos: D.juego === 'defensa' ? vivosLado() : null });
   }
 }
-setInterval(() => { if (estado === 'duelo') enviarEstadoMandos(); }, 700);
+setInterval(() => { if (estado === 'duelo' || D.J.some(J => J.remoto?.conectado)) enviarEstadoMandos(); }, 700);
 async function crearSala(j) {
   const J = D.J[j], est = $('est' + j);
   cerrarSala(j);
@@ -1783,8 +1783,23 @@ function cerrarSala(j) {
   D.J[j].remoto = null;
 }
 function cerrarSalas() { cerrarSala(0); cerrarSala(1); }
+// desde los móviles se maneja todo: elegir modo, empezar, revancha, terminar…
+const pantallaDuelo = () => estado === 'duelo' ? 'juego' : $('dueloFin').classList.contains('ver') ? 'fin' : $('dueloCfg').classList.contains('ver') ? 'cfg' : 'otra';
+function ordenMovil(m) {
+  const p = pantallaDuelo();
+  if (m.c === 'juego' && p === 'cfg' && JUEGO_TXT[m.v]) ponerJuego(m.v);
+  else if (m.c === 'forma' && p === 'cfg' && FORMA_TXT[m.v]) ponerForma(m.v);
+  else if (m.c === 'meta' && p === 'cfg') { const b = document.querySelector(`.dm[data-v="${+m.v}"]`); if (b) b.click(); }
+  else if (m.c === 'nivelBot' && p === 'cfg' && NIV_BOT[m.v]) ponerNivelBot(m.v);
+  else if (m.c === 'jugar' && (p === 'cfg' || p === 'fin')) empezarDuelo();
+  else if (m.c === 'modos' && p === 'fin') { mostrar('dueloCfg'); }
+  else if (m.c === 'modos' && p === 'juego') { estado = 'menu'; $('dueloHud').classList.remove('ver'); $('dueloBanner').classList.remove('ver'); mostrar('dueloCfg'); }
+  else if (m.c === 'terminar' && p === 'juego') { finDuelo(); }
+  enviarEstadoMandos();
+}
 function mensajeMando(J, m) {
   if (m.t === 'hola') { if (m.n) { J.remoto.nombre = String(m.n).toUpperCase().slice(0, 14); $('est' + J.i).textContent = '✅ Conectado: ' + J.remoto.nombre; if (estado === 'duelo') { J.nombre = J.remoto.nombre; $('dN' + J.i).textContent = J.nombre; } } enviarEstadoMandos(); return; }
+  if (m.t === 'cmd') { ordenMovil(m); return; }
   if (estado !== 'duelo' || D.estadoRonda !== 'jugando') return;
   if (m.t === 'ap') {           // tirón: x,y entre -1 y 1 (derecha y abajo positivos en la pantalla del móvil)
     if (J.fase === 'listo') { J.fase = 'apuntando'; J.m.ult = -1; }
@@ -1845,7 +1860,7 @@ const JUEGO_TXT = {
   nucleo: 'Cada uno tiene un <b>núcleo de energía</b> encima de su pedestal, detrás de su tirachinas. <b>Gana quien tire antes el núcleo del rival</b>. Con el botón <b>BLOQUE</b> (se recarga cada 7 s) cae un bloque del cielo delante del tuyo para protegerlo.',
   defensa: 'Cada uno tiene su base de malos <b>detrás de su tirachinas</b> y tiene que destruir la del rival. Tu <b>láser</b> se carga solo: cuando esté listo, actívalo y cierra tu base 3 segundos; los robots que lo crucen se desintegran. <b>Gana quien destruya antes todos los malos del rival.</b>',
 };
-function ponerJuego(g) { D.juego = g; guardar('dueloJuego', g); document.querySelectorAll('.dJuego').forEach(x => x.classList.toggle('on', x.dataset.g === g)); $('dJuegoTxt').innerHTML = JUEGO_TXT[g]; }
+function ponerJuego(g) { setTimeout(enviarEstadoMandos, 0); D.juego = g; guardar('dueloJuego', g); document.querySelectorAll('.dJuego').forEach(x => x.classList.toggle('on', x.dataset.g === g)); $('dJuegoTxt').innerHTML = JUEGO_TXT[g]; }
 document.querySelectorAll('.dJuego').forEach(b => b.onclick = () => { sonido.click(); ponerJuego(b.dataset.g); });
 ponerJuego(cargar('dueloJuego', 'batalla'));
 // rival: otra persona o el bot (que siempre es el jugador 2)
@@ -1863,7 +1878,7 @@ document.querySelectorAll('.dnb').forEach(b => b.onclick = () => { sonido.click(
 ponerNivelBot(cargar('dueloNivelBot', 'normal'));
 // por libre (cada uno tira cuando quiere) o por turnos (uno y uno: solo se carga el tirachinas del que le toca)
 const FORMA_TXT = { libre: 'Cada uno tira cuando quiere, a lo loco', turnos: 'Uno y uno: solo se carga el tirachinas del que le toca' };
-function ponerForma(f) { D.forma = f; guardar('dueloForma', f); document.querySelectorAll('.dfo').forEach(x => x.classList.toggle('on', x.dataset.f === f)); $('dFormaTxt').textContent = FORMA_TXT[f]; }
+function ponerForma(f) { setTimeout(enviarEstadoMandos, 0); D.forma = f; guardar('dueloForma', f); document.querySelectorAll('.dfo').forEach(x => x.classList.toggle('on', x.dataset.f === f)); $('dFormaTxt').textContent = FORMA_TXT[f]; }
 document.querySelectorAll('.dfo').forEach(b => b.onclick = () => { sonido.click(); ponerForma(b.dataset.f); });
 ponerForma(cargar('dueloForma', 'libre'));
 ponerRival(cargar('dueloRival', 'humano'));
