@@ -514,11 +514,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=70';
-import { Fisica } from './fisica.js?v=70';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=70';
-import * as cuenta from './cuenta.js?v=70';
-const VERSION = '70';
+import { Manos } from './manos.js?v=71';
+import { Fisica } from './fisica.js?v=71';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=71';
+import * as cuenta from './cuenta.js?v=71';
+const VERSION = '71';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1225,7 +1225,7 @@ function nuevaRonda() {
     fis.cuerpos((b, u) => { if (u?.k === 'energia') { u.lado = b.getPosition().x < CENTRO_DUELO ? 0 : 1; D.cristal[u.lado].push(b); xs.push(b.getPosition().x); } });
     fis.cuerpos((b, u) => { if (u?.k === 'base' && xs.some(x => Math.abs(b.getPosition().x - x) < 0.1)) {
       u.pedNucleo = true; const px = b.getPosition().x;
-      for (const l of D.cristal) for (const c of l) if (Math.abs(c.getPosition().x - px) < 0.1) c.getUserData().pilar = b;
+      for (const l of D.cristal) for (const c of l) if (Math.abs(c.getPosition().x - px) < 0.6) c.getUserData().pilar = b;
     } });
     pintarLaser();
   }
@@ -1417,7 +1417,8 @@ function actualizarDuelo(dt) {
     // si un núcleo deja su pilar, el pilar se desvanece (ya no estorba); el núcleo solo se apaga cuando toca el suelo
     // (si queda encima de otra pieza, sigue encendido); gana quien apague los dos del rival
     for (const j of [0, 1]) for (const b of D.cristal[j]) {
-      const u = b.getUserData(); if (u.caido) continue;
+      const u = b.getUserData();
+      if (u.caido) { if (u.pilar) desvanecerPilar(u); continue; }
       const p = b.getPosition();
       if (u.pilar && !b.__muerto && (p.y < u.ped + 0.15 || Math.abs(p.x - u.pilar.getPosition().x) > 1.1)) desvanecerPilar(u);
       let suelo = false; for (let f = b.getFixtureList(); f; f = f.getNext()) if (f.getAABB(0).lowerBound.y < 0.12) suelo = true;
