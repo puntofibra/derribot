@@ -335,11 +335,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=34';
-import { Fisica } from './fisica.js?v=34';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=34';
-import * as cuenta from './cuenta.js?v=34';
-const VERSION = '34';
+import { Manos } from './manos.js?v=35';
+import { Fisica } from './fisica.js?v=35';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=35';
+import * as cuenta from './cuenta.js?v=35';
+const VERSION = '35';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1317,9 +1317,15 @@ function dibujarTrayectoria() {
     const t = i * 0.07;
     const px = x + vx * t, py = y + vy * t - 5 * t * t;
     if (py < 0 || px > 45) break;
-    const k = 1 - i / PUNTOS;
-    ctx.fillStyle = `rgba(255,255,255,${0.85 * k})`; ctx.shadowColor = '#39e6ff'; ctx.shadowBlur = 6;
-    ctx.beginPath(); ctx.arc(X(px), Y(py), 2 + 2.5 * k, 0, 7); ctx.fill();
+    const k = 1 - i / PUNTOS, r = Math.max(5, (5.5 + 3.5 * k) * Math.min(1.7, Math.max(0.8, S / 26)));
+    // puntos gruesos con borde oscuro y brillo verde: se ven sobre cualquier fondo
+    ctx.globalAlpha = 0.55 + 0.45 * k;
+    ctx.shadowColor = '#3cf08a'; ctx.shadowBlur = 10;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(X(px), Y(py), r, 0, 7); ctx.fill();
+    ctx.shadowBlur = 0; ctx.lineWidth = 2; ctx.strokeStyle = '#04101e'; ctx.stroke();
+    ctx.fillStyle = '#3cf08a';
+    ctx.beginPath(); ctx.arc(X(px), Y(py), r * 0.45, 0, 7); ctx.fill();
   }
   ctx.restore();
 }
