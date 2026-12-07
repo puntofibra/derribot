@@ -335,11 +335,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=33';
-import { Fisica } from './fisica.js?v=33';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=33';
-import * as cuenta from './cuenta.js?v=33';
-const VERSION = '33';
+import { Manos } from './manos.js?v=34';
+import { Fisica } from './fisica.js?v=34';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES } from './niveles.js?v=34';
+import * as cuenta from './cuenta.js?v=34';
+const VERSION = '34';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -390,7 +390,7 @@ const ESTRELLA_SVG = (llena, tam = 22) => `<svg viewBox="0 0 24 24" width="${tam
 class Sonido {
   constructor() { this.ctx = null; this.sfxOn = cargar('sfx', true); this.musOn = cargar('mus', true); this.ult = {}; }
   iniciar() {
-    if (this.ctx) { this.ctx.resume(); return; }
+    if (this.ctx) { if (!document.hidden) this.ctx.resume(); return; }
     const C = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     const comp = C.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
     this.master = C.createGain(); this.master.gain.value = 0.85; this.master.connect(comp).connect(C.destination);
@@ -409,6 +409,9 @@ class Sonido {
     const d = this.ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this._musica();
   }
+  // silencio total cuando el juego no se ve (botón de inicio, pantalla apagada, otra app u otra pestaña)
+  pausar() { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); }
+  reanudar() { if (this.ctx && !document.hidden && this.ctx.state === 'suspended') this.ctx.resume(); }
   get t() { return this.ctx.currentTime; }
   tono(f, dur, o = {}) {
     if (!this.ctx) return;
@@ -1555,7 +1558,10 @@ function intentarActualizar() {
   if (swReg) swReg.update().then(() => setTimeout(ir, 600)).catch(ir); else setTimeout(ir, 600);
 }
 setInterval(comprobarVersion, 60000);
-addEventListener('visibilitychange', () => { if (!document.hidden) comprobarVersion(); });
+addEventListener('visibilitychange', () => { if (document.hidden) sonido.pausar(); else { sonido.reanudar(); comprobarVersion(); } });
+addEventListener('pagehide', () => sonido.pausar());
+addEventListener('pageshow', () => sonido.reanudar());
+document.addEventListener('freeze', () => sonido.pausar());
 setTimeout(comprobarVersion, 3000);
 setInterval(intentarActualizar, 2000); // cuando termine la partida o vuelva al menú
 </script>
