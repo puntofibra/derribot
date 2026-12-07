@@ -396,7 +396,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       <div class="modoIntro"><b>⚔️ MODO BATALLA:</b> un tirachinas a cada lado y los enemigos en medio, colocados en espejo para que los dos tengáis la misma dificultad. Los robots son infinitos y salen los mismos para los dos. Antes de empezar elegís cómo tirar: <b>por libre</b> (cada uno tira cuando quiere, a lo loco) o <b>por turnos</b> (uno y uno: solo se carga el tirachinas del que le toca, más ordenado). <b>Gana la ronda quien elimine más enemigos</b>: cada enemigo vale 1 y el jefe 3, y el total de cada pantalla es siempre impar, así que nunca hay empate. Cada muerte es de quien le da el golpe final (también si cae por tu derrumbe o tu explosión); si le cae algo encima, es del último que le pegó. Arriba, en tu lado, se van juntando los enemigos que eliminas, como las fichas comidas en el ajedrez. Si uno ya no puede remontar, la ronda acaba antes. Gana la partida quien llegue antes a las victorias elegidas (3, 5, 10 o sin límite).</div>
       <div class="modoIntro"><b><img src="img/bot_lite.webp?v=1" alt="" style="height:1.5em;vertical-align:middle;margin-right:4px">CONTRA EL BOT:</b> en todos los modos puedes jugar contra otra persona o contra el bot (en RIVAL). El bot es el jugador 2 y tiene tres niveles: <b>fácil</b> (tarda y falla bastante), <b>normal</b> y <b>difícil</b> (apunta casi perfecto, esquiva los obstáculos, usa los poderes en el momento justo y su láser reacciona a tus tiros). Contra el bot, el jugador 1 puede tirar desde cualquier parte de la pantalla.</div>
       <div class="modoIntro"><b>💣 MODO BOMBA:</b> en medio hay una bomba con cuenta atrás (se ve encima de ella). A golpes de robot la empujas hacia el campo del rival; cuando llega a cero explota y <b>pierde la ronda quien la tenga en su lado</b> (el centro de la pantalla marca la frontera). Al final el tic-tac se acelera: ¡cuidado con los últimos segundos!</div>
-      <div class="modoIntro"><b>⚡ MODO NÚCLEO:</b> cada jugador tiene 2 núcleos de energía en pedestales detrás de su tirachinas: uno bajo y uno alto, en posiciones al azar y cada uno con una protección distinta (tejado de metal, caja, escudo o jaula), que aguantan bastante. Un núcleo cae cuando baja de su pedestal y se apaga. <b>Gana quien tire primero los 2 núcleos del rival</b>. Cada 15 segundos cae solo un bloque protector delante de uno de tus núcleos (y otro al rival), sin tener que pulsar nada.</div>
+      <div class="modoIntro"><b>⚡ MODO NÚCLEO:</b> cada jugador tiene 2 núcleos de energía en pedestales detrás de su tirachinas: uno bajo y uno alto, en posiciones al azar y cada uno con una protección distinta (tejado de metal, caja, escudo o jaula), que aguantan bastante. Cuando un núcleo sale de su pilar, el pilar se desvanece para no estorbar; el núcleo solo se apaga cuando toca el suelo (si se queda encima de otra pieza, sigue encendido y hay que tirarlo). <b>Gana quien tire primero los 2 núcleos del rival</b>. Cada 15 segundos cae solo un bloque protector delante de uno de tus núcleos (y otro al rival), sin tener que pulsar nada.</div>
       <div class="modoIntro"><b>🛡️ MODO DEFENSA:</b> cada jugador tiene su base de enemigos (torres y cantidad al azar, en espejo para que sea justo) detrás de su tirachinas, y puede haber obstáculos en medio. Tienes que destruir todos los enemigos del rival antes de que él destruya los tuyos; los enemigos aguantan varios golpes y se ve su vida en la barrita. Delante de tu base tienes un <b>láser</b> que se carga solo (unos 11 segundos): cuando el botón LÁSER se ilumine, púlsalo y la base queda cerrada 3 segundos; cualquier robot del rival que intente cruzarlo se desintegra. Úsalo cuando veas venir un tiro. En el móvil hay un botón de láser; con mando, botón Y o los gatillos de arriba (LB/RB); en el ordenador, también el botón derecho del ratón (en tu mitad de la pantalla).</div>
       <div class="gestos">
         <div class="gesto"><div class="e">📱</div><b>MISMO MÓVIL O PC</b><span>Jugador 1 en la mitad izquierda y jugador 2 en la derecha. Arrastra y suelta en tu mitad; se puede tirar a la vez.</span></div>
@@ -514,11 +514,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=69';
-import { Fisica } from './fisica.js?v=69';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=69';
-import * as cuenta from './cuenta.js?v=69';
-const VERSION = '69';
+import { Manos } from './manos.js?v=70';
+import { Fisica } from './fisica.js?v=70';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=70';
+import * as cuenta from './cuenta.js?v=70';
+const VERSION = '70';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1223,7 +1223,10 @@ function nuevaRonda() {
   if (D.juego === 'nucleo') {
     const xs = [];
     fis.cuerpos((b, u) => { if (u?.k === 'energia') { u.lado = b.getPosition().x < CENTRO_DUELO ? 0 : 1; D.cristal[u.lado].push(b); xs.push(b.getPosition().x); } });
-    fis.cuerpos((b, u) => { if (u?.k === 'base' && xs.some(x => Math.abs(b.getPosition().x - x) < 0.1)) u.pedNucleo = true; });
+    fis.cuerpos((b, u) => { if (u?.k === 'base' && xs.some(x => Math.abs(b.getPosition().x - x) < 0.1)) {
+      u.pedNucleo = true; const px = b.getPosition().x;
+      for (const l of D.cristal) for (const c of l) if (Math.abs(c.getPosition().x - px) < 0.1) c.getUserData().pilar = b;
+    } });
     pintarLaser();
   }
   if (def) { fis.cuerpos((b, u) => { if (u?.k === 'malo') { u.lado = b.getPosition().x < CENTRO_DUELO ? 0 : 1; u.mira = u.lado ? -1 : 1; } }); pintarLaser(); }
@@ -1411,11 +1414,14 @@ function actualizarDuelo(dt) {
     D.autoBloque -= dt;
     if (D.autoBloque <= 0) { D.autoBloque = BLOQUE_CADA; for (const J of D.J) soltarBloque(J); }
     // un núcleo se cae si baja de su pedestal o se sale de la pantalla
-    // cada núcleo que baja de su pedestal (o se sale) queda apagado; gana quien apague los dos del rival
+    // si un núcleo deja su pilar, el pilar se desvanece (ya no estorba); el núcleo solo se apaga cuando toca el suelo
+    // (si queda encima de otra pieza, sigue encendido); gana quien apague los dos del rival
     for (const j of [0, 1]) for (const b of D.cristal[j]) {
       const u = b.getUserData(); if (u.caido) continue;
       const p = b.getPosition();
-      if (b.__muerto || p.y < u.ped + 0.15 || p.x < -2 || p.x > 41) {
+      if (u.pilar && !b.__muerto && (p.y < u.ped + 0.15 || Math.abs(p.x - u.pilar.getPosition().x) > 1.1)) desvanecerPilar(u);
+      let suelo = false; for (let f = b.getFixtureList(); f; f = f.getNext()) if (f.getAABB(0).lowerBound.y < 0.12) suelo = true;
+      if (b.__muerto || suelo || p.x < -2 || p.x > 41) {
         u.caido = true; chispas(p.x, p.y, 40, COLOR_J[j], 8); particulas.push({ k: 'anillo', x: p.x, y: p.y, r: 0.3, rmax: 4, vida: 0.6, max: 0.6, color: COLOR_J[j] });
         particulas.push({ k: 'texto', x: p.x, y: p.y + 1.6, vy: 1, vida: 1.2, max: 1.2, texto: '¡NÚCLEO CAÍDO!', color: COLOR_J[1 - j], grande: true });
         sonido.explosion(); sacudida = 8; D.bajas[1 - j]++; enviarEstadoMandos();
@@ -1537,6 +1543,17 @@ function dibujarEspeciales() {
       if (Math.random() < 0.15) particulas.push({ k: 'chispa', x: p.x + (Math.random() - 0.5) * u.w, y: p.y + u.h * 0.5, vx: 0, vy: 1.5, vida: 0.6, max: 0.6, color: col, tam: 2 });
     }
   });
+}
+// el pilar de un núcleo que se ha caído se desvanece con destellos y piezas que salen volando
+function desvanecerPilar(u) {
+  const P = u.pilar; u.pilar = null; if (!P) return;
+  const q = P.getPosition(), pu = P.getUserData(), col = COLOR_J[u.lado ?? 0];
+  for (let i = 0; i < 18; i++) particulas.push({ k: 'trozo', x: q.x + (Math.random() - 0.5) * pu.w, y: Math.random() * pu.h, vx: (Math.random() - 0.5) * 7, vy: Math.random() * 6 + 1, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12, w: 0.3, h: 0.22, color: Math.random() < 0.5 ? '#c9d1dd' : col, vida: 1, max: 1 });
+  for (let y = 0.3; y < pu.h; y += 0.6) chispas(q.x, y, 6, col, 3);
+  particulas.push({ k: 'anillo', x: q.x, y: pu.h, r: 0.2, rmax: 2.5, vida: 0.5, max: 0.5, color: col });
+  particulas.push({ k: 'flash', x: q.x, y: pu.h / 2, r: Math.max(1.5, pu.h * 0.6), vida: 0.3, max: 0.3 });
+  sonido.tono(700, 0.5, { tipo: 'sawtooth', f2: 90, vol: 0.09, filtro: 'lowpass', ff: 2500 }); sonido.ruidoF(0.5, { f: 3000, f2: 400, q: 1.5, vol: 0.15 });
+  fis.mundo.destroyBody(P);
 }
 // modo núcleo: cae un bloque del cielo delante de tu núcleo (cada vez un poco distinto)
 function soltarBloque(J) {
