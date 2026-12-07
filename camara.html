@@ -52,6 +52,7 @@ h1{margin:0;font:900 22px Orbitron,sans-serif;letter-spacing:.12em;color:#39e6ff
   <h1>CÁMARA DE MANOS</h1>
   <div id="vista"><video id="cam" playsinline muted autoplay></video><canvas id="capa"></canvas></div>
   <div id="estado" class="no">BUSCANDO TUS MANOS…</div>
+  <div id="girar" class="nota" style="display:none;color:#ffd84a">📱↔️ Mejor con el móvil en horizontal: la imagen tiene la misma forma que la pantalla y apuntas más cómodo.</div>
   <div class="nota">🤏 Pellizca en el aire (índice y pulgar) para coger el robot, tira hacia atrás y 🖐️ abre los dedos para soltar. Mientras vuela, ✊ cierra el puño para usar su poder (el amarillo se divide en 3, el rojo explota…). Deja el móvil quieto.</div>
 </div>
 
@@ -67,8 +68,8 @@ h1{margin:0;font:900 22px Orbitron,sans-serif;letter-spacing:.12em;color:#39e6ff
 </div></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=76';
-import { Manos, CONEXIONES } from './manos.js?v=76';
+import { api } from './cuenta.js?v=77';
+import { Manos, CONEXIONES } from './manos.js?v=77';
 const $ = id => document.getElementById(id);
 const ver = id => document.querySelectorAll('.pant').forEach(p => p.classList.toggle('ver', p.id === id));
 const CODE = new URLSearchParams(location.search).get('sala') || '';
@@ -105,6 +106,8 @@ $('bEmpezar').onclick = async () => {
 };
 
 function abierto() { ver('pCamara'); bucle(); }
+const avisoGirar = () => { $('girar').style.display = innerHeight > innerWidth ? '' : 'none'; };
+addEventListener('resize', avisoGirar); setInterval(avisoGirar, 1000);
 function cortado() { if (cerrado) return; ver('pFin'); }
 
 // cada fotograma: detecta las manos y manda los puntos (no la imagen: es muy ligero)
