@@ -402,6 +402,10 @@ export function generarDuelo(ronda, semillaPartida) {
   return {
     nombre, duelo: true, ronda, dif,
     montar(b) {
+      // se cuenta el valor de los malos (jefe = 3): el total siempre es impar, así nunca hay empate
+      let valor = 0; const m0 = b.malo, j0 = b.jefe;
+      b.malo = (...a) => { valor += 1; return m0(...a); };
+      b.jefe = (...a) => { valor += 3; return j0(...a); };
       const r2 = azarSemilla(piezas), espejo = x => 2 * CENTRO_DUELO - x;
       // constructor que pone cada pieza dos veces: la original y su reflejo
       const bm = {};
@@ -414,7 +418,8 @@ export function generarDuelo(ronda, semillaPartida) {
         if (i === 0 && ronda % 5 === 0) b.jefe(CENTRO_DUELO, y); else b.malo(CENTRO_DUELO, y);
         y = b.marco(CENTRO_DUELO, y, ronda % 5 === 0 && i === 0 ? 2.7 : 2.3, 2, i === 0 && dif > 0.6 ? 'me' : m);
       }
-      b.malo(CENTRO_DUELO, y);
+      y = b.malo(CENTRO_DUELO, y);
+      if (valor % 2 === 0) b.malo(CENTRO_DUELO, y);   // uno más arriba del todo (en el centro, sigue siendo simétrico)
     },
   };
 }

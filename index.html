@@ -98,6 +98,19 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #dueloHud .dj b{font-size:14px;letter-spacing:.12em;text-shadow:0 2px 6px #000}
 #dueloHud .dj span{font-size:40px;font-weight:900;color:#fff;line-height:1;text-shadow:0 0 14px rgba(255,255,255,.4),0 3px 8px #000}
 #dueloHud .dj i{font-style:normal;font-size:12px;color:#9fdcea;letter-spacing:.06em}
+#dueloHud .dfila{display:flex;align-items:center;gap:12px}
+#dueloHud .dkill{display:flex;flex-direction:column;align-items:center;background:rgba(4,16,30,.75);border:1px solid rgba(255,61,240,.5);border-radius:12px;padding:2px 10px}
+#dueloHud .dkill em{font-style:normal;font-size:24px;font-weight:900;color:#ff9cf7;line-height:1.1;text-shadow:0 0 10px rgba(255,61,240,.6)}
+#dueloHud .dkill small{font-size:9px;letter-spacing:.2em;color:#ffb6f8}
+#dueloHud .dkill.sube{animation:sube .4s ease-out}
+@keyframes sube{40%{transform:scale(1.35)}}
+#dueloHud .bajas{display:flex;flex-wrap:wrap;gap:0;max-width:min(36vw,360px);margin-top:4px;min-height:30px}
+#dueloHud .dj.der .bajas{justify-content:flex-end}
+#dueloHud .bajas img{width:34px;height:34px;object-fit:contain;margin-right:-7px;filter:drop-shadow(0 2px 3px #000);animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+#dueloHud .dj.der .bajas img{margin-right:0;margin-left:-6px;transform:scaleX(-1)}
+#dueloHud .bajas img.jefe{width:46px;height:46px}
+#dueloHud .bajas.muchas img{width:24px;height:24px;margin-right:-9px}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1)}}
 #dueloHud .dc{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;font-family:Orbitron;display:flex;flex-direction:column;align-items:center}
 #dueloHud .dc small{font-size:11px;letter-spacing:.2em;color:#9fdcea}
 #dueloHud .dc span{font-size:18px;font-weight:900;color:#fff;letter-spacing:.06em;text-shadow:0 2px 8px #000}
@@ -334,7 +347,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
       </div>
     </div>
     <div class="modoInfo" data-m="duelo">
-      <div class="modoIntro">Un tirachinas a cada lado y los malos en medio, colocados en espejo para que los dos tengáis la misma dificultad. Los robots son infinitos y salen los mismos para los dos. Cada uno tira cuando quiere, sin turnos. <b>Gana la ronda quien mate al último malo</b> (también vale si cae por tu derrumbe o tu explosión) y los dos pasáis a una pantalla nueva. Gana la partida quien llegue antes a las victorias elegidas (3, 5, 10 o sin límite). El último malo se marca con un círculo dorado.</div>
+      <div class="modoIntro">Un tirachinas a cada lado y los malos en medio, colocados en espejo para que los dos tengáis la misma dificultad. Los robots son infinitos y salen los mismos para los dos. Cada uno tira cuando quiere, sin turnos. <b>Gana la ronda quien mate más malos</b>: cada malo vale 1 y el jefe 3, y el total de cada pantalla es siempre impar, así que nunca hay empate. Cada muerte es de quien le da el golpe final (también si cae por tu derrumbe o tu explosión); si se muere solo, de quien más vida le quitó. Arriba, en tu lado, se van juntando los malos que matas, como las fichas comidas en el ajedrez. Si uno ya no puede remontar, la ronda acaba antes. Gana la partida quien llegue antes a las victorias elegidas (3, 5, 10 o sin límite).</div>
       <div class="gestos">
         <div class="gesto"><div class="e">📱</div><b>MISMO MÓVIL O PC</b><span>Jugador 1 en la mitad izquierda y jugador 2 en la derecha. Arrastra y suelta en tu mitad; se puede tirar a la vez.</span></div>
         <div class="gesto"><div class="e">🎮</div><b>DOS MANDOS</b><span>El primer mando es el jugador 1 y el segundo, el 2. Mismos botones que en el modo mando.</span></div>
@@ -385,7 +398,7 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <div id="dueloCfg" class="pantalla">
   <div class="caja">
     <h2>👥 2 JUGADORES</h2>
-    <div class="dSub">Un tirachinas a cada lado y los malos en medio, con la misma dificultad para los dos. Robots infinitos (los mismos para ambos) y cada uno tira cuando quiere. <b>Gana la ronda quien mate al último malo</b> y se pasa a una pantalla nueva.</div>
+    <div class="dSub">Un tirachinas a cada lado y los malos en medio, con la misma dificultad para los dos. Robots infinitos (los mismos para ambos) y cada uno tira cuando quiere. <b>Gana la ronda quien mate más malos</b> (el jefe vale 3; nunca hay empate) y se pasa a una pantalla nueva.</div>
     <div class="dModos">
       <button class="dModo on" data-m="local"><img class="dIco" data-img="modo_local" src="img/modo_local_lite.webp?v=1" alt=""><b>EN ESTE DISPOSITIVO</b><small>Cada uno en su mitad de la pantalla (dedo o ratón), o con un mando cada uno</small></button>
       <button class="dModo" data-m="tele"><img class="dIco" data-img="modo_tele" src="img/modo_tele_lite.webp?v=1" alt=""><b>EN LA TELE CON MÓVILES</b><small>Cada jugador escanea su QR y su móvil se convierte en su mando</small></button>
@@ -411,9 +424,9 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
   </div>
 </div>
 <div id="dueloHud">
-  <div class="dj"><b id="dN0" style="color:#3cf08a">JUGADOR 1</b><span id="dP0">0</span><i id="dC0"></i></div>
+  <div class="dj"><b id="dN0" style="color:#3cf08a">JUGADOR 1</b><div class="dfila"><span id="dP0">0</span><div class="dkill"><em id="dK0">0</em><small>BAJAS</small></div></div><div class="bajas" id="dB0"></div><i id="dC0"></i></div>
   <div class="dc"><small id="dRonda">RONDA 1</small><span id="dMalos">QUEDAN 0 MALOS</span><small id="dMeta">A 5 VICTORIAS</small></div>
-  <div class="dj der"><b id="dN1" style="color:#ffb347">JUGADOR 2</b><span id="dP1">0</span><i id="dC1"></i></div>
+  <div class="dj der"><b id="dN1" style="color:#ffb347">JUGADOR 2</b><div class="dfila"><div class="dkill"><em id="dK1">0</em><small>BAJAS</small></div><span id="dP1">0</span></div><div class="bajas" id="dB1"></div><i id="dC1"></i></div>
   <div class="dbot"><button class="ico" id="bDSonido" title="Sonido"><img id="icoDSonido" src="img/ico_sonido.webp?v=1" alt=""></button><button class="ico" id="bDMenu" title="Terminar"><img src="img/ico_menu.webp?v=1" alt=""></button></div>
 </div>
 <div id="dueloBanner"></div>
@@ -426,11 +439,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=43';
-import { Fisica } from './fisica.js?v=43';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=43';
-import * as cuenta from './cuenta.js?v=43';
-const VERSION = '43';
+import { Manos } from './manos.js?v=44';
+import { Fisica } from './fisica.js?v=44';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=44';
+import * as cuenta from './cuenta.js?v=44';
+const VERSION = '44';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -698,7 +711,7 @@ function eventoFisica(e) {
     sumar(u.pts, e.x, e.y, col);
   } else if (e.tipo === 'malo') {
     const u = e.ud;
-    if (estado === 'duelo' && u.toque && u.toque.j != null) { D.ultimo = u.toque.j; particulas.push({ k: 'texto', x: e.x, y: e.y + 1.4, vy: 1, vida: 1.1, max: 1.1, texto: D.J[u.toque.j].nombre, color: COLOR_J[u.toque.j] }); }
+    if (estado === 'duelo') bajaDuelo(u, e.x, e.y);
     sonido.malo(u.jefe);
     chispas(e.x, e.y, u.jefe ? 60 : 34, '#ff3df0', 12);
     chispas(e.x, e.y, 16, '#ffffff', 8);
@@ -736,6 +749,7 @@ function trozos(x, y, w, h, ang, color, m) {
   }
 }
 function sumar(p, x, y, color, grande) {
+  if (estado === 'duelo') return;   // en 2 jugadores se cuentan bajas, no puntos
   puntos += p; $('hudPuntos').textContent = fmt(puntos);
   particulas.push({ k: 'texto', x, y, vy: 1.6, vida: 1.2, max: 1.2, texto: fmt(p), color, grande });
 }
@@ -1053,7 +1067,7 @@ const COLOR_J = ['#3cf08a', '#ffb347'];
 const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
 const nuevoJug = i => ({ i, fase: 'listo', idx: 0, tipo: null, actual: null, t: 0, tiron: { x: 0, y: 0 }, ptr: null, ini: null,
   m: { ang: 35, pot: 0.75, armado: true, ult: -1, prev: {} }, remoto: null, nombre: 'JUGADOR ' + (i + 1) });
-const D = { modo: 'local', meta: 5, semilla: 1, ronda: 0, pts: [0, 0], J: [nuevoJug(0), nuevoJug(1)], estadoRonda: 'jugando', ultimo: null, tAviso: 0 };
+const D = { modo: 'local', meta: 5, semilla: 1, ronda: 0, pts: [0, 0], J: [nuevoJug(0), nuevoJug(1)], estadoRonda: 'jugando', bajas: [0, 0], vuelos: [] };
 const hondaX = j => j ? 2 * CENTRO_DUELO - HONDA.x : HONDA.x;
 
 function empezarDuelo() {
@@ -1064,7 +1078,7 @@ function empezarDuelo() {
   $('dN0').textContent = D.J[0].nombre; $('dN1').textContent = D.J[1].nombre;
   $('dMeta').textContent = D.meta ? `A ${D.meta} VICTORIAS` : 'SIN LÍMITE';
   nuevaRonda();
-  setTimeout(() => bannerDuelo('¡A DERRIBAR!', 'Gana la ronda quien mate al último malo', '#ffd84a', 2600), 300);
+  setTimeout(() => bannerDuelo('¡A DERRIBAR!', 'Gana la ronda quien mate más malos · el jefe vale 3', '#ffd84a', 2600), 300);
 }
 function nuevaRonda() {
   D.ronda++;
@@ -1078,7 +1092,8 @@ function nuevaRonda() {
     malos.forEach((u, i) => { u.mira = i < mitad ? 1 : i < mitad * 2 ? -1 : (Math.random() < 0.5 ? 1 : -1); }); }
   particulas = []; rastroPrevio = []; sacudida = 0;
   for (const J of D.J) Object.assign(J, { fase: 'listo', idx: 0, actual: null, t: 0, tiron: { x: 0, y: 0 }, ptr: null, tipo: tiroDuelo(D.semilla, D.ronda, 0) });
-  D.estadoRonda = 'jugando'; D.ultimo = null;
+  D.estadoRonda = 'jugando'; D.bajas = [0, 0]; D.vuelos = [];
+  for (const j of [0, 1]) { $('dB' + j).innerHTML = ''; $('dK' + j).textContent = '0'; }
   estado = 'duelo'; tipoActual = null;
   mostrar(null); $('hud').classList.remove('ver'); $('dueloHud').classList.add('ver');
   $('dRonda').textContent = 'RONDA ' + D.ronda; pintarMarcador();
@@ -1087,8 +1102,8 @@ function nuevaRonda() {
 function pintarMarcador() {
   $('dP0').textContent = D.pts[0]; $('dP1').textContent = D.pts[1];
   for (const j of [0, 1]) { const R = D.J[j].remoto; $('dC' + j).textContent = R?.conectado ? '📱 móvil' : ''; }
-  const n = fis ? fis.malosVivos() : 0, el = $('dMalos');
-  el.textContent = n === 1 ? '¡ÚLTIMO MALO!' : `QUEDAN ${n} MALOS`;
+  const n = fis ? fis.malosVivos() : 0, v = valorVivo(), el = $('dMalos');
+  el.textContent = n === 1 ? `¡ÚLTIMO MALO! (${v} PT${v > 1 ? 'S' : ''})` : `QUEDAN ${n} MALOS · ${v} PTS`;
   el.classList.toggle('ultimo', n === 1);
 }
 function bannerDuelo(txt, sub, color, ms = 2400) {
@@ -1145,17 +1160,50 @@ function actualizarDuelo(dt) {
     }
   }
   pintarMarcador();
-  if (D.estadoRonda === 'jugando' && fis.malosVivos() === 0) finRonda();
+  if (D.estadoRonda === 'jugando' && !D.vuelos.length) {
+    const resto = valorVivo();
+    if (resto === 0) finRonda(false);
+    else if (Math.abs(D.bajas[0] - D.bajas[1]) > resto && fis.malosVivos() > 0) finRonda(true);
+  }
 }
-function finRonda() {
+// un malo muerto vuela hasta el lado de quien lo ha matado (como las fichas comidas en el ajedrez)
+function bajaDuelo(u, x, y) {
+  const j = u.asesino; if (j == null || D.estadoRonda !== 'jugando') return;
+  const v = u.jefe ? 3 : 1;
+  D.bajas[j] += v;
+  particulas.push({ k: 'texto', x, y: y + 1.4, vy: 1, vida: 1.1, max: 1.1, texto: `+${v} ${D.J[j].nombre}`, color: COLOR_J[j] });
+  const r = $('dB' + j).getBoundingClientRect();
+  D.vuelos.push({ j, jefe: u.jefe, x0: X(x), y0: Y(y), x1: j ? r.right - 20 - Math.min(10, $('dB' + j).children.length) * 22 : r.left + 20 + Math.min(10, $('dB' + j).children.length) * 22, y1: r.top + 16, t: 0, dur: 0.75 });
+}
+function llegaBaja(V) {
+  const caja = $('dB' + V.j), im = document.createElement('img');
+  im.src = `img/${V.jefe ? 'jefe' : 'malo'}_0.webp?v=1`; if (V.jefe) im.className = 'jefe';
+  caja.appendChild(im); caja.classList.toggle('muchas', caja.children.length > 12);
+  const k = $('dK' + V.j); k.textContent = D.bajas[V.j];
+  const c = k.parentElement; c.classList.remove('sube'); void c.offsetWidth; c.classList.add('sube');
+  sonido.tono(V.jefe ? 520 : 880, 0.08, { vol: 0.06 }); sonido.tono(V.jefe ? 780 : 1320, 0.1, { vol: 0.05, en: 0.06 });
+}
+function dibujarVuelos(dt) {
+  for (const V of D.vuelos) {
+    V.t += dt; const k = Math.min(1, V.t / V.dur), e = 1 - Math.pow(1 - k, 3);
+    const x = V.x0 + (V.x1 - V.x0) * e, y = Math.max(24, V.y0 + (V.y1 - V.y0) * e - Math.sin(k * Math.PI) * 50);
+    const im = IMG[V.jefe ? 'jefe_0' : 'malo_0'], d = (V.jefe ? 56 : 40) * (1 - k * 0.35);
+    if (im) { ctx.save(); ctx.translate(x, y); ctx.rotate(k * 6); if (V.j) ctx.scale(-1, 1); ctx.shadowColor = COLOR_J[V.j]; ctx.shadowBlur = 18; ctx.drawImage(im, -d / 2, -d / 2, d, d * im.height / im.width); ctx.restore(); }
+    if (k >= 1 && !V.hecho) { V.hecho = true; llegaBaja(V); }
+  }
+  D.vuelos = D.vuelos.filter(V => !V.hecho);
+}
+const valorVivo = () => { let v = 0; if (fis) fis.cuerpos((b, u) => { if (u?.k === 'malo' && !b.__muerto) v += u.jefe ? 3 : 1; }); return v; };
+function finRonda(decidida) {
   D.estadoRonda = 'fin';
-  const g = D.ultimo;
+  const [b0, b1] = D.bajas, g = b0 === b1 ? null : b0 > b1 ? 0 : 1;
   if (g != null) D.pts[g]++;
   pintarMarcador();
   const meta = D.meta && g != null && D.pts[g] >= D.meta;
-  if (g != null) { sonido.ganar(); bannerDuelo(`¡${D.J[g].nombre} SE LLEVA LA RONDA!`, meta ? '¡Y gana la partida!' : `${D.pts[0]} — ${D.pts[1]} · siguiente pantalla…`, COLOR_J[g], 2600); }
-  else bannerDuelo('RONDA SIN DUEÑO', 'El último malo cayó solo. Nadie suma.', '#9fdcea', 2400);
-  for (const J of D.J) mandar(J, { t: 'ronda', gana: g, pts: D.pts });
+  const txtB = `${b0} — ${b1} en bajas` + (decidida ? ' · ¡ya no le daba tiempo a remontar!' : '');
+  if (g != null) { sonido.ganar(); bannerDuelo(`¡${D.J[g].nombre} SE LLEVA LA RONDA!`, meta ? txtB + ' · ¡y gana la partida!' : txtB, COLOR_J[g], 2600); }
+  else bannerDuelo('¡EMPATE EN BAJAS!', 'Nadie suma esta ronda', '#9fdcea', 2400);
+  for (const J of D.J) mandar(J, { t: 'ronda', gana: g, pts: D.pts, bajas: D.bajas });
   setTimeout(() => { if (estado !== 'duelo') return; if (meta) finDuelo(); else nuevaRonda(); }, 2900);
 }
 function finDuelo() {
@@ -1232,7 +1280,7 @@ function enviarEstadoMandos() {
     if (!J.remoto?.conectado) continue;
     const pod = J.fase === 'volando' && J.actual && !J.actual.getUserData().poderUsado;
     mandar(J, { t: 'st', j: J.i, fase: J.fase, tipo: J.fase === 'volando' ? J.actual?.getUserData().tipo : J.tipo, poder: !!pod,
-      pts: D.pts, meta: D.meta, ronda: D.ronda, malos: fis ? fis.malosVivos() : 0, jugando: estado === 'duelo' });
+      pts: D.pts, meta: D.meta, ronda: D.ronda, malos: fis ? fis.malosVivos() : 0, resto: valorVivo(), bajas: D.bajas, jugando: estado === 'duelo' });
   }
 }
 setInterval(() => { if (estado === 'duelo') enviarEstadoMandos(); }, 700);
@@ -1285,17 +1333,11 @@ function dibujarDuelo() {
   ctx.save();
   if (sacudida > 0.3) { ctx.translate(azar(-1, 1) * sacudida, azar(-1, 1) * sacudida); sacudida *= 0.88; } else sacudida = 0;
   dibujarPiezas();
-  // el último malo, marcado
-  if (fis && fis.malosVivos() === 1) fis.cuerpos((b, u) => {
-    if (u?.k !== 'malo' || b.__muerto) return;
-    const p = b.getPosition(), r = (u.r + 0.35 + Math.sin(tiempo * 8) * 0.12) * S;
-    ctx.save(); ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 4; ctx.shadowColor = '#ffd84a'; ctx.shadowBlur = 18;
-    ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), r, 0, 7); ctx.stroke(); ctx.restore();
-  });
   dibujarTirosVolando();
   for (const j of [0, 1]) dibujarHondaJ(D.J[j]);
   dibujarParticulas();
   ctx.restore();
+  dibujarVuelos(1 / 60);
 }
 function dibujarHondaJ(J) {
   const j = J.i, apunta = J.fase === 'apuntando';

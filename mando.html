@@ -90,7 +90,7 @@ input:focus{border-color:var(--c)}
 <div id="aviso"></div>
 
 <script type="module">
-import { api } from './cuenta.js?v=43';
+import { api } from './cuenta.js?v=44';
 const $ = id => document.getElementById(id);
 /* ===== imágenes pesadas: primero la versión ligera (sale al momento) y, si la buena llega a tiempo, se cambia sola.
    Si un dispositivo tarda más de 5 s, va lento de conexión o tiene el ahorro de datos, se queda siempre con la ligera. ===== */
@@ -173,17 +173,21 @@ function mensaje(m) {
     $('marcador').textContent = `${m.pts[J]} — ${m.pts[1 - J]}`;
     const i = $('info');
     if (!m.jugando) { i.textContent = 'ESPERANDO A QUE EMPIECE LA PARTIDA…'; i.className = 'info'; }
-    else if (m.malos === 1) { i.textContent = '¡ÚLTIMO MALO! ¡A POR ÉL!'; i.className = 'info ultimo'; }
-    else { i.textContent = `RONDA ${m.ronda} · QUEDAN ${m.malos} MALOS` + (m.meta ? ` · A ${m.meta}` : ''); i.className = 'info'; }
+    else {
+      const b = m.bajas || [0, 0], tu = b[J], el = b[1 - J];
+      i.innerHTML = `BAJAS: <b style="color:var(--c)">TÚ ${tu}</b> · RIVAL ${el} · QUEDAN ${m.resto ?? m.malos} PTS`;
+      i.className = tu > el ? 'info' : 'info';
+    }
     if (antes !== 'listo' && m.fase === 'listo') vib(25);
     const pd = $('poder');
     if (m.poder) { const T = TIPOS[m.tipo] || TIPOS.n; pd.style.setProperty('--pc', T.color); $('poderTxt').textContent = T.poder; $('poderBoton').src = rutaImg('poder_' + (TIPOS[m.tipo] ? m.tipo : 'n')); pd.classList.add('ver'); }
     else pd.classList.remove('ver');
     $('ayudaPad').style.display = m.fase === 'volando' ? 'none' : '';
   } else if (m.t === 'ronda') {
-    if (m.gana === J) { aviso('¡RONDA PARA TI! 🏆', 'Has matado al último malo', COLOR[J]); vib([80, 60, 160]); }
-    else if (m.gana == null) aviso('RONDA SIN DUEÑO', 'Nadie suma');
-    else { aviso('RONDA PARA TU RIVAL', '¡A por la siguiente!', '#9fdcea'); vib(200); }
+    const b = m.bajas || [0, 0];
+    if (m.gana === J) { aviso('¡RONDA PARA TI! 🏆', `${b[J]} — ${b[1 - J]} en bajas`, COLOR[J]); vib([80, 60, 160]); }
+    else if (m.gana == null) aviso('¡EMPATE EN BAJAS!', 'Nadie suma');
+    else { aviso('RONDA PARA TU RIVAL', `${b[J]} — ${b[1 - J]} en bajas · ¡a por la siguiente!`, '#9fdcea'); vib(200); }
   } else if (m.t === 'fin') {
     ver('pFin');
     $('finTitulo').textContent = m.gana === J ? '¡HAS GANADO! 🏆' : m.gana == null ? '¡EMPATE!' : 'HA GANADO TU RIVAL';
