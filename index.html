@@ -558,11 +558,11 @@ h2{font-family:Orbitron;letter-spacing:.12em;font-size:clamp(26px,4vw,40px)}
 <script src="js/qrcode.min.js?v=1"></script>
 <script type="module">
 import * as pl from 'https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.mjs';
-import { Manos } from './manos.js?v=79';
-import { Fisica } from './fisica.js?v=79';
-import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=79';
-import * as cuenta from './cuenta.js?v=79';
-const VERSION = '79';
+import { Manos } from './manos.js?v=80';
+import { Fisica } from './fisica.js?v=80';
+import { NIVELES, TIROS, MAT, SECTORES, TEMAS, generarNivel, generarAleatorio, DIFICULTADES, generarDuelo, generarDefensa, DEFENSA, generarBomba, generarNucleo, NUCLEO, tiroDuelo, CENTRO_DUELO } from './niveles.js?v=80';
+import * as cuenta from './cuenta.js?v=80';
+const VERSION = '80';
 
 /* ================= IMÁGENES (para tus PNG sin fondo) =================
    Cuando haya PNG, se ponen en /img y se añade su nombre aquí.
@@ -1663,7 +1663,7 @@ function pintarLaser() {
 }
 // emisores y rayo (con animación: arranque, ondas de energía, chispas y parpadeo al apagarse)
 function dibujarLaseres() {
-  const topPx = Math.max(150, Y(15.5)), botPx = Y(0);
+  const topPx = -4, botPx = Y(0);   // el emisor de arriba cuelga del borde superior de la pantalla (cualquier tamaño): el rayo la cruza entera
   for (const J of D.J) {
     const L = J.laser; if (!L) continue;
     const x = X(laserX(J.i)), col = COLOR_J[J.i], w = S * 1.25, k = L.a > 0 ? 1 : L.c, listo = L.a <= 0 && L.c >= 1;
